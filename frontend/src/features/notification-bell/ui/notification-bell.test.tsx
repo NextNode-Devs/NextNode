@@ -33,7 +33,7 @@ describe("NotificationBell", () => {
     render(<NotificationBell load={ok()} />);
     await screen.findByRole("button", { name: "Notifications, 3 unread" });
     await user.tab();
-    expect(bell()).toHaveFocus();
+    await waitFor(() => expect(bell()).toHaveFocus());
     await user.keyboard("{Enter}");
     const dropdown = screen.getByRole("dialog", { name: "Notifications" });
     expect(within(dropdown).getByText("Prototype")).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("NotificationBell", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(bell()).toHaveFocus();
+    await waitFor(() => expect(bell()).toHaveFocus());
   });
 
   it("shows a new notification as a toast, adds it to the list and announces the count", async () => {

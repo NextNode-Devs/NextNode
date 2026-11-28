@@ -90,7 +90,7 @@ describe("InviteLinkCard", () => {
     expect(screen.getByText("Creating a new link stops the current one working.")).toBeInTheDocument();
     await user.keyboard("{Escape}");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(opener).toHaveFocus();
+    await vi.waitFor(() => expect(opener).toHaveFocus());
   });
 
   it("uses the under-construction toast to revoke", async () => {
