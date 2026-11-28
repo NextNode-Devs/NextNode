@@ -30,6 +30,7 @@ class TeamView:
     size: int | None  # None until the Team Lead sets it (#5)
     headcount: int
     open_spots: int
+    junior_spots: int = 0  # A9: how many of the open spots are for junior developers
 
 
 @dataclass(frozen=True)
@@ -125,7 +126,14 @@ class ProjectView:
             proposed_budget_cents=details.proposed_budget_cents,
             owner=PersonView(project.owner_account_id, record.owner_name),
             lead=_lead(record),
-            team=TeamView(_id(team.id), team.status.value, team.team_size, team.headcount, team.open_spots),
+            team=TeamView(
+                _id(team.id),
+                team.status.value,
+                team.team_size,
+                team.headcount,
+                team.open_spots,
+                team.junior_open_spots,
+            ),
             viewer=ViewerView(
                 is_owner=is_owner,
                 is_lead=team.is_lead(actor.account_id),

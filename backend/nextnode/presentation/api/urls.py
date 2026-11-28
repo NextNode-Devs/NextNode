@@ -126,6 +126,7 @@ urlpatterns = [
     path(
         "projects/<int:project_id>/team/invitations/", teams.TeamInvitationsView.as_view(), name="team-invite"
     ),
+    path("projects/<int:project_id>/team/spots/", teams.SpotsView.as_view(), name="team-spots"),  # A9
     path(
         "team-invitations/<uuid:candidacy_id>/accept/",
         teams.AcceptInvitationView.as_view(),

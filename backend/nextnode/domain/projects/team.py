@@ -64,6 +64,8 @@ class Team:
     member_account_ids: tuple[int, ...] = field(default_factory=tuple)  # approved, Lead excluded
     # Developer projects only (NN-39): one of the members, chosen by the Lead or elected.
     assistant_lead_account_id: int | None = None
+    # A9 (#183): how many open spots the Lead marked for junior developers (stored as set).
+    junior_spots: int = 0
 
     @classmethod
     def for_new_project(cls, lead_account_id: int | None = None) -> Team:
@@ -84,6 +86,24 @@ class Team:
         if self.team_size is None or self.status is not TeamStatus.OPEN:
             return 0
         return max(0, self.team_size - self.headcount)
+
+    @property
+    def junior_open_spots(self) -> int:
+        """Junior spots are some of the open spots, never extra ones: as spots fill,
+        fewer can be junior (NN-36). Team size stays 5 to 7, Lead included."""
+        return min(self.junior_spots, self.open_spots)
+
+    def with_junior_spots(self, actor_id: int | None, count: int) -> Team:
+        """The Team Lead marks 0 to ``open_spots`` of the open spots as junior."""
+        self.ensure_lead(actor_id, "mark junior spots")
+        self.ensure_recruiting()
+        if self.team_size is None:
+            raise TeamNotRecruitingError("Set the team size before marking junior spots.")
+        if not 0 <= count <= self.open_spots:
+            spots = f"{self.open_spots} open spot{'' if self.open_spots == 1 else 's'}"
+            message = f"Choose between 0 and {self.open_spots}: the team has {spots}."
+            raise ValidationError(message, {"junior_spots": [message]})
+        return replace(self, junior_spots=count)
 
     @property
     def is_full(self) -> bool:
