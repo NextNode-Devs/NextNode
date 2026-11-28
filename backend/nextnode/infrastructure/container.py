@@ -89,6 +89,7 @@ from nextnode.domain.projects import UploadLimits
 from nextnode.infrastructure.access_rules import build_access_policy
 from nextnode.infrastructure.auth.clerk import ClerkTokenVerifier, UnconfiguredTokenVerifier
 from nextnode.infrastructure.certificate_wiring import CertificateWiring
+from nextnode.infrastructure.dashboard_wiring import DashboardWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
 from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
@@ -141,6 +142,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     MilestoneWiring,
     StartGateWiring,
     InviteLinkWiring,
+    DashboardWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe
