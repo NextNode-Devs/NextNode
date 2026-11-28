@@ -119,6 +119,7 @@ from nextnode.infrastructure.persistence.teams import DjangoTeamCandidacies, Dja
 from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
 from nextnode.infrastructure.realtime.publisher import ChannelsEventPublisher
+from nextnode.infrastructure.replacement_wiring import ReplacementWiring
 from nextnode.infrastructure.start_gate_wiring import StartGateWiring
 from nextnode.infrastructure.stewardship_wiring import StewardshipWiring
 from nextnode.infrastructure.storage.links import DjangoLinkSigner
@@ -136,6 +137,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     ReadModelWiring,
     ClosingWiring,
     HireLeadWiring,
+    ReplacementWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe
@@ -321,6 +323,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
             names=self.account_names,
             clock=self.clock,
             uow=self.uow,
+            roster=self.workspace_roster,  # A10: a replacement joins the team chat
         )
 
     @property

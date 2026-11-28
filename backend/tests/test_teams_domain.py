@@ -109,13 +109,22 @@ def test_the_lead_and_existing_members_cannot_join_again():
         roster.with_member(100)
 
 
-@pytest.mark.parametrize("status", [TeamStatus.LOCKED, TeamStatus.ACTIVE, TeamStatus.ARCHIVED])
+@pytest.mark.parametrize("status", [TeamStatus.LOCKED, TeamStatus.ARCHIVED])
 def test_a_team_that_is_not_open_says_recruitment_has_closed(status):
     roster = team(size=6, members=1, status=status)
     for change in (lambda: roster.with_size(7), lambda: roster.with_member(DEV)):
         with pytest.raises(TeamNotRecruitingError) as raised:
             change()
         assert raised.value.message == RECRUITMENT_CLOSED == "Recruitment has closed"
+
+
+def test_a_team_under_way_fills_a_spot_someone_left_but_keeps_its_size():
+    """A10 (#184): an Active team is full unless someone left or was removed;
+    then the Lead fills the spot. Its size stays fixed."""
+    roster = team(size=6, members=1, status=TeamStatus.ACTIVE)
+    assert roster.with_member(DEV).is_member(DEV)
+    with pytest.raises(TeamNotRecruitingError):
+        roster.with_size(7)
 
 
 # --- who accepts what -----------------------------------------------------------

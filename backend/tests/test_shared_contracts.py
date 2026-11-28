@@ -68,7 +68,7 @@ def test_every_reason_the_access_screen_words():
     assert {r.value for r in AccessReason} == {
         "left",
         "removed",
-        "replaced_as_lead",
+        "lead_replaced",
         "account_paused",
         "account_deleted",
     }
