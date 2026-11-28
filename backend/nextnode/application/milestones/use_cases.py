@@ -132,12 +132,30 @@ class _Review:
             d.store.save(plan)
             stored = d.store.add_review(review)
             self._notify(record, changed, stored)
+            if all(m.status is MilestoneStatus.COMPLETED for m in plan):
+                self._complete(record)
             return board(d, d.projects.get(project_id) or record, role)
 
     def _step(
         self, milestone: PlannedMilestone, actor_id: int, note: str, link: str | None, at: datetime
     ) -> tuple[PlannedMilestone, MilestoneReview]:
         raise NotImplementedError
+
+    def _complete(self, record: ProjectRecord) -> None:
+        """Every milestone approved: ``In progress -> Completed`` (A7, #181). The
+        client gives final approval next, which archives the project."""
+        self._d.projects.save(record.project.complete())
+        project_id = record.project.id
+        self._d.notifications.send(
+            Notification(
+                record.project.owner_account_id,
+                NotificationCategory.PROJECTS,
+                "final_approval_waiting",
+                "Every milestone is approved",
+                f"{record.project.details.title} is ready for your final approval.",
+                f"/projects/{project_id}/final-approval",
+            )
+        )
 
     def _notify(self, record: ProjectRecord, milestone: PlannedMilestone, review: MilestoneReview) -> None:
         project_id = record.project.id

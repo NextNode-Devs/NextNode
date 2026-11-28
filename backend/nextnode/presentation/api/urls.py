@@ -2,6 +2,7 @@ from django.urls import path
 
 from nextnode.presentation.api import (
     certificates,
+    closing,
     dashboard,
     invite_links,
     matching,
@@ -164,6 +165,18 @@ urlpatterns = [
         name="offer-deposit-preview",
     ),
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
+    # Finishing a client project (A7, #181)
+    path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),
+    path(
+        "projects/<int:project_id>/final-approval/",
+        closing.FinalApprovalView.as_view(),
+        name="project-final-approval",
+    ),
+    path(
+        "developers/<int:account_id>/shipped-projects/",
+        closing.ShippedProjectsView.as_view(),
+        name="developer-shipped-projects",
+    ),
     # The unified dashboard (A5, #179)
     path("dashboard/", dashboard.DashboardView.as_view(), name="dashboard"),
     # Developer matches for Hire Devs (A6, #180)
