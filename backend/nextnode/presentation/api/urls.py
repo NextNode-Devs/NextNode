@@ -8,6 +8,7 @@ from nextnode.presentation.api import (
     matching,
     milestones,
     notifications,
+    replacement,
     start_gate,
     stewardship,
     teams,
@@ -127,6 +128,36 @@ urlpatterns = [
         "projects/<int:project_id>/team/invitations/", teams.TeamInvitationsView.as_view(), name="team-invite"
     ),
     path("projects/<int:project_id>/team/spots/", teams.SpotsView.as_view(), name="team-spots"),  # A9
+    # Lead and member replacement (A10, #184)
+    path(
+        "projects/<int:project_id>/team/changes/", replacement.TeamChangesView.as_view(), name="team-changes"
+    ),
+    path("projects/<int:project_id>/team/leave/", replacement.LeaveTeamView.as_view(), name="team-leave"),
+    path(
+        "projects/<int:project_id>/team/members/<int:account_id>/remove/",
+        replacement.RemoveMemberView.as_view(),
+        name="team-remove-member",
+    ),
+    path(
+        "projects/<int:project_id>/team/lead-proposals/",
+        replacement.LeadProposalsView.as_view(),
+        name="lead-proposals",
+    ),
+    path(
+        "lead-proposals/<int:proposal_id>/approve/",
+        replacement.DecideProposalView.as_view(),
+        name="lead-proposal-approve",
+    ),
+    path(
+        "lead-proposals/<int:proposal_id>/decline/",
+        replacement.DeclineProposalView.as_view(),
+        name="lead-proposal-decline",
+    ),
+    path(
+        "projects/<int:project_id>/team/sign-offer/",
+        replacement.SignOfferView.as_view(),
+        name="team-sign-offer",
+    ),
     path(
         "team-invitations/<uuid:candidacy_id>/accept/",
         teams.AcceptInvitationView.as_view(),

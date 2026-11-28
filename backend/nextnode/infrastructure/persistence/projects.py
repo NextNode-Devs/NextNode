@@ -168,11 +168,17 @@ class DjangoProjectRepository:
                 team_size=team.team_size, status=team.status.value, junior_spots=team.junior_spots
             )
             stored = set(
-                TeamMembershipModel.objects.filter(team_id=team.id).values_list("account", flat=True)
+                TeamMembershipModel.objects.filter(team_id=team.id, status=APPROVED).values_list(
+                    "account", flat=True
+                )
             )
             for account_id in team.member_account_ids:
-                if account_id not in stored:
-                    TeamMembershipModel.objects.create(team_id=team.id, account_id=account_id, role=MEMBER)
+                if account_id not in stored:  # new, or back after leaving (A10)
+                    TeamMembershipModel.objects.update_or_create(
+                        team_id=team.id,
+                        account_id=account_id,
+                        defaults={"role": MEMBER, "status": APPROVED, "ended_at": None, "ended_by": None},
+                    )
             # At most one Assistant Lead (NN-39): step the old one down before naming the new one.
             members = TeamMembershipModel.objects.filter(team_id=team.id).exclude(role=LEAD)
             members.filter(role=ASSISTANT_LEAD).exclude(account_id=team.assistant_lead_account_id).update(

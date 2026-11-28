@@ -42,6 +42,7 @@ class _Accept(_Decision):
             accepted, joined = candidacy.accept(team, actor_id, self._d.clock.now())
             self._d.candidacies.save(accepted)
             self._d.projects.save_team(joined)
+            self._d.join_workspace_if_under_way(accepted.project_id, joined)
             self._d.close_pending_if_full(accepted.project_id, joined)
             self._d.announce(accepted)
             return self._d.view(accepted, actor)

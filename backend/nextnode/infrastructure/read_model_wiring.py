@@ -25,6 +25,7 @@ class ReadModelWiring:
             team_candidacies=c.teams.list_my_candidacies.execute,
             lead_candidacies=c.list_my_lead_candidacies.execute,
             conversations=c.list_conversations.execute,
+            former=c.memberships.former,  # A10
         )
 
     @property

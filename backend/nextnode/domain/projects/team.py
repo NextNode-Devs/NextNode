@@ -83,7 +83,8 @@ class Team:
 
     @property
     def open_spots(self) -> int:
-        if self.team_size is None or self.status is not TeamStatus.OPEN:
+        """Spots to fill: while recruiting, or on a project under way after someone left (A10)."""
+        if self.team_size is None or self.status not in (TeamStatus.OPEN, TeamStatus.ACTIVE):
             return 0
         return max(0, self.team_size - self.headcount)
 
@@ -137,8 +138,9 @@ class Team:
             raise ForbiddenError(f"Only this team's Team Lead can {action}.")
 
     def ensure_recruiting(self) -> None:
-        """Every roster change is refused unless the team is ``Open``."""
-        if self.status is not TeamStatus.OPEN:
+        """Every roster change is refused unless the team is ``Open``, or
+        ``Active`` with a spot to fill because someone left or was removed (A10)."""
+        if self.status not in (TeamStatus.OPEN, TeamStatus.ACTIVE):
             raise TeamNotRecruitingError(RECRUITMENT_CLOSED)
 
     def ensure_can_join(self, account_id: int) -> None:
@@ -154,7 +156,8 @@ class Team:
             raise TeamFullError(f"This team already has {self.headcount} of {self.team_size} people.")
 
     def with_size(self, team_size: int) -> Team:
-        self.ensure_recruiting()
+        if self.status is not TeamStatus.OPEN:  # the size is fixed once the proposal closes
+            raise TeamNotRecruitingError(RECRUITMENT_CLOSED)
         if not MIN_TEAM_SIZE <= team_size <= MAX_TEAM_SIZE:
             raise TeamSizeError(
                 f"A team has {MIN_TEAM_SIZE} to {MAX_TEAM_SIZE} people including the Team Lead "
@@ -173,6 +176,27 @@ class Team:
         """Takes one open spot. Never over-fills: a full team refuses."""
         self.ensure_can_join(account_id)
         return replace(self, member_account_ids=(*self.member_account_ids, account_id))
+
+    # --- leaving and replacement (A10, client projects under way) --------------------
+
+    def without_member(self, account_id: int) -> Team:
+        """Takes a member off the team (they left or were removed); a spot opens."""
+        if not self.is_member(account_id):
+            raise ConflictError("That person isn't a member of this team.")
+        members = tuple(m for m in self.member_account_ids if m != account_id)
+        assistant = None if self.assistant_lead_account_id == account_id else self.assistant_lead_account_id
+        return replace(self, member_account_ids=members, assistant_lead_account_id=assistant)
+
+    def without_lead(self) -> Team:
+        """The Team Lead left: the team proposes a new one from its members."""
+        return replace(self, lead_account_id=None)
+
+    def with_lead(self, member_account_id: int) -> Team:
+        """A member becomes the Team Lead (the client approved them); the old Lead is off the team."""
+        if not self.is_member(member_account_id):
+            raise ConflictError("The new Team Lead must be one of the team's current members.")
+        members = tuple(m for m in self.member_account_ids if m != member_account_id)
+        return replace(self, lead_account_id=member_account_id, member_account_ids=members)
 
     # --- the Assistant Lead (NN-39) ---------------------------------------------------
 

@@ -36,7 +36,7 @@ class AccessReason(StrEnum):
 
     LEFT = "left"
     REMOVED = "removed"
-    REPLACED_AS_LEAD = "replaced_as_lead"
+    LEAD_REPLACED = "lead_replaced"
     ACCOUNT_PAUSED = "account_paused"
     ACCOUNT_DELETED = "account_deleted"
 

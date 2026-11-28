@@ -156,6 +156,7 @@ class InviteLinks:
             joined = team.with_member(developer_id)  # refuses the Lead, members, a full or closed team
             self._links.save(used)
             self._t.projects.save_team(joined)
+            self._t.join_workspace_if_under_way(found.project_id, joined)
             self._close_own_candidacy(found.project_id, developer_id)
             self._t.close_pending_if_full(found.project_id, joined)
             if joined.lead_account_id is not None:
