@@ -205,3 +205,10 @@ class Team:
         """``Locked -> Active``: the start conditions are met and work begins."""
         self.ensure_locked()
         return replace(self, status=TeamStatus.ACTIVE)
+
+    def archive(self) -> Team:
+        """``Active -> Archived`` with the project's final approval (A7): the roster
+        stops changing; members keep read access to the archived project."""
+        if self.status is not TeamStatus.ACTIVE:
+            raise InvalidStateTransitionError(f"A {self.status} team can't be archived.")
+        return replace(self, status=TeamStatus.ARCHIVED)
