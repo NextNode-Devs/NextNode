@@ -1,5 +1,7 @@
 """Django adapters for the account ports. ORM models never leave this module."""
 
+from datetime import datetime
+
 from django.db import IntegrityError, transaction
 from django.db.models import Case, IntegerField, Value, When
 
@@ -115,3 +117,7 @@ class DjangoAccountDirectory:
 
     def is_developer_account(self, account_id: int) -> bool:
         return AccountModel.objects.filter(pk=account_id, role=AccountModel.Role.DEVELOPER).exists()
+
+    def joined_at(self, account_ids: list[int]) -> dict[int, datetime]:
+        """When each account was created, for "new talent first" (A9)."""
+        return dict(AccountModel.objects.filter(pk__in=account_ids).values_list("id", "created_at"))

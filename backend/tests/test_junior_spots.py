@@ -113,3 +113,64 @@ def test_refusals(api, auth, project):
     assert mark(api, auth, 999_999, 1).status_code == 404
     assert api.get(f"/api/projects/{project}/team/spots/").status_code == 401
     assert TeamModel.objects.get(project_id=project).junior_spots == 0
+
+
+# --- new talent first (A9 follow-up) -----------------------------------------------------------------
+
+
+def test_new_talent_first_only_when_every_open_spot_left_is_junior():
+    from nextnode.domain.teams.junior import JuniorSpotReservedError, ensure_new_talent_first, use_junior_spot
+
+    all_junior = team().with_junior_spots(LEAD, 3)  # 3 open, all junior
+    with pytest.raises(JuniorSpotReservedError, match="1 new-talent developer is waiting"):
+        ensure_new_talent_first(all_junior, joiner_is_new=False, new_talent_waiting=1)
+    ensure_new_talent_first(all_junior, joiner_is_new=True, new_talent_waiting=1)  # new talent is fine
+    ensure_new_talent_first(all_junior, joiner_is_new=False, new_talent_waiting=0)  # nobody waiting
+    ensure_new_talent_first(team().with_junior_spots(LEAD, 1), False, 3)  # a standard spot is left
+
+    joined = replace(all_junior, member_account_ids=(2, 9))
+    assert use_junior_spot(all_junior, joined, joiner_is_new=True).junior_spots == 2
+    assert use_junior_spot(all_junior, joined, joiner_is_new=False).junior_spots == 3
+
+
+@pytest.mark.django_db
+def test_an_experienced_developer_waits_while_new_talent_applies_for_the_last_junior_spots(
+    api, auth, project, people
+):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from nextnode.infrastructure.persistence.models import AccountModel
+
+    old = make_account("user_veteran", "Vera", "developer")
+    AccountModel.objects.filter(pk=old).update(created_at=timezone.now() - timedelta(days=60))
+    new = make_account("user_fresh", "Nia", "developer")  # created today: new talent
+    assert mark(api, auth, project, 3).status_code == 200  # every open spot is junior
+
+    applications = {}
+    for sub in ("user_veteran", "user_fresh"):
+        response = api.post(f"/api/projects/{project}/team/applications/", **auth(sub))
+        assert response.status_code == 201, response.json()
+        applications[sub] = response.json()["data"]["id"]
+
+    def accept(sub):
+        return api.post(f"/api/team-applications/{applications[sub]}/accept/", **auth("user_lead"))
+
+    refused = accept("user_veteran")
+    assert refused.status_code == 409
+    assert refused.json()["error"]["code"] == "JUNIOR_SPOT_RESERVED"
+    assert accept("user_fresh").status_code == 200
+    assert TeamModel.objects.get(project_id=project).junior_spots == 2  # Nia used a junior spot
+    assert accept("user_veteran").status_code == 200  # nobody new is waiting now
+    assert {old, new} <= set(
+        TeamModel.objects.get(project_id=project).memberships.values_list("account_id", flat=True)
+    )
+
+
+@pytest.mark.django_db
+def test_matches_suggest_new_talent_for_open_junior_spots(api, auth, project):
+    mark(api, auth, project, 1)
+    data = api.get(f"/api/projects/{project}/developer-matches/", **auth("user_lead")).json()["data"]
+    assert data["junior_spots_open"] == 1
+    assert isinstance(data["suggested_for_junior_account_ids"], list)

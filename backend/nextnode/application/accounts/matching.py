@@ -9,7 +9,7 @@ are not listed. The same filters as the directory apply, plus new talent.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from nextnode.application.accounts.directory import DeveloperCardView, DeveloperSearch, parse_query
 from nextnode.application.accounts.dto import SkillView
@@ -60,6 +60,9 @@ class DeveloperMatchesView:
     results: list[DeveloperMatchView]  # best match first
     # The "Suggested for your team" panel: the best few with at least one required skill.
     suggested_account_ids: list[int]
+    # A9 follow-up: with junior spots open, the best few new-talent developers come first for them.
+    junior_spots_open: int = 0
+    suggested_for_junior_account_ids: list[int] = field(default_factory=list)
 
 
 def _flag(value: str | None, name: str) -> bool:
@@ -118,4 +121,14 @@ class ListDeveloperMatches:
 
         ranked = [view for _, view in sorted(scored, key=lambda pair: pair[0])]
         suggested = [v.developer.account_id for v in ranked if v.match.matched_skills][:SUGGESTION_LIMIT]
-        return DeveloperMatchesView(project_id, [SkillView.of(s) for s in required], ranked, suggested)
+        junior_open = record.team.junior_open_spots
+        for_junior = (
+            [v.developer.account_id for v in ranked if v.developer.is_new_talent and v.match.matched_skills][
+                :SUGGESTION_LIMIT
+            ]
+            if junior_open
+            else []
+        )
+        return DeveloperMatchesView(
+            project_id, [SkillView.of(s) for s in required], ranked, suggested, junior_open, for_junior
+        )
