@@ -18,6 +18,7 @@ from nextnode.application.teams.deps import TeamDeps, require_account
 from nextnode.domain.errors import ForbiddenError, NotFoundError
 from nextnode.domain.teams import Team, TeamNotRecruitingError, close_all
 from nextnode.domain.teams.invite_link import InviteLink
+from nextnode.domain.teams.junior import use_junior_spot
 
 LINK_NOT_FOUND = "This invite link doesn't exist. Check you copied all of it."
 JOINED_THROUGH_LINK = "You joined the team through an invite link."
@@ -153,7 +154,10 @@ class InviteLinks:
             assert link is not None
             now = self._t.clock.now()
             used = link.use(developer_id, now)  # refuses expired, used and revoked links
-            joined = team.with_member(developer_id)  # refuses the Lead, members, a full or closed team
+            is_new = self._t.new_talent_first(found.project_id, team, developer_id)
+            joined = use_junior_spot(
+                team, team.with_member(developer_id), is_new
+            )  # refuses Lead, members, full
             self._links.save(used)
             self._t.projects.save_team(joined)
             self._t.join_workspace_if_under_way(found.project_id, joined)

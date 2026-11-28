@@ -324,6 +324,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
             clock=self.clock,
             uow=self.uow,
             roster=self.workspace_roster,  # A10: a replacement joins the team chat
+            joined_at=self.account_directory.joined_at,  # A9: new talent first for junior spots
         )
 
     @property
