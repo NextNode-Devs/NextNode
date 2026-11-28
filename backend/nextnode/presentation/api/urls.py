@@ -4,6 +4,7 @@ from nextnode.presentation.api import (
     certificates,
     dashboard,
     invite_links,
+    matching,
     milestones,
     notifications,
     start_gate,
@@ -165,6 +166,12 @@ urlpatterns = [
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
     # The unified dashboard (A5, #179)
     path("dashboard/", dashboard.DashboardView.as_view(), name="dashboard"),
+    # Developer matches for Hire Devs (A6, #180)
+    path(
+        "projects/<int:project_id>/developer-matches/",
+        matching.DeveloperMatchesView.as_view(),
+        name="developer-matches",
+    ),
     # Team invitation links (A4, #178)
     path(
         "projects/<int:project_id>/invite-links/",
