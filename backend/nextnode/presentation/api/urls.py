@@ -2,6 +2,7 @@ from django.urls import path
 
 from nextnode.presentation.api import (
     certificates,
+    dashboard,
     invite_links,
     milestones,
     notifications,
@@ -162,6 +163,8 @@ urlpatterns = [
         name="offer-deposit-preview",
     ),
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
+    # The unified dashboard (A5, #179)
+    path("dashboard/", dashboard.DashboardView.as_view(), name="dashboard"),
     # Team invitation links (A4, #178)
     path(
         "projects/<int:project_id>/invite-links/",
