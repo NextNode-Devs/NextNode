@@ -344,6 +344,7 @@ class TeamModel(models.Model):
     project = models.OneToOneField(ProjectModel, on_delete=models.PROTECT, related_name="team")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.OPEN)
     team_size = models.PositiveSmallIntegerField(null=True, blank=True)
+    junior_spots = models.PositiveSmallIntegerField(default=0, db_default=0)  # A9: of the open spots
     created_at = models.DateTimeField(auto_now_add=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 

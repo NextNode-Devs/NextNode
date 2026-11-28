@@ -91,3 +91,23 @@ RejectApplicationView = _decision("reject_application")
 WithdrawApplicationView = _decision("withdraw_application")
 AcceptInvitationView = _decision("accept_invitation")
 DeclineInvitationView = _decision("decline_invitation")
+
+
+class JuniorSpotsSerializer(serializers.Serializer):
+    junior_spots = serializers.IntegerField(min_value=0, max_value=10)
+
+
+class SpotsView(APIView):
+    """GET: the open spots and how many are junior (anyone signed in).
+    PUT: the Team Lead marks how many open spots are junior (A9, #183)."""
+
+    def get(self, request: Request, project_id: int) -> Response:
+        return Response({"data": asdict(get_container().teams.spots.execute(request.user.actor, project_id))})
+
+    def put(self, request: Request, project_id: int) -> Response:
+        body = JuniorSpotsSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        spots = get_container().teams.set_junior_spots.execute(
+            request.user.actor, project_id, body.validated_data["junior_spots"]
+        )
+        return Response({"data": asdict(spots)})
