@@ -43,7 +43,7 @@ describe("RaiseTeamIssueButton", () => {
     await user.click(screen.getByRole("button", { name: "Send to Team Lead" }));
     expect(underConstruction).toHaveBeenCalledWith("Raise an issue with your Team Lead");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.getByRole("button", TRIGGER)).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", TRIGGER)).toHaveFocus());
   });
 
   it("starts empty again after Cancel", async () => {
