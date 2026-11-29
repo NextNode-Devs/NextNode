@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from nextnode.application.conversations.ports import AccountNames, Clock, ConversationEvents
@@ -15,8 +16,11 @@ from nextnode.application.teams.ports import (
     HiringConversations,
     UnitOfWork,
 )
+from nextnode.application.teams.replacement_ports import WorkspaceRoster
+from nextnode.domain.accounts import is_new_talent
 from nextnode.domain.errors import ForbiddenError, NotFoundError
-from nextnode.domain.teams import TEAM_FULL_REASON, Candidacy, Team, close_all
+from nextnode.domain.teams import TEAM_FULL_REASON, Candidacy, Team, TeamStatus, close_all
+from nextnode.domain.teams.junior import ensure_new_talent_first
 
 PROJECT_NOT_FOUND = "Project not found."
 
@@ -39,6 +43,8 @@ class TeamDeps:
         clock: Clock,
         uow: UnitOfWork,
         new_id: Callable[[], UUID] = uuid4,
+        roster: WorkspaceRoster | None = None,
+        joined_at: Callable[[list[int]], dict[int, datetime]] | None = None,
     ) -> None:
         self.projects = projects
         self.candidacies = candidacies
@@ -49,6 +55,26 @@ class TeamDeps:
         self.clock = clock
         self.uow = uow
         self.new_id = new_id
+        self.roster = roster
+        self.joined_at = joined_at  # account creation times, for "new talent first" (A9)
+
+    def new_talent_first(self, project_id: int, team: Team, developer_id: int) -> bool:
+        """Refuses an experienced developer a junior spot while new talent waits;
+        returns whether the joiner is new talent. Skipped when not wired (fakes)."""
+        if self.joined_at is None:
+            return False
+        waiting = [c.developer_account_id for c in self.candidacies.pending_for_project(project_id)]
+        joined = self.joined_at([developer_id, *waiting])
+        now = self.clock.now()
+        is_new = is_new_talent(joined.get(developer_id), now)
+        waiting_new = sum(1 for d in waiting if d != developer_id and is_new_talent(joined.get(d), now))
+        ensure_new_talent_first(team, is_new, waiting_new)
+        return is_new
+
+    def join_workspace_if_under_way(self, project_id: int, team: Team) -> None:
+        """Someone filling a spot on a project under way (A10) joins its team chat."""
+        if self.roster is not None and team.status is TeamStatus.ACTIVE:
+            self.roster.sync(project_id, list(team.participant_ids))
 
     def lock_team(self, project_id: int) -> Team:
         """Locks the project and team until the transaction ends. Every roster

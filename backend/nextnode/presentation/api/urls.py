@@ -2,10 +2,13 @@ from django.urls import path
 
 from nextnode.presentation.api import (
     certificates,
+    closing,
     dashboard,
     invite_links,
+    matching,
     milestones,
     notifications,
+    replacement,
     start_gate,
     stewardship,
     teams,
@@ -124,6 +127,37 @@ urlpatterns = [
     path(
         "projects/<int:project_id>/team/invitations/", teams.TeamInvitationsView.as_view(), name="team-invite"
     ),
+    path("projects/<int:project_id>/team/spots/", teams.SpotsView.as_view(), name="team-spots"),  # A9
+    # Lead and member replacement (A10, #184)
+    path(
+        "projects/<int:project_id>/team/changes/", replacement.TeamChangesView.as_view(), name="team-changes"
+    ),
+    path("projects/<int:project_id>/team/leave/", replacement.LeaveTeamView.as_view(), name="team-leave"),
+    path(
+        "projects/<int:project_id>/team/members/<int:account_id>/remove/",
+        replacement.RemoveMemberView.as_view(),
+        name="team-remove-member",
+    ),
+    path(
+        "projects/<int:project_id>/team/lead-proposals/",
+        replacement.LeadProposalsView.as_view(),
+        name="lead-proposals",
+    ),
+    path(
+        "lead-proposals/<int:proposal_id>/approve/",
+        replacement.DecideProposalView.as_view(),
+        name="lead-proposal-approve",
+    ),
+    path(
+        "lead-proposals/<int:proposal_id>/decline/",
+        replacement.DeclineProposalView.as_view(),
+        name="lead-proposal-decline",
+    ),
+    path(
+        "projects/<int:project_id>/team/sign-offer/",
+        replacement.SignOfferView.as_view(),
+        name="team-sign-offer",
+    ),
     path(
         "team-invitations/<uuid:candidacy_id>/accept/",
         teams.AcceptInvitationView.as_view(),
@@ -163,8 +197,26 @@ urlpatterns = [
         name="offer-deposit-preview",
     ),
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
+    # Finishing a client project (A7, #181)
+    path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),
+    path(
+        "projects/<int:project_id>/final-approval/",
+        closing.FinalApprovalView.as_view(),
+        name="project-final-approval",
+    ),
+    path(
+        "developers/<int:account_id>/shipped-projects/",
+        closing.ShippedProjectsView.as_view(),
+        name="developer-shipped-projects",
+    ),
     # The unified dashboard (A5, #179)
     path("dashboard/", dashboard.DashboardView.as_view(), name="dashboard"),
+    # Developer matches for Hire Devs (A6, #180)
+    path(
+        "projects/<int:project_id>/developer-matches/",
+        matching.DeveloperMatchesView.as_view(),
+        name="developer-matches",
+    ),
     # Team invitation links (A4, #178)
     path(
         "projects/<int:project_id>/invite-links/",

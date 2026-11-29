@@ -344,6 +344,7 @@ class TeamModel(models.Model):
     project = models.OneToOneField(ProjectModel, on_delete=models.PROTECT, related_name="team")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.OPEN)
     team_size = models.PositiveSmallIntegerField(null=True, blank=True)
+    junior_spots = models.PositiveSmallIntegerField(default=0, db_default=0)  # A9: of the open spots
     created_at = models.DateTimeField(auto_now_add=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
@@ -373,22 +374,31 @@ class TeamMembershipModel(models.Model):
         PENDING = "pending"
         APPROVED = "approved"
         REJECTED = "rejected"
+        LEFT = "left"  # A10: they left; access ended at ended_at
+        REMOVED = "removed"  # A10: the Team Lead removed them
+        LEAD_REPLACED = "lead_replaced"  # A10: a new Lead the client approved took over
 
     team = models.ForeignKey(TeamModel, on_delete=models.CASCADE, related_name="memberships")
     account = models.ForeignKey(AccountModel, on_delete=models.PROTECT, related_name="team_memberships")
     role = models.CharField(max_length=16, choices=Role.choices)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.APPROVED)
     created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)  # A10
+    ended_by = models.ForeignKey(
+        AccountModel, on_delete=models.PROTECT, related_name="+", null=True, blank=True
+    )
 
     class Meta:
         db_table = "team_membership"
         constraints = (
             models.UniqueConstraint(fields=["team", "account"], name="team_membership_once"),
             models.UniqueConstraint(
-                fields=["team"], condition=Q(role="lead"), name="team_membership_one_lead"
+                fields=["team"], condition=Q(role="lead", status="approved"), name="team_membership_one_lead"
             ),
             models.UniqueConstraint(
-                fields=["team"], condition=Q(role="assistant_lead"), name="team_membership_one_assistant_lead"
+                fields=["team"],
+                condition=Q(role="assistant_lead", status="approved"),
+                name="team_membership_one_assistant_lead",
             ),
         )
 
@@ -469,24 +479,9 @@ class RequirementDocumentModel(models.Model):
 
 
 # The start gate (#6) and NN-39 keep their tables in their own modules; importing them registers them.
+from nextnode.infrastructure.persistence import phase3_models  # noqa: E402, F401  (Phase 3 tables)
 from nextnode.infrastructure.persistence.certificate_models import CertificateModel  # noqa: E402
-from nextnode.infrastructure.persistence.invite_link_models import InviteLinkModel  # noqa: E402
-from nextnode.infrastructure.persistence.milestone_models import MilestoneModel, MilestoneReviewModel  # noqa: E402
-from nextnode.infrastructure.persistence.notification_models import (  # noqa: E402
-    NotificationModel,
-    NotificationSettingModel,
-)
 from nextnode.infrastructure.persistence.start_gate_models import OfferModel, ProjectTimelineModel  # noqa: E402
 from nextnode.infrastructure.persistence.stewardship_models import ActivityCheckModel  # noqa: E402
 
-__all__ = [
-    "ActivityCheckModel",
-    "CertificateModel",
-    "InviteLinkModel",
-    "MilestoneModel",
-    "MilestoneReviewModel",
-    "NotificationModel",
-    "NotificationSettingModel",
-    "OfferModel",
-    "ProjectTimelineModel",
-]
+__all__ = ["ActivityCheckModel", "CertificateModel", "OfferModel", "ProjectTimelineModel"]

@@ -15,6 +15,7 @@ from nextnode.application.teams.deps import TeamDeps, require_account
 from nextnode.application.teams.dto import CandidacyView
 from nextnode.domain.errors import NotFoundError
 from nextnode.domain.teams import Candidacy, CandidacyKind
+from nextnode.domain.teams.junior import use_junior_spot
 
 
 class _Decision:
@@ -39,9 +40,12 @@ class _Accept(_Decision):
             team = self._d.lock_team(found.project_id)
             # Read again under the team lock: another accept may have changed it.
             candidacy = self._load(actor, candidacy_id)
+            is_new = self._d.new_talent_first(found.project_id, team, candidacy.developer_account_id)
             accepted, joined = candidacy.accept(team, actor_id, self._d.clock.now())
+            joined = use_junior_spot(team, joined, is_new)
             self._d.candidacies.save(accepted)
             self._d.projects.save_team(joined)
+            self._d.join_workspace_if_under_way(accepted.project_id, joined)
             self._d.close_pending_if_full(accepted.project_id, joined)
             self._d.announce(accepted)
             return self._d.view(accepted, actor)

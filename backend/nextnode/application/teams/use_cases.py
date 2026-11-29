@@ -18,6 +18,7 @@ from nextnode.application.teams.recruiting import (
     InviteDeveloper,
     SetTeamSize,
 )
+from nextnode.application.teams.spots import GetSpots, SetJuniorSpots
 
 
 class TeamUseCases:
@@ -33,3 +34,5 @@ class TeamUseCases:
         self.close_recruitment = CloseRecruitment(deps)
         self.get_candidacy = GetTeamCandidacy(deps)
         self.list_my_candidacies = ListMyTeamCandidacies(deps)
+        self.spots = GetSpots(deps)  # A9
+        self.set_junior_spots = SetJuniorSpots(deps)

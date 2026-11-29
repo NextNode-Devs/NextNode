@@ -1,0 +1,24 @@
+"""Registers the Phase 3 tables with Django: ``models.py`` imports this one
+module, so each slice adds a line here instead of to ``models.py`` (500-line
+limit). Import a model from its own module, not from here."""
+
+from nextnode.infrastructure.persistence.closing_models import FinalApprovalModel, ShippedProjectModel
+from nextnode.infrastructure.persistence.invite_link_models import InviteLinkModel
+from nextnode.infrastructure.persistence.milestone_models import MilestoneModel, MilestoneReviewModel
+from nextnode.infrastructure.persistence.notification_models import (
+    NotificationModel,
+    NotificationSettingModel,
+)
+from nextnode.infrastructure.persistence.replacement_models import LeadProposalModel, OfferCoSignatureModel
+
+__all__ = [
+    "FinalApprovalModel",
+    "InviteLinkModel",
+    "LeadProposalModel",
+    "MilestoneModel",
+    "MilestoneReviewModel",
+    "NotificationModel",
+    "NotificationSettingModel",
+    "OfferCoSignatureModel",
+    "ShippedProjectModel",
+]
