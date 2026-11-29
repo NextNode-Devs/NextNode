@@ -122,6 +122,7 @@ from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
 from nextnode.infrastructure.realtime.publisher import ChannelsEventPublisher
 from nextnode.infrastructure.replacement_wiring import ReplacementWiring
+from nextnode.infrastructure.repo_wiring import RepoWiring
 from nextnode.infrastructure.start_gate_wiring import StartGateWiring
 from nextnode.infrastructure.stewardship_wiring import StewardshipWiring
 from nextnode.infrastructure.storage.links import DjangoLinkSigner
@@ -144,6 +145,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     RatingWiring,
     WorkspaceWiring,
     PaymentsWiring,
+    RepoWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

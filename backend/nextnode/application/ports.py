@@ -20,6 +20,9 @@ class Actor:
     session_id: str | None
     account_id: int | None = None
     role: Role | None = None
+    # Clerk's two-step sign-in was used this session (#199). Clerk MFA is a paid
+    # feature, so it is only required when REPO_ADMIN_REQUIRE_MFA is on.
+    second_factor: bool = False
 
 
 @dataclass(frozen=True)

@@ -13,6 +13,7 @@ const PROTECTED = [
   "/projects(.*)",
   "/conversations(.*)",
   "/developers(.*)",
+  "/github(.*)", // #199: GitHub sends the client back here after installing the app
 ];
 const isProtected = createRouteMatcher(PROTECTED);
 

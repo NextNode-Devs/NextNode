@@ -52,6 +52,7 @@ class PaymentsDeps:
     clock: Clock
     uow: UnitOfWork
     frontend_origin: str
+    on_team_change: Callable[[int], None] | None = None  # #199: a cancelled project's repository access ends
 
 
 def _receipt(payment: Payment, title: str) -> dict | None:
@@ -284,6 +285,8 @@ class Payments:
             d.payments.save(payment)
             d.projects.save(record.project.cancel())
             d.projects.save_team(record.team.archive())
+            if d.on_team_change is not None:
+                d.on_team_change(project_id)
             chat = d.workspace.conversation_id_for(project_id)
             if chat is not None:
                 d.close_conversation(UUID(chat), CANCELLED_CHAT)
