@@ -13,6 +13,7 @@ from nextnode.application.closing.ports import ClosingStore
 from nextnode.application.closing.use_cases import ClosingDeps, ProjectClosing
 from nextnode.application.conversations.workspace import TeamWorkspaceChats
 from nextnode.infrastructure.persistence.closing import DjangoClosingStore
+from nextnode.infrastructure.repo_wiring import schedule_repo_sync
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -33,6 +34,7 @@ class ClosingWiring:
                 notifications=c.notifications,
                 clock=c.clock,
                 uow=c.uow,
+                on_team_change=schedule_repo_sync,
                 deposit_percent=settings.ENV.deposit_percent,
             )
         )

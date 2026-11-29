@@ -12,6 +12,11 @@ from rest_framework import exceptions as drf
 from rest_framework.response import Response
 
 from nextnode.application.payments.ports import InvalidWebhookError, PaymentsUnavailableError
+from nextnode.application.repos.ports import (
+    GitHubRefusedError,
+    GitHubUnavailableError,
+    InvalidGitHubWebhookError,
+)
 from nextnode.domain import errors as domain
 from nextnode.domain.payments import PaymentMismatchError
 
@@ -68,6 +73,15 @@ def handle_exception(exc: Exception, context: dict) -> Response:
 
     if isinstance(exc, PaymentsUnavailableError):
         return Response(error_body("PAYMENTS_UNAVAILABLE", str(exc)), status=503)
+
+    if isinstance(exc, InvalidGitHubWebhookError):  # #199
+        return Response(error_body("INVALID_WEBHOOK", str(exc)), status=400)
+
+    if isinstance(exc, GitHubRefusedError):
+        return Response(error_body("GITHUB_REFUSED", str(exc)), status=409)
+
+    if isinstance(exc, GitHubUnavailableError):
+        return Response(error_body("GITHUB_UNAVAILABLE", str(exc)), status=503)
 
     if isinstance(exc, Http404):
         exc = drf.NotFound()

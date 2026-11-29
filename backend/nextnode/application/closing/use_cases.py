@@ -86,6 +86,7 @@ class ClosingDeps:
     clock: Clock
     uow: UnitOfWork
     deposit_percent: int  # the default, for an offer without a milestone plan
+    on_team_change: Callable[[int], None] | None = None  # #199: repository access follows the archive
 
 
 class ProjectClosing:
@@ -164,6 +165,8 @@ class ProjectClosing:
             if team.lead_account_id is not None:
                 roles[team.lead_account_id] = "lead"
             d.store.add_shipped(project_id, roles, now)
+            if d.on_team_change is not None:
+                d.on_team_change(project_id)  # the team keeps read-only repository access
             chat = d.workspace.conversation_id_for(project_id)
             if chat is not None:
                 d.close_conversation(UUID(chat), ARCHIVED_CHAT)

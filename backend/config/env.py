@@ -50,6 +50,23 @@ class Stripe:
 
 
 @dataclass(frozen=True)
+class GitHub:
+    """The NextNode GitHub App (#199). Registered once by NextNode; each client
+    installs it on their own account, so their repositories stay theirs."""
+
+    app_id: str
+    slug: str  # github.com/apps/<slug>
+    private_key: str  # PEM text; read from GITHUB_APP_PRIVATE_KEY_PATH
+    webhook_secret: str
+    template_repo: str  # owner/name of the public template repository
+    api_url: str = "https://api.github.com"
+    fake: bool = False  # tests and CI: no network
+
+    def __repr__(self) -> str:  # never print the key or secret, even in a traceback
+        return f"GitHub(app_id={self.app_id!r}, slug={self.slug!r}, private_key=***, webhook_secret=***)"
+
+
+@dataclass(frozen=True)
 class Uploads:
     """Private requirement documents (#3). Limits confirmed: 10 MB, 10 files."""
 
@@ -71,6 +88,10 @@ class Env:
     deposit_percent: int
     redis_url: str
     uploads: Uploads
+    github: GitHub | None = None
+    # Repository admins must have used Clerk's two-step sign-in (#199). Clerk MFA is
+    # a paid feature, so it is off until NextNode upgrades; GitHub's own 2FA applies.
+    repo_admin_require_mfa: bool = False
 
     @property
     def is_production(self) -> bool:
@@ -169,6 +190,49 @@ def _stripe(source: dict[str, str], production: bool) -> Stripe | None:
     return Stripe(secret_key=secret_key, webhook_secret=webhook_secret)
 
 
+DEFAULT_TEMPLATE_REPO = "NextNode-Devs/nextnode-project-template"
+
+
+def _github(source: dict[str, str], production: bool) -> GitHub | None:
+    template = source.get("GITHUB_TEMPLATE_REPO", "").strip() or DEFAULT_TEMPLATE_REPO
+    secret = source.get("GITHUB_WEBHOOK_SECRET", "").strip()
+    if _bool(source, "GITHUB_FAKE", False):
+        if production:
+            raise ImproperlyConfiguredEnv("GITHUB_FAKE is for tests; it can't be used in production.")
+        return GitHub("0", "nextnode-test", "", secret or "github-test-secret", template, fake=True)
+    app_id = source.get("GITHUB_APP_ID", "").strip()
+    slug = source.get("GITHUB_APP_SLUG", "").strip()
+    key_path = source.get("GITHUB_APP_PRIVATE_KEY_PATH", "").strip()
+    if not any((app_id, slug, key_path, secret)):
+        return None  # the GitHub App is off; the repository page says so
+    missing = [
+        name
+        for name, value in (
+            ("GITHUB_APP_ID", app_id),
+            ("GITHUB_APP_SLUG", slug),
+            ("GITHUB_APP_PRIVATE_KEY_PATH", key_path),
+            ("GITHUB_WEBHOOK_SECRET", secret),
+        )
+        if not value
+    ]
+    if missing:
+        raise ImproperlyConfiguredEnv(
+            f"Set all of the GitHub App settings, or none. Missing: {', '.join(missing)}."
+        )
+    if not app_id.isdigit():
+        raise ImproperlyConfiguredEnv("GITHUB_APP_ID must be the App ID number from the app's settings page.")
+    path = Path(key_path) if Path(key_path).is_absolute() else BASE_DIR / key_path
+    try:
+        private_key = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ImproperlyConfiguredEnv(f"GITHUB_APP_PRIVATE_KEY_PATH: can't read {path}.") from exc
+    if "PRIVATE KEY" not in private_key:
+        raise ImproperlyConfiguredEnv("GITHUB_APP_PRIVATE_KEY_PATH must point to the app's .pem private key.")
+    if len(secret) < 20:
+        raise ImproperlyConfiguredEnv("GITHUB_WEBHOOK_SECRET must be a long random string (20+ characters).")
+    return GitHub(app_id, slug, private_key, secret, template)
+
+
 def _redis_url(source: dict[str, str], production: bool) -> str:
     """The Channels layer (#1). Local Redis from docker-compose.yml by default."""
     url = source.get("REDIS_URL", "").strip()
@@ -245,6 +309,8 @@ def parse(source: dict[str, str]) -> Env:
         deposit_percent=_percent(source, "DEPOSIT_PERCENT", default=20),
         redis_url=_redis_url(source, production),
         uploads=_uploads(source),
+        github=_github(source, production),
+        repo_admin_require_mfa=_bool(source, "REPO_ADMIN_REQUIRE_MFA", False),
     )
 
 
