@@ -85,6 +85,7 @@ from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
 from nextnode.infrastructure.payments.fake_checkout import FakeCheckoutGateway
 from nextnode.infrastructure.payments.stripe_gateway import StripeGateway, UnconfiguredPaymentGateway
+from nextnode.infrastructure.payments_wiring import PaymentsWiring
 from nextnode.infrastructure.persistence.accounts import (
     DjangoAccountDirectory,
     DjangoAccountRepository,
@@ -116,6 +117,7 @@ from nextnode.infrastructure.persistence.start_gate import (
     DjangoTimelineRepository,
 )
 from nextnode.infrastructure.persistence.teams import DjangoTeamCandidacies, DjangoTeamMembers
+from nextnode.infrastructure.rating_wiring import RatingWiring
 from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
 from nextnode.infrastructure.realtime.publisher import ChannelsEventPublisher
@@ -124,6 +126,7 @@ from nextnode.infrastructure.start_gate_wiring import StartGateWiring
 from nextnode.infrastructure.stewardship_wiring import StewardshipWiring
 from nextnode.infrastructure.storage.links import DjangoLinkSigner
 from nextnode.infrastructure.storage.local import LocalPrivateStorage
+from nextnode.infrastructure.workspace_wiring import WorkspaceWiring
 
 
 @dataclass(frozen=True)
@@ -138,6 +141,9 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     ClosingWiring,
     HireLeadWiring,
     ReplacementWiring,
+    RatingWiring,
+    WorkspaceWiring,
+    PaymentsWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

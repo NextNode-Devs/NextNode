@@ -37,7 +37,7 @@ class ProjectStatus(StrEnum):
     IN_PROGRESS = "InProgress"
     COMPLETED = "Completed"
     ARCHIVED = "Archived"
-    CLOSED = "Closed"  # developer projects only: closed for inactivity or by their Lead (NN-39)
+    CLOSED = "Closed"  # NN-39: an idea closed for inactivity or by its Lead; A11: a cancelled client project
 
 
 _CLIENT_FLOW = {
@@ -180,6 +180,15 @@ class Project:
             raise InvalidStateTransitionError("Client projects can't be closed this way.")
         if not self.is_open:
             raise InvalidStateTransitionError(f"A {self.status} project can't be closed.")
+        return replace(self, status=ProjectStatus.CLOSED)
+
+    def cancel(self) -> Project:
+        """A client project ``InProgress -> Closed`` when the client cancels and the
+        deposit is refunded (A11, #185; Team Lead, 28 Nov 2026)."""
+        if not self.is_client_project:
+            raise InvalidStateTransitionError("Developer project ideas are closed by their Lead instead.")
+        if self.status is not ProjectStatus.IN_PROGRESS:
+            raise InvalidStateTransitionError(f"A {self.status} project can't be cancelled.")
         return replace(self, status=ProjectStatus.CLOSED)
 
     def _move(self, target: ProjectStatus) -> Project:

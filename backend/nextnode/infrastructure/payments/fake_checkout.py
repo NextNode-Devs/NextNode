@@ -9,7 +9,9 @@ arrives, checked exactly as Stripe's would be.
 
 from __future__ import annotations
 
-from nextnode.application.payments.ports import CheckoutRequest, CheckoutSession, PaymentEvent
+from uuid import UUID
+
+from nextnode.application.payments.ports import ChargeDetails, CheckoutRequest, CheckoutSession, PaymentEvent
 from nextnode.infrastructure.payments.stripe_gateway import parse_signed_event
 
 SESSION_PLACEHOLDER = "{CHECKOUT_SESSION_ID}"
@@ -37,3 +39,11 @@ class FakeCheckoutGateway:
 
     def parse_event(self, payload: bytes, signature: str | None) -> PaymentEvent:
         return parse_signed_event(payload, signature, self._webhook_secret)
+
+    def charge_details(self, checkout_session_id: str, amount_cents: int) -> ChargeDetails:
+        """A typical Canadian card fee (2.9 % + CAD 0.30) and Stripe's test Visa."""
+        fee = int(amount_cents * 0.029 + 0.5) + 30
+        return ChargeDetails(f"ch_fake_{checkout_session_id}", fee, "Visa ending 4242 (test card)")
+
+    def refund(self, payment_id: UUID, charge_id: str, amount_cents: int) -> str:
+        return f"re_fake_{payment_id.hex}"
