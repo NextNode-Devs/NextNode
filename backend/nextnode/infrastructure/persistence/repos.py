@@ -135,6 +135,16 @@ class DjangoRepoStore:
         rows = RepoAccessModel.objects.filter(project_id=project_id).exclude(state="requested")
         return {r.github_login: RepoRole(r.role) for r in rows}
 
+    def record_first_pull_request(self, project_id: int, login: str, url: str) -> bool:
+        rows = RepoAccessModel.objects.filter(
+            project_id=project_id, github_login__iexact=login, first_pull_request_url=""
+        )
+        return rows.update(first_pull_request_url=url[:500]) > 0
+
+    def first_pull_request(self, project_id: int, login: str) -> str | None:
+        row = RepoAccessModel.objects.filter(project_id=project_id, github_login__iexact=login).first()
+        return row.first_pull_request_url or None if row else None
+
     def access_states(self, project_id: int) -> dict[str, str]:
         rows = RepoAccessModel.objects.filter(project_id=project_id)
         return {r.github_login: r.state for r in rows}
@@ -202,6 +212,10 @@ class DjangoRepoStore:
     def events(self, project_id: int, limit: int) -> list[RepoEvent]:
         rows = RepoEventModel.objects.filter(project_id=project_id)[:limit]
         return [RepoEvent(r.project_id, r.kind, r.title, r.url, r.status, r.at, r.id) for r in rows]
+
+    def latest_event(self, project_id: int, kind: str) -> RepoEvent | None:
+        r = RepoEventModel.objects.filter(project_id=project_id, kind=kind).first()
+        return RepoEvent(r.project_id, r.kind, r.title, r.url, r.status, r.at, r.id) if r else None
 
     def audit(self, entry: AuditEntry) -> None:
         RepoAuditModel.objects.create(

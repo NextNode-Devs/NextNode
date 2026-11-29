@@ -67,6 +67,7 @@ class RepoAccessModel(models.Model):
     role = models.CharField(max_length=10)  # pull | push | maintain
     # invited: GitHub emailed them; joined: GitHub confirmed; requested: GitHub refused, admin asked
     state = models.CharField(max_length=10, default="invited")
+    first_pull_request_url = models.URLField(max_length=500, blank=True)  # getting-started checklist
     updated_at = models.DateTimeField()
 
     class Meta:

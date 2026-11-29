@@ -54,6 +54,10 @@ export type RepositoryPage = {
   my_access_state: RepoAccessState | null;
   /** Where GitHub shows the viewer's pending invitation. */
   invitation_url: string | null;
+  /** The first pull request the viewer opened on this project (getting-started checklist). */
+  my_first_pull_request_url: string | null;
+  /** The newest preview deployment GitHub reported, for the client and the team. */
+  latest_preview: { url: string; title: string; at: string } | null;
   needs_github_login: boolean;
   activity: RepoActivity[];
   actions: RepoAction[];

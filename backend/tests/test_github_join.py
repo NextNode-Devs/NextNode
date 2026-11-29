@@ -159,3 +159,41 @@ def test_only_team_developers_who_accepted_the_nda_can_join(
     refused = join(api, auth, project, "user_dev0")
     assert refused.status_code == 403
     assert "NDA" in refused.json()["error"]["message"]
+
+
+@pytest.mark.django_db
+def test_the_first_pull_request_ticks_the_checklist_and_the_latest_preview_reaches_the_client(
+    api, auth, github, project, repo, django_capture_on_commit_callbacks
+):
+    accept_nda(api, auth, project, "user_dev0", django_capture_on_commit_callbacks)
+    assert page(api, auth, project, "user_dev0")["my_first_pull_request_url"] is None
+
+    def opened(number: int, login: str, delivery: str):
+        pr = {
+            "number": number,
+            "user": {"login": login},
+            "html_url": f"https://github.com/{REPO}/pull/{number}",
+        }
+        payload = {"action": "opened", "pull_request": pr, "repository": {"full_name": REPO}}
+        return hook(api, "pull_request", payload, delivery).json()["data"]["result"]
+
+    assert opened(4, "dev0-gh", "pr-1") == "first_pull_request"
+    assert opened(5, "dev0-gh", "pr-2") == "ignored"  # the first one stays
+    assert opened(6, "stranger", "pr-3") == "ignored"  # not on the team
+    assert (
+        page(api, auth, project, "user_dev0")["my_first_pull_request_url"]
+        == f"https://github.com/{REPO}/pull/4"
+    )
+    assert page(api, auth, project, "user_client")["my_first_pull_request_url"] is None
+
+    assert page(api, auth, project, "user_client")["latest_preview"] is None
+    for n, url in enumerate(("https://old.example.test", "https://new.example.test")):
+        payload = {
+            "deployment_status": {"state": "success", "environment_url": url},
+            "deployment": {"environment": "preview"},
+            "repository": {"full_name": REPO},
+        }
+        hook(api, "deployment_status", payload, f"dep-{n}")
+    preview = page(api, auth, project, "user_client")["latest_preview"]
+    assert preview["url"] == "https://new.example.test"
+    assert preview["title"] == "New preview ready to look at"

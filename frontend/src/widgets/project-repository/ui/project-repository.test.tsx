@@ -21,6 +21,8 @@ const base: RepositoryPage = {
   my_access: null,
   my_access_state: null,
   invitation_url: null,
+  my_first_pull_request_url: null,
+  latest_preview: null,
   needs_github_login: false,
   activity: [],
   actions: ["install_app"],
