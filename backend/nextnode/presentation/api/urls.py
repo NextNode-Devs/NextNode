@@ -13,6 +13,7 @@ from nextnode.presentation.api import (
     start_gate,
     stewardship,
     teams,
+    workspace,
 )
 from nextnode.presentation.api.accounts import AccountView, MeView, OnboardingView, SkillsView
 from nextnode.presentation.api.conversations import (
@@ -209,6 +210,19 @@ urlpatterns = [
         "developers/<int:account_id>/references/",
         ratings.DeveloperReferencesView.as_view(),
         name="developer-references",
+    ),
+    # Workspace extras (NN-53, #194)
+    path("projects/<int:project_id>/meetings/", workspace.MeetingsView.as_view(), name="project-meetings"),
+    path(
+        "projects/<int:project_id>/meetings/<int:link_id>/",
+        workspace.MeetingView.as_view(),
+        name="project-meeting",
+    ),
+    path("projects/<int:project_id>/updates/", workspace.UpdatesView.as_view(), name="project-updates"),
+    path(
+        "projects/<int:project_id>/confidential/",
+        workspace.ConfidentialView.as_view(),
+        name="project-confidential",
     ),
     # Finishing a client project (A7, #181)
     path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),

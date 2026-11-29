@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Protocol
 
 from nextnode.application.conversations.dto import ConversationView
@@ -63,6 +64,7 @@ class GetDashboard:
         lead_candidacies: Callable[[Actor], list[MyLeadCandidacyView]],
         conversations: Callable[[Actor], list[ConversationView]],
         former: Callable[[int], list[FormerSeat]] | None = None,
+        latest_updates: Callable[[list[int]], dict[int, dict]] | None = None,
     ) -> None:
         self._projects = projects
         self._offers = offers
@@ -73,13 +75,19 @@ class GetDashboard:
         self._lead_candidacies = lead_candidacies
         self._conversations = conversations
         self._former = former
+        self._latest_updates = latest_updates
 
     def execute(self, actor: Actor) -> DashboardView:
         me = actor.account_id
         if me is None:
             raise ForbiddenError("Finish setting up your account first.")
         records = self._projects.owned_by(me) if actor.role is Role.CLIENT else self._projects.with_member(me)
-        projects = [self._project(record, me) for record in records]
+        ids = [r.project.id for r in records if r.project.id is not None]
+        latest = self._latest_updates(ids) if self._latest_updates else {}
+        projects = [
+            replace(self._project(record, me), latest_update=latest.get(record.project.id))
+            for record in records
+        ]
         for gone in self._former(me) if self._former else []:  # A10: listed, but nothing opens
             brief = ProjectBrief(gone.project_id, gone.kind, gone.status, gone.title)
             projects.append(DashboardProjectView(brief, gone.role, False, None, None))
