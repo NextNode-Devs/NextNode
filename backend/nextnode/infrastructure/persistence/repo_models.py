@@ -65,6 +65,8 @@ class RepoAccessModel(models.Model):
     project = models.ForeignKey(ProjectModel, on_delete=models.CASCADE, related_name="repo_access")
     github_login = models.CharField(max_length=100)
     role = models.CharField(max_length=10)  # pull | push | maintain
+    # invited: GitHub emailed them; joined: GitHub confirmed; requested: GitHub refused, admin asked
+    state = models.CharField(max_length=10, default="invited")
     updated_at = models.DateTimeField()
 
     class Meta:
@@ -73,6 +75,9 @@ class RepoAccessModel(models.Model):
             models.UniqueConstraint(fields=["project", "github_login"], name="repo_access_once"),
             models.CheckConstraint(
                 condition=Q(role__in=["pull", "push", "maintain"]), name="repo_access_role_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(state__in=["invited", "joined", "requested"]), name="repo_access_state_valid"
             ),
         )
 

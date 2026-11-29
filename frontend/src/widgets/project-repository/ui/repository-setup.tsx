@@ -7,6 +7,7 @@ import {
   connectRepository,
   createRepository,
   getInstallUrl,
+  rememberInstallState,
   repoNameProblem,
   type RepositoryPage,
 } from "@/entities/repository";
@@ -30,6 +31,7 @@ export function RepositorySetup({ api, page, projectId, onChanged }: Props) {
     const result = await getInstallUrl(api, projectId);
     setBusy(false);
     if (!result.ok) return toast({ title: "Couldn't start the GitHub install", description: result.error.message, tone: "error" });
+    rememberInstallState(result.data.url);
     window.location.assign(result.data.url); // GitHub's own install screen; it sends you back here
   };
 
@@ -55,7 +57,7 @@ export function RepositorySetup({ api, page, projectId, onChanged }: Props) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Your project&apos;s code will live in <strong>your own GitHub account</strong>, not NextNode&apos;s. Install the NextNode
+          The project&apos;s code will live in <strong>your own GitHub account</strong>, not NextNode&apos;s. Install the NextNode
           app there and choose which repositories it may use. You can remove it any time in your GitHub settings.
         </p>
         <p className="text-xs text-muted-foreground">
@@ -107,9 +109,9 @@ export function RepositorySetup({ api, page, projectId, onChanged }: Props) {
 
   return (
     <p className="text-sm text-muted-foreground">
-      {page.viewer_role === "client"
-        ? "The Team Lead creates the repository next."
-        : "Waiting for the client to install the NextNode app, and for the Team Lead to set up the repository."}
+      {page.installation?.active
+        ? "The Team Lead sets up the repository next."
+        : "Waiting for the NextNode app to be installed on GitHub, then the Team Lead sets up the repository."}
     </p>
   );
 }

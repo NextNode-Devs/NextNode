@@ -1,6 +1,6 @@
 import type { ApiResult, BrowserApi } from "@/shared/api/browser-client";
 
-import type { AuditEntry, RepositoryPage } from "../model/repository";
+import type { AuditEntry, RepoAccessState, RepositoryPage } from "../model/repository";
 
 const base = (projectId: string | number) => `/api/projects/${projectId}/repository`;
 
@@ -25,6 +25,10 @@ export const connectRepository = (api: BrowserApi, projectId: string | number, f
 
 export const acceptNda = (api: BrowserApi, projectId: string | number) =>
   api.post<RepositoryPage>(`${base(projectId)}/nda/`);
+
+/** Ask for (or re-send) the viewer's GitHub invitation. */
+export const joinRepository = (api: BrowserApi, projectId: string | number) =>
+  api.post<{ result: RepoAccessState; page: RepositoryPage }>(`${base(projectId)}/join/`);
 
 export const syncAccess = (api: BrowserApi, projectId: string | number) =>
   api.post<{ changes: string[] }>(`${base(projectId)}/sync/`);

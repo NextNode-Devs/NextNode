@@ -21,6 +21,7 @@ class FakeRepo:
     collaborators: dict[str, str] = field(default_factory=dict)
     protected: dict[str, str] = field(default_factory=dict)  # branch -> required check
     files: dict[str, str] = field(default_factory=dict)
+    joined: set[str] = field(default_factory=set)  # invitations accepted (or added directly)
 
 
 class FakeGitHub:
@@ -30,6 +31,8 @@ class FakeGitHub:
         self.access: dict[int, set[str]] = {}  # installation -> repositories it may use
         self.repos: dict[str, FakeRepo] = {}
         self.transfers: list[tuple[str, str]] = []
+        self.org_members: set[str] = set()  # added straight away, no invitation
+        self.refuse_invites = False  # the owner's settings forbid outside collaborators
 
     @property
     def configured(self) -> bool:
@@ -84,11 +87,34 @@ class FakeGitHub:
     def put_file(self, installation_id: int, full_name: str, path: str, content: str, message: str) -> None:
         self._repo(installation_id, full_name).files[path] = content
 
-    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> None:
-        self._repo(installation_id, full_name).collaborators[login] = role.value
+    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> bool:
+        repo = self._repo(installation_id, full_name)
+        if self.refuse_invites and login not in self.org_members and login not in repo.joined:
+            raise GitHubRefusedError("Outside collaborators are not allowed in this organization.")
+        repo.collaborators[login] = role.value
+        if login in self.org_members:
+            repo.joined.add(login)
+        return login not in repo.joined
+
+    def membership(self, installation_id: int, full_name: str, login: str) -> str:
+        repo = self._repo(installation_id, full_name)
+        if login in repo.joined:
+            return "collaborator"
+        return "invited" if login in repo.collaborators else "none"
 
     def remove_collaborator(self, installation_id: int, full_name: str, login: str) -> None:
-        self._repo(installation_id, full_name).collaborators.pop(login, None)
+        repo = self._repo(installation_id, full_name)
+        repo.collaborators.pop(login, None)
+        repo.joined.discard(login)
+
+    # helpers for tests: what GitHub users do
+    def accept_invitation(self, full_name: str, login: str) -> None:
+        self.repos[full_name].joined.add(login)
+
+    def expire_invitation(self, full_name: str, login: str) -> None:
+        repo = self.repos[full_name]
+        if login not in repo.joined:
+            repo.collaborators.pop(login, None)
 
     def collaborators(self, installation_id: int, full_name: str) -> dict[str, str]:
         return dict(self._repo(installation_id, full_name).collaborators)
