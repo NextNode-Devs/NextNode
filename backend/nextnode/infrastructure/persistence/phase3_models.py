@@ -9,6 +9,7 @@ from nextnode.infrastructure.persistence.notification_models import (
     NotificationModel,
     NotificationSettingModel,
 )
+from nextnode.infrastructure.persistence.rating_models import RatingModel
 from nextnode.infrastructure.persistence.replacement_models import LeadProposalModel, OfferCoSignatureModel
 
 __all__ = [
@@ -20,5 +21,6 @@ __all__ = [
     "NotificationModel",
     "NotificationSettingModel",
     "OfferCoSignatureModel",
+    "RatingModel",
     "ShippedProjectModel",
 ]
