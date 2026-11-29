@@ -130,6 +130,7 @@ test.describe("Project start gate", () => {
         "from nextnode.infrastructure.persistence.models import *",
         `accounts = AccountModel.objects.filter(clerk_user_id__in=[${ids}])`,
         "projects = ProjectModel.objects.filter(Q(owner__in=accounts))",
+        "ReceiptModel.objects.filter(payment__project_id__in=projects.values('id')).delete()",
         "PaymentModel.objects.filter(project_id__in=projects.values('id')).delete()",
         "OfferModel.objects.filter(project__in=projects).delete()",
         "ProjectTimelineModel.objects.filter(project__in=projects).delete()",

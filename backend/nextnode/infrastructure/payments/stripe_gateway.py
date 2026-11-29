@@ -11,10 +11,12 @@ import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
+from uuid import UUID
 
 import stripe
 
 from nextnode.application.payments.ports import (
+    ChargeDetails,
     CheckoutRequest,
     CheckoutSession,
     InvalidWebhookError,
@@ -99,6 +101,31 @@ class StripeGateway:
     def parse_event(self, payload: bytes, signature: str | None) -> PaymentEvent:
         return parse_signed_event(payload, signature, self._webhook_secret)
 
+    def charge_details(self, checkout_session_id: str, amount_cents: int) -> ChargeDetails:
+        with _stripe_errors("charge details"):
+            session = self._client.v1.checkout.sessions.retrieve(
+                checkout_session_id, params={"expand": ["payment_intent.latest_charge.balance_transaction"]}
+            )
+        charge = session.payment_intent.latest_charge
+        card = getattr(getattr(charge, "payment_method_details", None), "card", None)
+        label = f"{card.brand.title()} ending {card.last4}" if card else "Card"
+        if not charge.livemode:
+            label += " (test card)"
+        balance = charge.balance_transaction
+        return ChargeDetails(charge.id, getattr(balance, "fee", None), label)
+
+    def refund(self, payment_id: UUID, charge_id: str, amount_cents: int) -> str:
+        with _stripe_errors("refund create"):
+            refund = self._client.v1.refunds.create(
+                params={
+                    "charge": charge_id,
+                    "amount": amount_cents,
+                    "metadata": {"payment_id": str(payment_id)},
+                },
+                options={"idempotency_key": f"deposit-refund-{payment_id}"},
+            )
+        return refund.id
+
 
 def parse_signed_event(payload: bytes, signature: str | None, webhook_secret: str) -> PaymentEvent:
     """Verify the Stripe signature, then parse. Raises ``InvalidWebhookError``."""
@@ -111,6 +138,18 @@ def parse_signed_event(payload: bytes, signature: str | None, webhook_secret: st
     try:
         event = json.loads(payload)
         session = event["data"]["object"]
+        if str(event["type"]).startswith("refund."):  # A11: the object is a Refund
+            return PaymentEvent(
+                event_id=str(event["id"]),
+                type=str(event["type"]),
+                checkout_session_id="",
+                payment_id=(session.get("metadata") or {}).get("payment_id"),
+                amount_cents=session.get("amount"),
+                currency=session.get("currency"),
+                paid=False,
+                refund_id=session.get("id"),
+                refund_status=session.get("status"),
+            )
         return PaymentEvent(
             event_id=str(event["id"]),
             type=str(event["type"]),
@@ -137,4 +176,10 @@ class UnconfiguredPaymentGateway:
         raise PaymentsUnavailableError("Payments are not configured on this server.")
 
     def parse_event(self, payload: bytes, signature: str | None) -> PaymentEvent:
+        raise PaymentsUnavailableError("Payments are not configured on this server.")
+
+    def charge_details(self, checkout_session_id: str, amount_cents: int) -> ChargeDetails:
+        raise PaymentsUnavailableError("Payments are not configured on this server.")
+
+    def refund(self, payment_id: UUID, charge_id: str, amount_cents: int) -> str:
         raise PaymentsUnavailableError("Payments are not configured on this server.")

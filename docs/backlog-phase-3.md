@@ -291,6 +291,15 @@ e2e suite green.
 - **Checkout charges the deposit % agreed on the offer** (A1, #175). An
   offer without milestones still pays the default `DEPOSIT_PERCENT`. This
   replaces the Phase 2 rule that the live deposit stays at the default.
+- **Payments after the deposit (A11, 28 Nov 2026):** cancelling with a
+  refund (the deposit minus Stripe's fee, only before the chosen milestone 1
+  or 2 is approved) **closes** the client project (team archived, chat
+  read-only, no portfolio entries); final approval comes first and the final
+  payment follows through Stripe Checkout; receipts show the card's brand
+  and last 4 digits from Stripe. **Every receipt carries NextNode's
+  signature number, `NN-<year>-<6 digits>`**, unique and in order. Holding
+  and releasing the deposit stay "Planned".
+- **Junior spots are "new talent first", not new talent only** (#219).
 - **Credit for Track A goes to each screen's owner** in the task sheet. Claude
   builds those backends only to remove dependencies, so the team isn't held
   up if a feature runs late.

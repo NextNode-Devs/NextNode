@@ -6,6 +6,7 @@ from dataclasses import replace
 from uuid import UUID
 
 from nextnode.application.payments.ports import (
+    ChargeDetails,
     CheckoutRequest,
     CheckoutSession,
     DepositTerms,
@@ -13,7 +14,7 @@ from nextnode.application.payments.ports import (
     PaymentEvent,
     PaymentsUnavailableError,
 )
-from nextnode.domain.payments import Payment, PaymentStatus
+from nextnode.domain.payments import Payment, PaymentStatus, PaymentType, receipt_number
 
 
 class FakeGateway:
@@ -44,6 +45,15 @@ class FakeGateway:
         self.expired.append(session_id)
         self.sessions[session_id] = replace(self.sessions[session_id], status="expired")
 
+    def charge_details(self, checkout_session_id: str, amount_cents: int) -> ChargeDetails:
+        return ChargeDetails(
+            f"ch_{checkout_session_id}", int(amount_cents * 0.029 + 0.5) + 30, "Visa ending 4242 (test card)"
+        )
+
+    def refund(self, payment_id: UUID, charge_id: str, amount_cents: int) -> str:
+        self.refunds = [*getattr(self, "refunds", []), (payment_id, charge_id, amount_cents)]
+        return f"re_{payment_id.hex[:12]}"
+
 
 class InMemoryStore:
     def __init__(self) -> None:
@@ -67,6 +77,33 @@ class FakePayments:
             p.project_id == project_id and p.status is PaymentStatus.COMPLETED and p.id != exclude
             for p in self.store.payments.values()
         )
+
+    def has_other_completed(self, project_id: int, payment_type: PaymentType, exclude: UUID) -> bool:
+        return any(
+            p.project_id == project_id
+            and p.type is payment_type
+            and p.status is PaymentStatus.COMPLETED
+            and p.id != exclude
+            for p in self.store.payments.values()
+        )
+
+    def current(self, project_id: int, payment_type: PaymentType) -> Payment | None:
+        of_type = [
+            p for p in self.store.payments.values() if p.project_id == project_id and p.type is payment_type
+        ]
+        completed = [p for p in of_type if p.status is PaymentStatus.COMPLETED]
+        found = (completed or of_type[-1:] or [None])[0]
+        return copy.deepcopy(found) if found else None
+
+    def for_project(self, project_id: int) -> list[Payment]:
+        return [copy.deepcopy(p) for p in self.store.payments.values() if p.project_id == project_id]
+
+    def issue_receipt(self, payment: Payment, at) -> None:
+        self.store.receipts = getattr(self.store, "receipts", 0) + 1
+        stored = self.store.payments[payment.id]
+        stored.receipt_number = receipt_number(self.store.receipts, at.year)
+        stored.receipt_issued_at = at
+        payment.receipt_number, payment.receipt_issued_at = stored.receipt_number, at
 
     def current_deposit(self, project_id: int) -> Payment | None:
         deposits = [p for p in self.store.payments.values() if p.project_id == project_id]

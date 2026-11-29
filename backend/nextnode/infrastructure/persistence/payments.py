@@ -2,12 +2,13 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from uuid import UUID
 
 from django.db import IntegrityError, transaction
 
-from nextnode.domain.payments import Payment, PaymentStatus, PaymentType
-from nextnode.infrastructure.persistence.models import PaymentModel, StripeEventModel
+from nextnode.domain.payments import Payment, PaymentStatus, PaymentType, RefundStatus, receipt_number
+from nextnode.infrastructure.persistence.payment_models import PaymentModel, ReceiptModel, StripeEventModel
 
 
 def _to_entity(row: PaymentModel) -> Payment:
@@ -21,12 +22,58 @@ def _to_entity(row: PaymentModel) -> Payment:
         status=PaymentStatus(row.status),
         checkout_session_id=row.checkout_session_id,
         completed_at=row.completed_at,
+        stripe_charge_id=row.stripe_charge_id,
+        processing_fee_cents=row.processing_fee_cents,
+        method_label=row.method_label,
+        refund_status=RefundStatus(row.refund_status),
+        refund_cents=row.refund_cents,
+        stripe_refund_id=row.stripe_refund_id,
+        refunded_at=row.refunded_at,
+        receipt_number=receipt.number if (receipt := getattr(row, "receipt", None)) else None,
+        receipt_issued_at=receipt.issued_at if receipt else None,
     )
 
 
-class DjangoPaymentRepository:
+def _rows():
+    return PaymentModel.objects.select_related("receipt").filter(deleted_at__isnull=True)
+
+
+class _A11Queries:
+    def current(self, project_id: int, payment_type: PaymentType) -> Payment | None:
+        rows = _rows().filter(project_id=project_id, type=payment_type.value)
+        row = (
+            rows.filter(status=PaymentModel.Status.COMPLETED).first() or rows.order_by("-created_at").first()
+        )
+        return _to_entity(row) if row else None
+
+    def has_other_completed(self, project_id: int, payment_type: PaymentType, exclude: UUID) -> bool:
+        rows = _rows().filter(
+            project_id=project_id, type=payment_type.value, status=PaymentModel.Status.COMPLETED
+        )
+        return rows.exclude(id=exclude).exists()
+
+    def for_project(self, project_id: int) -> list[Payment]:
+        return [_to_entity(row) for row in _rows().filter(project_id=project_id).order_by("created_at")]
+
+    def issue_receipt(self, payment: Payment, at: datetime) -> None:
+        if ReceiptModel.objects.filter(payment_id=payment.id).exists():
+            return
+        row = ReceiptModel.objects.create(
+            payment_id=payment.id, number=f"pending-{payment.id.hex[:12]}", issued_at=at
+        )
+        row.number = receipt_number(row.id, at.year)
+        row.save(update_fields=["number"])
+        payment.receipt_number, payment.receipt_issued_at = row.number, at
+
+
+class DjangoPaymentRepository(_A11Queries):  # A11 queries kept apart for readability
     def get_for_update(self, payment_id: UUID) -> Payment | None:
-        row = PaymentModel.objects.select_for_update().filter(id=payment_id, deleted_at__isnull=True).first()
+        row = (
+            PaymentModel.objects.select_for_update(of=("self",))
+            .select_related("receipt")
+            .filter(id=payment_id, deleted_at__isnull=True)
+            .first()
+        )
         return _to_entity(row) if row else None
 
     def save(self, payment: Payment) -> None:
@@ -41,6 +88,13 @@ class DjangoPaymentRepository:
                 "status": payment.status.value,
                 "checkout_session_id": payment.checkout_session_id,
                 "completed_at": payment.completed_at,
+                "stripe_charge_id": payment.stripe_charge_id,
+                "processing_fee_cents": payment.processing_fee_cents,
+                "method_label": payment.method_label,
+                "refund_status": payment.refund_status.value,
+                "refund_cents": payment.refund_cents,
+                "stripe_refund_id": payment.stripe_refund_id,
+                "refunded_at": payment.refunded_at,
             },
         )
 
