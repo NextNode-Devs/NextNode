@@ -11,6 +11,7 @@ from nextnode.presentation.api import (
     payment_lifecycle,
     ratings,
     replacement,
+    repos,
     start_gate,
     stewardship,
     teams,
@@ -305,6 +306,22 @@ urlpatterns = [
         name="deposit-checkout",
     ),
     path("payments/stripe/webhook/", StripeWebhookView.as_view(), name="stripe-webhook"),
+    # Project repositories through the NextNode GitHub App (#199)
+    path("github/webhook/", repos.GitHubWebhookView.as_view(), name="github-webhook"),
+    path("github/installations/", repos.InstallationsView.as_view(), name="github-installations"),
+    path("projects/<int:project_id>/repository/", repos.RepositoryView.as_view(), name="repository"),
+    path(
+        "projects/<int:project_id>/repository/install-url/",
+        repos.InstallUrlView.as_view(),
+        name="repo-install-url",
+    ),
+    path("projects/<int:project_id>/repository/nda/", repos.NdaView.as_view(), name="repo-nda"),
+    path("projects/<int:project_id>/repository/admin/", repos.RepoAdminView.as_view(), name="repo-admin"),
+    path("projects/<int:project_id>/repository/sync/", repos.SyncView.as_view(), name="repo-sync"),
+    path("projects/<int:project_id>/repository/audit/", repos.AuditLogView.as_view(), name="repo-audit"),
+    path(
+        "projects/<int:project_id>/repository/transfer/", repos.TransferView.as_view(), name="repo-transfer"
+    ),
     # Payments after the deposit (A11, #185)
     path(
         "projects/<int:project_id>/payments/",

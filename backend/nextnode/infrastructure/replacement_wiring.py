@@ -21,8 +21,13 @@ from nextnode.infrastructure.persistence.replacement import (
     DjangoMembershipStore,
     DjangoProposalStore,
     DjangoSignatureStore,
-    DjangoWorkspaceRoster,
 )
+
+
+def _roster() -> WorkspaceRoster:
+    from nextnode.infrastructure.repo_wiring import RepoAwareRoster  # #199
+
+    return RepoAwareRoster()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -30,7 +35,7 @@ class ReplacementWiring:
     memberships: MembershipStore = field(default_factory=DjangoMembershipStore)
     lead_proposals: ProposalStore = field(default_factory=DjangoProposalStore)
     offer_signatures: SignatureStore = field(default_factory=DjangoSignatureStore)
-    workspace_roster: WorkspaceRoster = field(default_factory=DjangoWorkspaceRoster)
+    workspace_roster: WorkspaceRoster = field(default_factory=_roster)  # also keeps GitHub access in step
 
     @property
     def _replacement(self) -> ReplacementDeps:

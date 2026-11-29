@@ -24,6 +24,7 @@ import { InviteLinkSection } from "./invite-link-section";
 import { JuniorSpots } from "./junior-spots";
 import { FinishLink } from "./finish-link";
 import { OfferMilestonesLink } from "./offer-milestones-link";
+import { RepositoryLink } from "./repository-link";
 import { PaymentsLink } from "./payments-link";
 import { PrimaryAction } from "./primary-action";
 import { ProjectChats } from "./project-chats";
@@ -170,6 +171,7 @@ async function ProjectScreen({ projectId, notice }: Props) {
         <aside className="space-y-4">
           <PrimaryAction project={project} />
           <OfferMilestonesLink project={project} />
+          <RepositoryLink project={project} />
           <PaymentsLink project={project} />
           <FinishLink project={project} />
           <Suspense fallback={<LoadingCards count={1} label="Loading the team" />}>

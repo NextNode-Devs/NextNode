@@ -7,3 +7,4 @@ __pycache__/
 !.env.example
 .import_linter_cache/
 private_media/
+secrets
