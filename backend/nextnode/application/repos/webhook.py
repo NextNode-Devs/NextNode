@@ -99,7 +99,24 @@ class HandleGitHubWebhook:
         if repo is None:
             return "ignored"
         login = (p.get("member") or {}).get("login", "someone")
-        detail = f"{login} was {p.get('action')} on GitHub, outside NextNode"
+        d, action, now = self._d, p.get("action"), self._d.clock.now()
+        managed = {name.casefold(): name for name in d.store.access_states(repo.project_id)}
+        known = managed.get(login.casefold())
+        # a "requested" person isn't in ``access`` yet; the admin may just have added them by hand
+        role = (
+            (d.store.access(repo.project_id).get(known) or self._sync.desired(repo.project_id).get(known))
+            if known
+            else None
+        )
+        if known and role and action == "added":  # they accepted NextNode's invitation
+            d.store.set_access(repo.project_id, known, role, now, "joined")
+            d.store.audit(
+                AuditEntry(repo.project_id, None, "access_joined", f"{known} joined on GitHub", now)
+            )
+            return "joined"
+        if known and action == "removed":  # forget it, so the sync invites them again while on the team
+            d.store.set_access(repo.project_id, known, None, now)
+        detail = f"{login} was {action} on GitHub, outside NextNode"
         self._d.store.audit(
             AuditEntry(repo.project_id, None, "access_changed_on_github", detail, self._d.clock.now())
         )

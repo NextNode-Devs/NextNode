@@ -6,6 +6,7 @@ export {
   getAuditLog,
   getInstallUrl,
   getRepository,
+  joinRepository,
   setRepoAdmin,
   syncAccess,
   transferRepository,
@@ -15,8 +16,10 @@ export {
   repoNameProblem,
   repositorySummary,
   type AuditEntry,
+  type RepoAccessState,
   type RepoAction,
   type RepoActivity,
   type RepositoryPage,
   type RepoViewerRole,
 } from "./model/repository";
+export { forgetInstallState, recallInstallState, rememberInstallState } from "./model/install-state";

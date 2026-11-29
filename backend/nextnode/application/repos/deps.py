@@ -19,7 +19,7 @@ from nextnode.application.repos.ports import (
 )
 from nextnode.domain.errors import ForbiddenError, NotFoundError
 from nextnode.domain.projects import ProjectStatus
-from nextnode.domain.repos import NDA_VERSION, LinkedRepository, desired_access, plan_changes
+from nextnode.domain.repos import NDA_VERSION, LinkedRepository, RepoRole, desired_access, plan_changes
 
 logger = logging.getLogger(__name__)
 PROJECT_NOT_FOUND = "We couldn't find that project."
@@ -137,18 +137,19 @@ class SyncAccess:
     def schedule(self, project_id: int) -> None:
         self._d.after_commit(lambda: self.run(project_id))
 
-    def run(self, project_id: int, actor_id: int | None = None) -> list[str]:
+    def desired(self, project_id: int) -> dict[str, RepoRole]:
+        """Who should have which access right now (login -> role), from NextNode's own records."""
+        repo = self._d.store.repository(project_id)
+        record = self._d.projects.get(project_id)
+        return {} if repo is None or record is None else self._desired(project_id, record, repo)
+
+    def _desired(self, project_id: int, record: ProjectRecord, repo: LinkedRepository) -> dict[str, RepoRole]:
         d = self._d
-        repo = d.store.repository(project_id)
-        record = d.projects.get(project_id)
-        if repo is None or record is None or repo.disconnected_at is not None or not d.github.configured:
-            return []
         team = record.team
         people = sorted({*team.member_account_ids, *([team.lead_account_id] if team.lead_account_id else [])})
-        now = d.clock.now()
         grants = d.store.job_grants(project_id)
         everyone = sorted({*people, *(g.account_id for g in grants)})
-        desired = desired_access(
+        return desired_access(
             repo_admin_id=current_admin(record, repo),
             member_ids=people,
             project_state=project_state(record),
@@ -156,23 +157,69 @@ class SyncAccess:
             nda_accepted=d.store.nda_accepted(project_id, NDA_VERSION),
             allowed=d.accounts.active_accounts(everyone),
             job_grants=grants,
-            now=now,
+            now=d.clock.now(),
         )
+
+    def run(self, project_id: int, actor_id: int | None = None) -> list[str]:
+        d = self._d
+        repo = d.store.repository(project_id)
+        record = d.projects.get(project_id)
+        if repo is None or record is None or repo.disconnected_at is not None or not d.github.configured:
+            return []
+        now = d.clock.now()
+        desired = self._desired(project_id, record, repo)
         done: list[str] = []
         for change in plan_changes(desired, d.store.access(project_id)):
+            invited = False
             try:
                 if change.role is None:
                     d.github.remove_collaborator(repo.installation_id, repo.full_name, change.login)
                 else:
-                    d.github.set_collaborator(repo.installation_id, repo.full_name, change.login, change.role)
+                    invited = d.github.set_collaborator(
+                        repo.installation_id, repo.full_name, change.login, change.role
+                    )
             except (GitHubUnavailableError, GitHubRefusedError) as exc:
                 logger.warning(
                     "GitHub access change for %s on project %s failed: %s", change.login, project_id, exc
                 )
+                if isinstance(exc, GitHubRefusedError) and change.role is not None and change.was is None:
+                    self.request(project_id, record, repo, change.login, change.role, str(exc), actor_id)
                 continue
-            d.store.set_access(project_id, change.login, change.role, now)
+            d.store.set_access(project_id, change.login, change.role, now, "invited" if invited else "joined")
             action = "access_removed" if change.role is None else "access_set"
             detail = f"{change.login}: {change.was or 'none'} -> {change.role or 'none'}"
             d.store.audit(AuditEntry(project_id, actor_id, action, detail, now))
             done.append(detail)
+        for login, state in d.store.access_states(project_id).items():
+            if state == "requested" and login not in desired:  # left the team before anyone added them
+                d.store.set_access(project_id, login, None, now)
         return done
+
+    def request(
+        self,
+        project_id: int,
+        record: ProjectRecord,
+        repo: LinkedRepository,
+        login: str,
+        role: RepoRole,
+        reason: str,
+        actor_id: int | None,
+    ) -> None:
+        """GitHub refused to invite them (usually the owner's "outside collaborators" setting):
+        ask the people who can add them by hand, once."""
+        d = self._d
+        if d.store.access_states(project_id).get(login) == "requested":
+            return
+        now = d.clock.now()
+        d.store.set_access(project_id, login, role, now, "requested")
+        detail = f"{login}: GitHub refused the invitation ({reason}); the repository admin was asked"
+        d.store.audit(AuditEntry(project_id, actor_id, "access_requested", detail, now))
+        tell(
+            d,
+            {record.project.owner_account_id, current_admin(record, repo)},
+            "repo_access_requested",
+            f"Add @{login} to the repository",
+            f"GitHub refused NextNode's invitation for @{login} to {repo.full_name}: {reason} "
+            "Add them on GitHub (Settings, Collaborators), or allow outside collaborators.",
+            project_id,
+        )
