@@ -183,6 +183,7 @@ test.describe("Project deposit", () => {
         "from nextnode.infrastructure.persistence.models import *",
         `accounts = AccountModel.objects.filter(clerk_user_id__in=[${ids}])`,
         "projects = ProjectModel.objects.filter(owner__in=accounts)",
+        "ReceiptModel.objects.filter(payment__project_id__in=projects.values('id')).delete()",
         "PaymentModel.objects.filter(project_id__in=projects.values('id')).delete()",
         "OfferModel.objects.filter(project__in=projects).delete()",
         "TeamCandidacyModel.objects.filter(Q(lead__in=accounts) | Q(developer__in=accounts)).delete()",

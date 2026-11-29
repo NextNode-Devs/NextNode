@@ -85,6 +85,7 @@ from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
 from nextnode.infrastructure.payments.fake_checkout import FakeCheckoutGateway
 from nextnode.infrastructure.payments.stripe_gateway import StripeGateway, UnconfiguredPaymentGateway
+from nextnode.infrastructure.payments_wiring import PaymentsWiring
 from nextnode.infrastructure.persistence.accounts import (
     DjangoAccountDirectory,
     DjangoAccountRepository,
@@ -142,6 +143,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     ReplacementWiring,
     RatingWiring,
     WorkspaceWiring,
+    PaymentsWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

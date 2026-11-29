@@ -8,6 +8,7 @@ from nextnode.presentation.api import (
     matching,
     milestones,
     notifications,
+    payment_lifecycle,
     ratings,
     replacement,
     start_gate,
@@ -304,6 +305,22 @@ urlpatterns = [
         name="deposit-checkout",
     ),
     path("payments/stripe/webhook/", StripeWebhookView.as_view(), name="stripe-webhook"),
+    # Payments after the deposit (A11, #185)
+    path(
+        "projects/<int:project_id>/payments/",
+        payment_lifecycle.ProjectPaymentsView.as_view(),
+        name="payments",
+    ),
+    path(
+        "projects/<int:project_id>/final-payment/checkout/",
+        payment_lifecycle.FinalCheckoutView.as_view(),
+        name="final-checkout",
+    ),
+    path(
+        "projects/<int:project_id>/cancel/",
+        payment_lifecycle.CancelProjectView.as_view(),
+        name="project-cancel",
+    ),
     # Assistant Lead and inactivity on developer projects (NN-39)
     path("projects/<int:project_id>/stewardship/", stewardship.StewardshipView.as_view(), name="stewardship"),
     path(
