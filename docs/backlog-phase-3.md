@@ -312,8 +312,14 @@ e2e suite green.
 
 ## Future build (not Phase 3)
 
-- **GitHub repositories through a NextNode GitHub App** (#199, Team Lead;
-  don't build until the Team Lead says so):
+- **GitHub repositories through a NextNode GitHub App** (#199; **built 29
+  Nov 2026 at the Team Lead's request**, the whole workflow). Clerk MFA is a
+  paid feature, so repository admins rely on GitHub's own two-step
+  verification (required for code contributors), and risky actions (changing
+  the repository admin, a transfer) ask for the project's name;
+  `REPO_ADMIN_REQUIRE_MFA` turns on Clerk MFA later. GitHub has no
+  per-branch permission, so a Jobs developer gets write access for the job
+  only, with `main` protected and workflow changes needing the admin's review:
   - the repository sits in the client's account
   - a repository admin (the Lead or a named senior developer) sets up the
     template, CI and branch protection

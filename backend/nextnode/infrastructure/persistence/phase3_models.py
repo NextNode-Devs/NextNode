@@ -11,19 +11,39 @@ from nextnode.infrastructure.persistence.notification_models import (
 )
 from nextnode.infrastructure.persistence.rating_models import RatingModel
 from nextnode.infrastructure.persistence.replacement_models import LeadProposalModel, OfferCoSignatureModel
+from nextnode.infrastructure.persistence.repo_models import (
+    GitHubDeliveryModel,
+    GitHubInstallationModel,
+    JobGrantModel,
+    LinkedRepositoryModel,
+    NdaAcceptanceModel,
+    ProjectInstallationModel,
+    RepoAccessModel,
+    RepoAuditModel,
+    RepoEventModel,
+)
 from nextnode.infrastructure.persistence.workspace_models import ProjectUpdateModel, VideoLinkModel
 
 __all__ = [
     "FinalApprovalModel",
+    "GitHubDeliveryModel",
+    "GitHubInstallationModel",
     "InviteLinkModel",
+    "JobGrantModel",
     "LeadProposalModel",
+    "LinkedRepositoryModel",
     "MilestoneModel",
     "MilestoneReviewModel",
+    "NdaAcceptanceModel",
     "NotificationModel",
     "NotificationSettingModel",
     "OfferCoSignatureModel",
+    "ProjectInstallationModel",
     "ProjectUpdateModel",
     "RatingModel",
+    "RepoAccessModel",
+    "RepoAuditModel",
+    "RepoEventModel",
     "ShippedProjectModel",
     "VideoLinkModel",
 ]

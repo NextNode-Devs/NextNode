@@ -129,6 +129,41 @@ cd frontend && E2E_REAL_STRIPE=1 npx playwright test e2e/deposit.spec.ts --proje
 
 No real money moves, and NextNode holds no funds.
 
+### GitHub repositories locally (the NextNode GitHub App, #199)
+
+Each project's code lives in the **client's own GitHub account**. NextNode is a
+GitHub App registered once in the `NextNode-Devs` organisation; a client
+installs it on their account from the project's **Code and repository** page,
+and NextNode only acts on the repositories they allow (the same model as
+Vercel or CircleCI). NextNode never stores the code.
+
+1. Register the app (once): `NextNode-Devs` → Settings → Developer settings →
+   GitHub Apps → New. Setup URL `http://localhost:3001/github/setup` (redirect
+   on update); Repository permissions: Administration, Contents and Workflows
+   read and write; Pull requests, Checks, Commit statuses and Deployments
+   read-only. Events: Pull request, Push, Check suite, Workflow run, Deployment
+   status, Repository, Member, Installation target. Installable on any account.
+2. Put the App ID, slug, webhook secret and the private key's path in
+   `backend/.env` (see `.env.example`); keep the `.pem` in `backend/secrets/`,
+   which git ignores.
+3. GitHub can't reach `localhost`, so forward webhooks while testing:
+
+   ```bash
+   npx smee-client --url https://smee.io/<your channel> --target http://localhost:8000/api/github/webhook/
+   ```
+
+4. Run the daily check (re-syncs access, ends expired Jobs access, flags anyone
+   with access who isn't on the team) once a day:
+
+   ```bash
+   cd backend && uv run python manage.py sync_github_access
+   ```
+
+New repositories come from the public template
+[`NextNode-Devs/nextnode-project-template`](https://github.com/NextNode-Devs/nextnode-project-template)
+(CI, pull-request template, CODEOWNERS, Dependabot; `main` protected).
+Tests and CI use an in-memory GitHub (`GITHUB_FAKE=true`), never the network.
+
 ### Migrations
 
 ```bash

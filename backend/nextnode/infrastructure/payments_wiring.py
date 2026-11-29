@@ -10,6 +10,7 @@ from django.conf import settings
 
 from nextnode.application.conversations.workspace import TeamWorkspaceChats
 from nextnode.application.payments.lifecycle import Payments, PaymentsDeps
+from nextnode.infrastructure.repo_wiring import schedule_repo_sync
 
 
 class PaymentsWiring:
@@ -30,5 +31,6 @@ class PaymentsWiring:
                 clock=c.clock,
                 uow=c.uow,
                 frontend_origin=settings.ENV.frontend_origins[0],
+                on_team_change=schedule_repo_sync,
             )
         )
