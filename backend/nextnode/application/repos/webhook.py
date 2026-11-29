@@ -127,10 +127,16 @@ class HandleGitHubWebhook:
 
     def _on_pull_request(self, p: dict[str, Any]) -> str:
         pr = p.get("pull_request") or {}
-        if p.get("action") != "closed" or not pr.get("merged"):
-            return "ignored"
         repo = self._d.store.repository_by_name((p.get("repository") or {}).get("full_name", ""))
         if repo is None:
+            return "ignored"
+        if p.get("action") == "opened":  # ticks "open your first pull request" on their checklist
+            author = (pr.get("user") or {}).get("login", "")
+            url = pr.get("html_url", "")
+            first = bool(author) and url.startswith("https://")
+            first = first and self._d.store.record_first_pull_request(repo.project_id, author, url)
+            return "first_pull_request" if first else "ignored"
+        if p.get("action") != "closed" or not pr.get("merged"):
             return "ignored"
         self._event(
             repo.project_id,
