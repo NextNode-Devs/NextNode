@@ -41,18 +41,7 @@ from nextnode.application.conversations.ports import (
 )
 from nextnode.application.conversations.queries import GetConversation, ListConversations, ListMessages
 from nextnode.application.health import CheckHealth
-from nextnode.application.hiring.lead import (
-    AcceptLeadInvitation,
-    ApplyToLead,
-    DeclineLeadInvitation,
-    GetLeadCandidacy,
-    HireLeadDeps,
-    HireTeamLead,
-    InviteToLead,
-    WithdrawLeadApplication,
-)
 from nextnode.application.hiring.ports import HiringAccounts, LeadCandidacies, LeadProjects
-from nextnode.application.hiring.queries import ListMyLeadCandidacies, ListProjectLeadChats
 from nextnode.application.payments.checkout import StartDepositCheckout
 from nextnode.application.payments.ports import (
     DepositTermsSource,
@@ -90,6 +79,7 @@ from nextnode.infrastructure.access_rules import build_access_policy
 from nextnode.infrastructure.auth.clerk import ClerkTokenVerifier, UnconfiguredTokenVerifier
 from nextnode.infrastructure.certificate_wiring import CertificateWiring
 from nextnode.infrastructure.closing_wiring import ClosingWiring
+from nextnode.infrastructure.hire_lead_wiring import HireLeadWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
 from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
@@ -129,6 +119,7 @@ from nextnode.infrastructure.persistence.teams import DjangoTeamCandidacies, Dja
 from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
 from nextnode.infrastructure.realtime.publisher import ChannelsEventPublisher
+from nextnode.infrastructure.replacement_wiring import ReplacementWiring
 from nextnode.infrastructure.start_gate_wiring import StartGateWiring
 from nextnode.infrastructure.stewardship_wiring import StewardshipWiring
 from nextnode.infrastructure.storage.links import DjangoLinkSigner
@@ -145,6 +136,8 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     InviteLinkWiring,
     ReadModelWiring,
     ClosingWiring,
+    HireLeadWiring,
+    ReplacementWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe
@@ -255,57 +248,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
         """#5's ``HiringConversations`` port."""
         return CandidacyConversations(self.open_conversation, self.close_conversation, self.conversations)
 
-    # --- Hire Lead (#4) -----------------------------------------------------------
-
-    @property
-    def _hire_lead(self) -> HireLeadDeps:
-        return HireLeadDeps(
-            projects=self.lead_projects,
-            candidacies=self.lead_candidacies,
-            accounts=self.hiring_accounts,
-            conversations=self.conversations,
-            open_conversation=self.open_conversation,
-            close_conversation=self.close_conversation,
-            events=self.conversation_events,
-            clock=self.clock,
-            uow=self.uow,
-        )
-
-    @property
-    def apply_to_lead(self) -> ApplyToLead:
-        return ApplyToLead(self._hire_lead)
-
-    @property
-    def invite_to_lead(self) -> InviteToLead:
-        return InviteToLead(self._hire_lead)
-
-    @property
-    def accept_lead_invitation(self) -> AcceptLeadInvitation:
-        return AcceptLeadInvitation(self._hire_lead)
-
-    @property
-    def decline_lead_invitation(self) -> DeclineLeadInvitation:
-        return DeclineLeadInvitation(self._hire_lead)
-
-    @property
-    def withdraw_lead_application(self) -> WithdrawLeadApplication:
-        return WithdrawLeadApplication(self._hire_lead)
-
-    @property
-    def hire_team_lead(self) -> HireTeamLead:
-        return HireTeamLead(self._hire_lead)
-
-    @property
-    def get_lead_candidacy(self) -> GetLeadCandidacy:
-        return GetLeadCandidacy(self._hire_lead)
-
-    @property
-    def list_project_lead_chats(self) -> ListProjectLeadChats:
-        return ListProjectLeadChats(self._hire_lead, self.account_names)
-
-    @property
-    def list_my_lead_candidacies(self) -> ListMyLeadCandidacies:
-        return ListMyLeadCandidacies(self._hire_lead, self.account_names)
+    # --- Hire Lead (#4): in hire_lead_wiring.py ----------------------------------------
 
     # --- projects and requirement documents (#3) ------------------------------------
 
@@ -380,6 +323,8 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
             names=self.account_names,
             clock=self.clock,
             uow=self.uow,
+            roster=self.workspace_roster,  # A10: a replacement joins the team chat
+            joined_at=self.account_directory.joined_at,  # A9: new talent first for junior spots
         )
 
     @property

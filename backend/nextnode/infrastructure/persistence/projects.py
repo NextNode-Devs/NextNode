@@ -90,6 +90,7 @@ def _to_record(row: ProjectModel) -> ProjectRecord:
         team_size=team_row.team_size,
         member_account_ids=tuple(m.account_id for m in approved if m.role != LEAD),
         assistant_lead_account_id=assistant.account_id if assistant else None,
+        junior_spots=team_row.junior_spots,
     )
     return ProjectRecord(project, team, row.owner.display_name, lead.account.display_name if lead else None)
 
@@ -163,13 +164,21 @@ class DjangoProjectRepository:
 
     def save_team(self, team: Team) -> None:
         with transaction.atomic():
-            TeamModel.objects.filter(pk=team.id).update(team_size=team.team_size, status=team.status.value)
+            TeamModel.objects.filter(pk=team.id).update(
+                team_size=team.team_size, status=team.status.value, junior_spots=team.junior_spots
+            )
             stored = set(
-                TeamMembershipModel.objects.filter(team_id=team.id).values_list("account", flat=True)
+                TeamMembershipModel.objects.filter(team_id=team.id, status=APPROVED).values_list(
+                    "account", flat=True
+                )
             )
             for account_id in team.member_account_ids:
-                if account_id not in stored:
-                    TeamMembershipModel.objects.create(team_id=team.id, account_id=account_id, role=MEMBER)
+                if account_id not in stored:  # new, or back after leaving (A10)
+                    TeamMembershipModel.objects.update_or_create(
+                        team_id=team.id,
+                        account_id=account_id,
+                        defaults={"role": MEMBER, "status": APPROVED, "ended_at": None, "ended_by": None},
+                    )
             # At most one Assistant Lead (NN-39): step the old one down before naming the new one.
             members = TeamMembershipModel.objects.filter(team_id=team.id).exclude(role=LEAD)
             members.filter(role=ASSISTANT_LEAD).exclude(account_id=team.assistant_lead_account_id).update(

@@ -30,6 +30,7 @@ from nextnode.application.ports import Actor
 from nextnode.application.projects.ports import ProjectRecord, ProjectRepository
 from nextnode.application.start_gate.ports import DepositStatusReader, OfferRepository
 from nextnode.application.teams.queries import MyCandidacyView
+from nextnode.application.teams.replacement_ports import FormerSeat
 from nextnode.domain.accounts import Role
 from nextnode.domain.errors import ForbiddenError
 from nextnode.domain.start_gate import MilestoneStatus, OfferStatus, accepted_offer, latest_offer
@@ -61,6 +62,7 @@ class GetDashboard:
         team_candidacies: Callable[[Actor], list[MyCandidacyView]],
         lead_candidacies: Callable[[Actor], list[MyLeadCandidacyView]],
         conversations: Callable[[Actor], list[ConversationView]],
+        former: Callable[[int], list[FormerSeat]] | None = None,
     ) -> None:
         self._projects = projects
         self._offers = offers
@@ -70,6 +72,7 @@ class GetDashboard:
         self._team_candidacies = team_candidacies
         self._lead_candidacies = lead_candidacies
         self._conversations = conversations
+        self._former = former
 
     def execute(self, actor: Actor) -> DashboardView:
         me = actor.account_id
@@ -77,6 +80,9 @@ class GetDashboard:
             raise ForbiddenError("Finish setting up your account first.")
         records = self._projects.owned_by(me) if actor.role is Role.CLIENT else self._projects.with_member(me)
         projects = [self._project(record, me) for record in records]
+        for gone in self._former(me) if self._former else []:  # A10: listed, but nothing opens
+            brief = ProjectBrief(gone.project_id, gone.kind, gone.status, gone.title)
+            projects.append(DashboardProjectView(brief, gone.role, False, None, None))
         team = self._team_candidacies(actor)
         lead = self._lead_candidacies(actor)
         attention = [item for record in records for item in self._project_attention(record, me)]
