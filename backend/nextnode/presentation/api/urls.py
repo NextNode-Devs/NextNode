@@ -8,10 +8,12 @@ from nextnode.presentation.api import (
     matching,
     milestones,
     notifications,
+    ratings,
     replacement,
     start_gate,
     stewardship,
     teams,
+    workspace,
 )
 from nextnode.presentation.api.accounts import AccountView, MeView, OnboardingView, SkillsView
 from nextnode.presentation.api.conversations import (
@@ -197,6 +199,31 @@ urlpatterns = [
         name="offer-deposit-preview",
     ),
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
+    # Ratings and Team Lead references (A8, #182)
+    path("projects/<int:project_id>/ratings/", ratings.ProjectRatingsView.as_view(), name="project-ratings"),
+    path(
+        "developers/<int:account_id>/ratings/",
+        ratings.DeveloperRatingsView.as_view(),
+        name="developer-ratings",
+    ),
+    path(
+        "developers/<int:account_id>/references/",
+        ratings.DeveloperReferencesView.as_view(),
+        name="developer-references",
+    ),
+    # Workspace extras (NN-53, #194)
+    path("projects/<int:project_id>/meetings/", workspace.MeetingsView.as_view(), name="project-meetings"),
+    path(
+        "projects/<int:project_id>/meetings/<int:link_id>/",
+        workspace.MeetingView.as_view(),
+        name="project-meeting",
+    ),
+    path("projects/<int:project_id>/updates/", workspace.UpdatesView.as_view(), name="project-updates"),
+    path(
+        "projects/<int:project_id>/confidential/",
+        workspace.ConfidentialView.as_view(),
+        name="project-confidential",
+    ),
     # Finishing a client project (A7, #181)
     path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),
     path(

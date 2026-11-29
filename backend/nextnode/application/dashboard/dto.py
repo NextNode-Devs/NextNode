@@ -43,7 +43,7 @@ class DashboardProjectView:
     role: str  # lead | assistant_lead | member | client
     has_access: bool  # False once they've left (A10); then only the brief is sent
     progress: ProgressView | None
-    latest_update: None  # NN-53 (#194) fills this; null until then
+    latest_update: dict | None  # the frontend's ProjectUpdate (NN-53, #194); null with none
 
 
 @dataclass(frozen=True)
