@@ -75,8 +75,14 @@ class GitHubApi(Protocol):
         self, installation_id: int, full_name: str, path: str, content: str, message: str
     ) -> None: ...
 
-    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> None:
-        """Invites (GitHub emails them) or changes their role."""
+    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> bool:
+        """Invites (GitHub emails them) or changes their role. ``True`` when GitHub sent an
+        invitation they still have to accept; ``False`` when access applied straight away."""
+        ...
+
+    def membership(self, installation_id: int, full_name: str, login: str) -> str:
+        """``collaborator``, ``invited`` (a live invitation) or ``none``. An expired invitation
+        counts as ``none`` and is withdrawn, so a fresh one can be sent."""
         ...
 
     def remove_collaborator(self, installation_id: int, full_name: str, login: str) -> None: ...
@@ -126,10 +132,26 @@ class RepoStore(Protocol):
 
     # access, NDA and job grants
     def access(self, project_id: int) -> dict[str, RepoRole]:
-        """What NextNode last gave each person (login -> role)."""
+        """What NextNode last gave each person (login -> role); ``requested`` isn't access yet."""
         ...
 
-    def set_access(self, project_id: int, login: str, role: RepoRole | None, at: datetime) -> None: ...
+    def set_access(
+        self, project_id: int, login: str, role: RepoRole | None, at: datetime, state: str = "invited"
+    ) -> None:
+        """Records (or with ``None`` forgets) what NextNode gave them; ``state`` is ``invited``,
+        ``joined`` or ``requested`` (GitHub refused, so the repository admin was asked)."""
+        ...
+
+    def access_states(self, project_id: int) -> dict[str, str]:
+        """Every recorded person, login -> state, including ``requested``."""
+        ...
+
+    def record_first_pull_request(self, project_id: int, login: str, url: str) -> bool:
+        """Keeps the first pull request a team developer opened (their getting-started
+        checklist); later ones change nothing. ``False`` when they aren't recorded or had one."""
+        ...
+
+    def first_pull_request(self, project_id: int, login: str) -> str | None: ...
 
     def nda_accepted(self, project_id: int, version: str) -> set[int]: ...
 
@@ -145,6 +167,8 @@ class RepoStore(Protocol):
     def add_event(self, event: RepoEvent) -> None: ...
 
     def events(self, project_id: int, limit: int) -> list[RepoEvent]: ...
+
+    def latest_event(self, project_id: int, kind: str) -> RepoEvent | None: ...
 
     def audit(self, entry: AuditEntry) -> None: ...
 

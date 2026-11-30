@@ -45,13 +45,21 @@ class RepoViews:
         login = d.accounts.github_logins([me]).get(me) if me else None
         admin = current_admin(record, repo) if repo else None
         my_access = d.store.access(project_id).get(login) if login else None
+        my_state = d.store.access_states(project_id).get(login) if login and repo else None
+        first_pr = d.store.first_pull_request(project_id, login) if login and repo and on_team else None
+        preview = d.store.latest_event(project_id, "preview") if repo else None
         actions: list[str] = []
-        if d.github.configured and (installation is None or not installation.active) and role == "client":
-            actions.append("install_app")
+        installs = role == "client" or (role == "lead" and not record.project.is_client_project)
+        if d.github.configured and (installation is None or not installation.active) and installs:
+            actions.append("install_app")  # the client; on a developer project, its Lead
         if repo is None and installation is not None and installation.active and role == "lead":
             actions.append("create_repository" if installation.is_organization else "connect_repository")
         if repo is not None and on_team and not accepted:
             actions.append("accept_nda")
+        connected = repo is not None and repo.disconnected_at is None
+        if connected and on_team and accepted and login and my_state != "joined":
+            if login in SyncAccess(d).desired(project_id):
+                actions.append("join_repository")  # missed, expired or refused: ask again
         if repo is not None and me == admin:
             actions += ["sync_access", "view_audit_log"]
         if repo is not None and role == "lead":
@@ -85,6 +93,13 @@ class RepoViews:
             "nda": {"version": NDA_VERSION, "text": NDA_TEXT, "accepted": accepted, "required": on_team},
             "my_github_login": login,
             "my_access": my_access.value if my_access else None,
+            "my_access_state": my_state,  # invited | joined | requested
+            "invitation_url": f"{repo.html_url}/invitations" if repo else None,
+            "my_first_pull_request_url": first_pr,
+            # The newest preview deployment GitHub reported: "Try the latest version" for the client too
+            "latest_preview": None
+            if preview is None
+            else {"url": preview.url, "title": preview.title, "at": preview.at.isoformat()},
             "needs_github_login": on_team and login is None,
             "activity": [
                 {"kind": e.kind, "title": e.title, "url": e.url, "status": e.status, "at": e.at.isoformat()}

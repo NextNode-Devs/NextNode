@@ -19,6 +19,7 @@ import time
 import urllib.error
 import urllib.request
 from base64 import b64encode
+from collections.abc import Callable
 from typing import Any
 
 import jwt
@@ -36,6 +37,7 @@ from nextnode.domain.repos import RepoRole
 logger = logging.getLogger(__name__)
 API_VERSION = "2022-11-28"
 USER_AGENT = "NextNode-GitHub-App"  # a generic client name; no personal details
+TEMPLATE_WAIT_TRIES = 10  # GitHub copies a template a few seconds after answering; wait up to ~10 s
 
 
 def verify_signature(secret: str, body: bytes, signature: str | None) -> bool:
@@ -66,6 +68,7 @@ class GitHubAppClient:
         webhook_secret: str,
         template_repo: str,
         api_url: str = "https://api.github.com",
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._app_id = app_id
         self._slug = slug
@@ -74,6 +77,7 @@ class GitHubAppClient:
         self._template = template_repo
         self._api = api_url.rstrip("/")
         self._tokens: dict[int, tuple[str, float]] = {}
+        self._sleep = sleep
 
     @property
     def configured(self) -> bool:
@@ -106,6 +110,7 @@ class GitHubAppClient:
         *,
         auth: str | None = None,
         installation_id: int | None = None,
+        quiet: bool = False,
     ) -> Any:
         if auth is None and installation_id is not None:
             auth = f"token {self._token(installation_id)}"
@@ -130,7 +135,8 @@ class GitHubAppClient:
                 return json.loads(raw) if raw else None
         except urllib.error.HTTPError as exc:
             message = _github_message(exc)
-            logger.warning("GitHub %s %s answered %s: %s", method, path.split("?")[0], exc.code, message)
+            log = logger.debug if quiet else logger.warning
+            log("GitHub %s %s answered %s: %s", method, path.split("?")[0], exc.code, message)
             if exc.code in (401, 403, 404, 409, 422):
                 raise GitHubRefusedError(message) from exc
             raise GitHubUnavailableError("GitHub could not be reached. Try again in a moment.") from exc
@@ -160,7 +166,22 @@ class GitHubAppClient:
             {"owner": owner, "name": name, "private": private, "description": description[:350]},
             installation_id=installation_id,
         )
-        return RepoInfo(data["full_name"], data["html_url"], data.get("default_branch") or "main")
+        info = RepoInfo(data["full_name"], data["html_url"], data.get("default_branch") or "main")
+        self._wait_for_branch(installation_id, info.full_name, info.default_branch)
+        return info
+
+    def _wait_for_branch(self, installation_id: int, full_name: str, branch: str) -> None:
+        """The new repository is empty until GitHub finishes copying the template. Writing to it
+        sooner puts our CODEOWNERS under the template's own and protection finds no branch."""
+        for attempt in range(TEMPLATE_WAIT_TRIES):
+            try:
+                path = f"/repos/{full_name}/branches/{branch}"
+                self._call("GET", path, installation_id=installation_id, quiet=True)
+                return
+            except GitHubRefusedError:
+                if attempt < TEMPLATE_WAIT_TRIES - 1:
+                    self._sleep(1)
+        logger.warning("GitHub had not finished copying the template into %s", full_name)
 
     def repository(self, installation_id: int, full_name: str) -> RepoInfo:
         data = self._call("GET", f"/repos/{full_name}", installation_id=installation_id)
@@ -197,13 +218,32 @@ class GitHubAppClient:
             body["sha"] = existing["sha"]
         self._call("PUT", f"/repos/{full_name}/contents/{path}", body, installation_id=installation_id)
 
-    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> None:
-        self._call(
+    def set_collaborator(self, installation_id: int, full_name: str, login: str, role: RepoRole) -> bool:
+        answer = self._call(
             "PUT",
             f"/repos/{full_name}/collaborators/{login}",
             {"permission": role.value},
             installation_id=installation_id,
         )
+        return isinstance(answer, dict)  # 201 with the invitation; 204 when access applied directly
+
+    def membership(self, installation_id: int, full_name: str, login: str) -> str:
+        try:
+            path = f"/repos/{full_name}/collaborators/{login}"
+            self._call("GET", path, installation_id=installation_id, quiet=True)
+            return "collaborator"  # 204
+        except GitHubRefusedError:
+            pass  # 404: not a collaborator
+        path = f"/repos/{full_name}/invitations?per_page=100"
+        for invitation in self._call("GET", path, installation_id=installation_id) or []:
+            if (invitation.get("invitee") or {}).get("login", "").casefold() != login.casefold():
+                continue
+            if not invitation.get("expired"):
+                return "invited"
+            # GitHub's invitations last 7 days; withdraw an expired one so a fresh one can go out.
+            gone = f"/repos/{full_name}/invitations/{invitation['id']}"
+            self._call("DELETE", gone, installation_id=installation_id)
+        return "none"
 
     def remove_collaborator(self, installation_id: int, full_name: str, login: str) -> None:
         self._call("DELETE", f"/repos/{full_name}/collaborators/{login}", installation_id=installation_id)

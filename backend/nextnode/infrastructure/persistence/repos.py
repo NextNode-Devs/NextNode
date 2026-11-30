@@ -132,18 +132,33 @@ class DjangoRepoStore:
     # --- access, NDA, job grants ----------------------------------------------------------------------
 
     def access(self, project_id: int) -> dict[str, RepoRole]:
-        return {
-            r.github_login: RepoRole(r.role) for r in RepoAccessModel.objects.filter(project_id=project_id)
-        }
+        rows = RepoAccessModel.objects.filter(project_id=project_id).exclude(state="requested")
+        return {r.github_login: RepoRole(r.role) for r in rows}
 
-    def set_access(self, project_id: int, login: str, role: RepoRole | None, at: datetime) -> None:
+    def record_first_pull_request(self, project_id: int, login: str, url: str) -> bool:
+        rows = RepoAccessModel.objects.filter(
+            project_id=project_id, github_login__iexact=login, first_pull_request_url=""
+        )
+        return rows.update(first_pull_request_url=url[:500]) > 0
+
+    def first_pull_request(self, project_id: int, login: str) -> str | None:
+        row = RepoAccessModel.objects.filter(project_id=project_id, github_login__iexact=login).first()
+        return row.first_pull_request_url or None if row else None
+
+    def access_states(self, project_id: int) -> dict[str, str]:
+        rows = RepoAccessModel.objects.filter(project_id=project_id)
+        return {r.github_login: r.state for r in rows}
+
+    def set_access(
+        self, project_id: int, login: str, role: RepoRole | None, at: datetime, state: str = "invited"
+    ) -> None:
         rows = RepoAccessModel.objects.filter(project_id=project_id, github_login__iexact=login)
         if role is None:
             rows.delete()
             return
-        if not rows.update(role=role.value, updated_at=at):
+        if not rows.update(role=role.value, state=state, updated_at=at):
             RepoAccessModel.objects.create(
-                project_id=project_id, github_login=login, role=role.value, updated_at=at
+                project_id=project_id, github_login=login, role=role.value, state=state, updated_at=at
             )
 
     def nda_accepted(self, project_id: int, version: str) -> set[int]:
@@ -197,6 +212,10 @@ class DjangoRepoStore:
     def events(self, project_id: int, limit: int) -> list[RepoEvent]:
         rows = RepoEventModel.objects.filter(project_id=project_id)[:limit]
         return [RepoEvent(r.project_id, r.kind, r.title, r.url, r.status, r.at, r.id) for r in rows]
+
+    def latest_event(self, project_id: int, kind: str) -> RepoEvent | None:
+        r = RepoEventModel.objects.filter(project_id=project_id, kind=kind).first()
+        return RepoEvent(r.project_id, r.kind, r.title, r.url, r.status, r.at, r.id) if r else None
 
     def audit(self, entry: AuditEntry) -> None:
         RepoAuditModel.objects.create(

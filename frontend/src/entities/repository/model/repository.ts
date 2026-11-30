@@ -7,6 +7,8 @@
  * Shapes mirror `GET /api/projects/{id}/repository/`.
  */
 
+export type RepoAccessState = "invited" | "joined" | "requested";
+
 export type RepoViewerRole = "client" | "lead" | "member" | "job_developer";
 
 export type RepoAction =
@@ -14,6 +16,7 @@ export type RepoAction =
   | "create_repository"
   | "connect_repository"
   | "accept_nda"
+  | "join_repository"
   | "sync_access"
   | "view_audit_log"
   | "set_repo_admin"
@@ -47,6 +50,14 @@ export type RepositoryPage = {
   nda: { version: string; text: string; accepted: boolean; required: boolean };
   my_github_login: string | null;
   my_access: "pull" | "push" | "maintain" | null;
+  /** invited: GitHub emailed them; joined: GitHub confirmed; requested: GitHub refused, the admin was asked. */
+  my_access_state: RepoAccessState | null;
+  /** Where GitHub shows the viewer's pending invitation. */
+  invitation_url: string | null;
+  /** The first pull request the viewer opened on this project (getting-started checklist). */
+  my_first_pull_request_url: string | null;
+  /** The newest preview deployment GitHub reported, for the client and the team. */
+  latest_preview: { url: string; title: string; at: string } | null;
   needs_github_login: boolean;
   activity: RepoActivity[];
   actions: RepoAction[];
@@ -66,7 +77,8 @@ export function repositorySummary(page: RepositoryPage): string {
   if (!page.installation?.active) return "Not connected to GitHub yet.";
   if (!page.repository) return `Connected to ${page.installation.account_login}. No repository yet.`;
   if (!page.repository.connected) return "The repository is disconnected: the client removed the app or the repository.";
-  return `Code lives in ${page.repository.full_name}, owned by the client.`;
+  const owner = page.repository.full_name.split("/")[0];
+  return `Code lives in ${page.repository.full_name}, in ${owner}'s own GitHub account, not NextNode's.`;
 }
 
 /** A plain GitHub name: letters, numbers, dots, dashes or underscores (spaces become dashes on the server). */
