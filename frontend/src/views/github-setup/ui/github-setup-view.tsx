@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { completeInstall } from "@/entities/repository";
+import { completeInstall, forgetInstallState, recallInstallState } from "@/entities/repository";
 import { useApiClient } from "@/shared/api/browser-client";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
 
 type Props = { installationId: string | null; state: string | null };
+
+const INCOMPLETE = "This link from GitHub is incomplete. Start the install again from the project's Code page.";
 
 /**
  * GitHub's Setup URL (#199): GitHub sends the client here after they install
@@ -22,23 +24,28 @@ export function GitHubSetupView({ installationId, state }: Props) {
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const id = Number(installationId);
-  const complete = Boolean(installationId) && Number.isInteger(id) && id >= 1 && Boolean(state);
-  const error = complete
-    ? failure
-    : "This link from GitHub is incomplete. Start the install again from the project's Code page.";
+  const valid = Boolean(installationId) && Number.isInteger(id) && id >= 1;
 
   useEffect(() => {
-    if (!complete || !state) return;
+    if (!valid) return;
+    // GitHub drops ``state`` after a two-step check or when the app was already installed; use this tab's.
+    const signed = state || recallInstallState();
     let live = true;
-    completeInstall(api, id, state).then((result) => {
+    const done = signed ? completeInstall(api, id, signed) : Promise.resolve(null);
+    done.then((result) => {
       if (!live) return;
-      if (result.ok) router.replace(`/projects/${result.data.project_id}/repository`);
-      else setFailure(result.error.message);
+      if (result === null) setFailure(INCOMPLETE);
+      else if (result.ok) {
+        forgetInstallState();
+        router.replace(`/projects/${result.data.project_id}/repository`);
+      } else setFailure(result.error.message);
     });
     return () => {
       live = false;
     };
-  }, [api, router, complete, id, state]);
+  }, [api, router, valid, id, state]);
+
+  const error = valid ? failure : INCOMPLETE;
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">

@@ -139,11 +139,11 @@ def page(api, auth, project, sub="user_lead"):
     return response.json()["data"]
 
 
-def hook(api, event: str, payload: dict, delivery: str, secret: str = SECRET):
+def hook(api, event: str, payload: dict, delivery: str, secret: str = SECRET, path="/api/github/webhook/"):
     body = json.dumps(payload).encode()
     signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     return api.post(
-        "/api/github/webhook/",
+        path,
         data=body,
         content_type="application/json",
         HTTP_X_HUB_SIGNATURE_256=signature,
@@ -328,6 +328,8 @@ def test_webhooks_reach_the_project_page_once_and_only_when_signed(api, auth, gi
     assert hook(api, "workflow_run", ci, "d-1").json()["data"]["result"] == "recorded"
     assert hook(api, "workflow_run", ci, "d-1").json()["data"]["result"] == "duplicate"
     assert hook(api, "workflow_run", ci, "d-2", secret="wrong").status_code == 400
+    # smee-client and hand-typed settings drop the slash; a POST can't be redirected, so both work.
+    assert hook(api, "ping", {"zen": "hi"}, "d-no-slash", path="/api/github/webhook").status_code == 200
     merged = {
         "action": "closed",
         "repository": repo,
@@ -391,6 +393,7 @@ def test_a_developer_projects_repository_is_transferred_to_the_client_and_confir
     from nextnode.domain.projects import ProjectKind
 
     idea = make_project(people, ProjectKind.DEVELOPER)
+    assert page(api, auth, idea, "user_lead")["actions"] == ["install_app"]  # no client: the Lead installs
     url = api.get(f"/api/projects/{idea}/repository/install-url/", **auth("user_lead")).json()["data"]["url"]
     state = parse_qs(urlparse(url).query)["state"][0]
     github.add_installation(55, "ada-org", "Organization")
@@ -467,3 +470,27 @@ def test_the_real_client_signs_its_app_token_and_refuses_bad_webhooks():
     insecure = GitHubAppClient("123", "slug", pem, SECRET, "t/t", api_url="http://example.com")
     with pytest.raises(GitHubUnavailableError):
         insecure.installation(1)
+
+
+def test_the_real_client_waits_for_github_to_copy_the_template_before_writing_to_it():
+    from nextnode.application.repos.ports import GitHubRefusedError
+    from nextnode.infrastructure.github.client import GitHubAppClient
+
+    slept: list[float] = []
+    client = GitHubAppClient("1", "slug", "unused-key", SECRET, "NextNode-Devs/tpl", sleep=slept.append)
+    calls: list[str] = []
+    copied_after = 3  # GitHub answers "Branch not found" twice, then the template is there
+
+    def fake_call(method, path, body=None, **_):
+        calls.append(f"{method} {path}")
+        if method == "POST":
+            return {"full_name": "acme/app", "html_url": "https://x.test/acme/app", "default_branch": "main"}
+        if len([c for c in calls if c.startswith("GET")]) < copied_after:
+            raise GitHubRefusedError("Branch not found")
+        return {"name": "main"}
+
+    client._call = fake_call
+    info = client.create_from_template(7, "acme", "app", True, "An app")
+    assert info.full_name == "acme/app"
+    assert calls == ["POST /repos/NextNode-Devs/tpl/generate"] + ["GET /repos/acme/app/branches/main"] * 3
+    assert slept == [1, 1]

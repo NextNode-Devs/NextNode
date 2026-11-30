@@ -2,6 +2,7 @@ import { GitBranchIcon } from "lucide-react";
 import Link from "next/link";
 
 import type { Project } from "@/entities/project";
+import { RepositorySnapshot } from "@/widgets/project-repository";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 
@@ -18,10 +19,11 @@ export function RepositoryLink({ project }: { project: Project }) {
         <CardDescription>
           {is_owner && project.kind === "client"
             ? "Your code lives in your own GitHub account. Connect it here."
-            : "The project's GitHub repository, your access, and test results."}
+            : "The project's GitHub repository, your getting-started steps, and test results."}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        <RepositorySnapshot projectId={project.id} />
         <Button asChild variant="outline" className="w-full">
           <Link href={`/projects/${project.id}/repository`}>
             <GitBranchIcon aria-hidden data-icon="inline-start" />

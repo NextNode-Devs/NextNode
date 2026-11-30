@@ -13,6 +13,7 @@ from nextnode.application.repos.deps import (
     ensure_confirmed,
     ensure_second_factor,
     load,
+    load_for_page,
     tell,
 )
 from nextnode.application.repos.ports import AuditEntry, GitHubRefusedError, GitHubUnavailableError
@@ -179,9 +180,60 @@ class RepoCommands:
                 f"{info.full_name}; {', '.join(setup)}",
             )
             self._sync.schedule(project_id)
+            record = d.projects.get(project_id)
+            if record is not None:  # everyone on the team: accept the NDA to get the invitation
+                team = {*record.team.member_account_ids, record.team.lead_account_id} - {actor.account_id}
+                tell(
+                    d,
+                    team,
+                    "repo_ready",
+                    "The project's repository is ready",
+                    f"Accept the NDA on the project's Code page and GitHub invites you to {info.full_name}.",
+                    project_id,
+                )
         return repo
 
     # --- the people ------------------------------------------------------------------------------------
+
+    def join_repository(self, actor: Actor, project_id: int) -> str:
+        """A team member who missed the invitation (joined later, it expired, they declined it or
+        added their GitHub username afterwards) asks for it now. Returns ``joined``, ``invited``
+        or ``requested`` (GitHub refused, so the repository admin and the client were asked)."""
+        d = self._d
+        _available(d)
+        record, role = load_for_page(d, actor, project_id)
+        me = actor.account_id
+        repo = d.store.repository(project_id)
+        if repo is None or repo.disconnected_at is not None:
+            raise InvalidStateTransitionError("This project has no connected repository yet.")
+        if role not in ("lead", "member", "job_developer") or me is None:
+            raise ForbiddenError("The repository is for the developers working on the project.")
+        if me not in d.store.nda_accepted(project_id, NDA_VERSION):
+            raise ForbiddenError("Accept the NDA first, then join the repository.")
+        login = d.accounts.github_logins([me]).get(me)
+        if login is None:
+            message = "Add your GitHub username to your portfolio first."
+            raise ValidationError(message, {"github_username": [message]})
+        wanted = self._sync.desired(project_id).get(login)
+        if wanted is None:
+            raise ForbiddenError(
+                "This project isn't giving repository access now (it's closed, or your account is paused)."
+            )
+        now = d.clock.now()
+        status = d.github.membership(repo.installation_id, repo.full_name, login)
+        if status != "none":
+            state = "joined" if status == "collaborator" else "invited"
+            d.store.set_access(project_id, login, wanted, now, state)
+            return state
+        try:
+            invited = d.github.set_collaborator(repo.installation_id, repo.full_name, login, wanted)
+        except GitHubRefusedError as exc:
+            self._sync.request(project_id, record, repo, login, wanted, str(exc), me)
+            return "requested"
+        state = "invited" if invited else "joined"
+        d.store.set_access(project_id, login, wanted, now, state)
+        self._audit(project_id, actor, "access_set", f"{login}: asked to join -> {wanted.value} ({state})")
+        return state
 
     def accept_nda(self, actor: Actor, project_id: int) -> None:
         d = self._d

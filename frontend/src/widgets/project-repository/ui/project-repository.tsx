@@ -3,13 +3,15 @@
 import { ExternalLinkIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { getRepository, repositorySummary, type RepositoryPage } from "@/entities/repository";
+import { getRepository, gettingStarted, repositorySummary, type RepositoryPage } from "@/entities/repository";
 import { useApiClient, type BrowserApi } from "@/shared/api/browser-client";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 import { Skeleton } from "@/shared/ui/shadcn/skeleton";
 
+import { GettingStartedChecklist } from "./getting-started-checklist";
+import { LatestPreview } from "./latest-preview";
 import { RepositoryAccess } from "./repository-access";
 import { RepositoryActivity } from "./repository-activity";
 import { RepositorySetup } from "./repository-setup";
@@ -55,8 +57,10 @@ export function ProjectRepository({ projectId, api: injected }: { projectId: str
 
   const { page } = load;
   const repo = page.repository;
+  const steps = gettingStarted(page);
   return (
     <div className="space-y-4">
+      {steps ? <GettingStartedChecklist steps={steps} /> : null}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
@@ -79,6 +83,7 @@ export function ProjectRepository({ projectId, api: injected }: { projectId: str
           ) : page.configured ? (
             <RepositorySetup api={api} page={page} projectId={projectId} onChanged={refresh} />
           ) : null}
+          <LatestPreview preview={page.latest_preview} />
           {repo && repo.connected ? <RepositoryAccess api={api} page={page} projectId={projectId} onChanged={refresh} /> : null}
         </CardContent>
       </Card>

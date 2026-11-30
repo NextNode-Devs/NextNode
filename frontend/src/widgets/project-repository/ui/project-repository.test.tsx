@@ -19,6 +19,10 @@ const base: RepositoryPage = {
   nda: { version: "draft-1", text: "To be defined", accepted: false, required: false },
   my_github_login: null,
   my_access: null,
+  my_access_state: null,
+  invitation_url: null,
+  my_first_pull_request_url: null,
+  latest_preview: null,
   needs_github_login: false,
   activity: [],
   actions: ["install_app"],
@@ -81,14 +85,52 @@ describe("ProjectRepository", () => {
       activity: [{ kind: "ci", title: "Tests failing on main", url: "https://github.com/x", status: "failure", at: "2026-11-29T10:00:00Z" }],
       actions: ["accept_nda"],
     };
-    const accepted = { ...member, nda: { ...member.nda, accepted: true }, my_access: "push" as const, actions: [] };
+    const accepted: RepositoryPage = {
+      ...member,
+      nda: { ...member.nda, accepted: true },
+      my_access: "push",
+      my_access_state: "invited",
+      invitation_url: "https://github.com/acme-org/booking/invitations",
+      actions: ["join_repository"],
+    };
     const api = fakeApi([member, accepted]);
     render(<ProjectRepository projectId="5" api={api} />);
     expect(await screen.findByText(/Repository admin: Ada/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tests failing on main" })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "I accept the NDA" }));
     expect(api.post).toHaveBeenCalledWith("/api/projects/5/repository/nda/");
-    expect(await screen.findByText(/Your access: Write as @bo-gh/)).toBeInTheDocument();
+    expect(await screen.findByText(/GitHub sent @bo-gh an invitation \(Write\)/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Accept the invitation on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/acme-org/booking/invitations",
+    );
+    expect(screen.getByRole("button", { name: "Didn't get it? Send it again" })).toBeInTheDocument();
+  });
+
+  it("lets a developer who missed the invitation join, and shows a refused invitation as a request", async () => {
+    const missed: RepositoryPage = {
+      ...base,
+      viewer_role: "member",
+      installation: { account_login: "acme-org", account_type: "Organization", active: true },
+      repository: {
+        full_name: "acme-org/booking", html_url: "https://github.com/acme-org/booking", default_branch: "main",
+        created_by_nextnode: true, connected: true, transfer_to: null, repo_admin: { account_id: 1, display_name: "Ada" },
+      },
+      nda: { version: "draft-1", text: "To be defined", accepted: true, required: true },
+      my_github_login: "cy-gh",
+      invitation_url: "https://github.com/acme-org/booking/invitations",
+      actions: ["join_repository"],
+    };
+    const requested: RepositoryPage = { ...missed, my_access_state: "requested" };
+    const api = fakeApi([missed, requested], {
+      "/api/projects/5/repository/join/": { ok: true, data: { result: "requested", page: requested } },
+    });
+    render(<ProjectRepository projectId="5" api={api} />);
+    expect(await screen.findByText("You're not in the repository yet.")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Join the repository" }));
+    expect(api.post).toHaveBeenCalledWith("/api/projects/5/repository/join/");
+    expect(await screen.findByText(/have been asked to add you/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try joining again" })).toBeInTheDocument();
   });
 
   it("says so plainly when the integration is off or the API fails", async () => {

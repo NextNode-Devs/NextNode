@@ -40,6 +40,15 @@ class RepositoryView(APIView):
         return Response({"data": _repos().views.page(request.user.actor, project_id)}, status=201)
 
 
+class JoinRepositoryView(APIView):
+    """A team member asks for (or re-sends) their GitHub invitation."""
+
+    def post(self, request: Request, project_id: int) -> Response:
+        result = _repos().commands.join_repository(request.user.actor, project_id)
+        page = _repos().views.page(request.user.actor, project_id)
+        return Response({"data": {"result": result, "page": page}})
+
+
 class InstallUrlView(APIView):
     """The client's link to GitHub's install screen, carrying a signed state."""
 
