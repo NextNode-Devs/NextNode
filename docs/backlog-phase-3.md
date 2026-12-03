@@ -155,6 +155,11 @@ Not in Track A (owned elsewhere):
 - one star per client per project, removable; developers see the count only
 - backend: a Star model in its own module, `POST/DELETE
   /api/projects/{id}/star/`, `star_count` and `starred_by_me` on the project
+- built (2 Dec 2026): the Star button sits at the far right of the project
+  header (`features/star-project`); NN-43's Interested goes to its left in
+  the same row (on phones the two share the row). No sorting or filtering by
+  stars and no notification to the developer: the star is anonymous, so a
+  "a client starred your project" alert would say nothing
 
 **NN-45 · Handed-over project enters the start gate**. Aliya. Trace: Q1, Q5.
 - after the handover is accepted, the client edits the brief, uploads
