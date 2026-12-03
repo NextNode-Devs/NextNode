@@ -24,6 +24,8 @@ const card = (id: number, title: string, overrides: Partial<ProjectCardData> = {
   needs_lead: true,
   open_spots: 0,
   created_at: null,
+  star_count: 0,
+  starred_by_me: false,
   ...overrides,
 });
 

@@ -5,11 +5,11 @@ key out for them entirely (``presentation/api/projects.py``)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nextnode.application.accounts.dto import SkillView
 from nextnode.application.ports import Actor
-from nextnode.application.projects.ports import ProjectRecord
+from nextnode.application.projects.ports import ProjectRecord, StarCounts
 from nextnode.domain.accounts import Role
 from nextnode.domain.projects import ProjectKind, ProjectStatus, RequirementDocument, TeamStatus
 
@@ -60,6 +60,8 @@ class ProjectCardView:
     needs_lead: bool
     open_spots: int
     created_at: str | None
+    star_count: int = 0  # NN-44: client stars; always 0 on client projects
+    starred_by_me: bool = False
 
     @classmethod
     def of(cls, record: ProjectRecord) -> ProjectCardView:
@@ -106,6 +108,8 @@ class ProjectView:
     viewer_actions: list[str]
     created_at: str | None
     confidential: bool
+    star_count: int = 0  # NN-44: client stars; always 0 on client projects
+    starred_by_me: bool = False
 
     @classmethod
     def of(cls, record: ProjectRecord, actor: Actor, *, can_read_documents: bool) -> ProjectView:
@@ -148,6 +152,25 @@ class ProjectView:
             created_at=project.created_at.isoformat() if project.created_at else None,
             confidential=project.confidential,
         )
+
+
+def with_stars[V: (ProjectCardView, ProjectView)](
+    views: list[V], actor: Actor, stars: StarCounts | None
+) -> list[V]:
+    """Adds the client-star count, and whether the viewer starred it (NN-44).
+    Who starred is never returned."""
+    if stars is None or not views:
+        return views
+    ids = [v.id for v in views if v.kind == ProjectKind.DEVELOPER.value]
+    if not ids:
+        return views
+    counts = stars.counts(ids)
+    mine = (
+        stars.starred(actor.account_id, ids)
+        if actor.role is Role.CLIENT and actor.account_id is not None
+        else set()
+    )
+    return [replace(v, star_count=counts.get(v.id, 0), starred_by_me=v.id in mine) for v in views]
 
 
 def needs_lead(record: ProjectRecord) -> bool:

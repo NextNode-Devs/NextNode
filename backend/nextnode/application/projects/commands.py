@@ -13,8 +13,8 @@ from nextnode.application.access import AccessPolicy, ResourceRef
 from nextnode.application.accounts.ports import SkillRepository
 from nextnode.application.conversations.ports import Clock
 from nextnode.application.ports import Actor
-from nextnode.application.projects.dto import ProjectView
-from nextnode.application.projects.ports import ProjectRecord, ProjectRepository, UnitOfWork
+from nextnode.application.projects.dto import ProjectView, with_stars
+from nextnode.application.projects.ports import ProjectRecord, ProjectRepository, StarCounts, UnitOfWork
 from nextnode.domain.accounts import Role
 from nextnode.domain.errors import ForbiddenError, NotFoundError
 from nextnode.domain.projects import Project, ProjectDetails, ProjectKind, Team
@@ -49,8 +49,10 @@ class ProjectDeps:
         policy: AccessPolicy,
         clock: Clock,
         uow: UnitOfWork,
+        stars: StarCounts | None = None,
     ) -> None:
         self.projects = projects
+        self.stars = stars
         self.skills = skills
         self.policy = policy
         self.clock = clock
@@ -73,7 +75,8 @@ class ProjectDeps:
         project_id = record.project.id
         assert project_id is not None
         readable = self.policy.allows(actor, "read", ResourceRef("project_document", project_id))
-        return ProjectView.of(record, actor, can_read_documents=readable)
+        view = ProjectView.of(record, actor, can_read_documents=readable)
+        return with_stars([view], actor, self.stars)[0]
 
 
 class PublishClientBrief:

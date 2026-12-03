@@ -3,8 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { getProject, KindBadge, LegalTermsCard, StatusBadge, type Project } from "@/entities/project";
+import {
+  getProject,
+  KindBadge,
+  LegalTermsCard,
+  StarCount,
+  starCountText,
+  StatusBadge,
+  type Project,
+} from "@/entities/project";
 import { getViewer, routeFor } from "@/entities/viewer";
+import { StarButton, StarCountLine, StarProvider } from "@/features/star-project";
 import { RealtimeProvider } from "@/shared/api/realtime";
 import { authedServerApi } from "@/shared/api/server-client";
 import { isAuthConfigured } from "@/shared/config/env.public";
@@ -111,21 +120,32 @@ async function ProjectScreen({ projectId, notice }: Props) {
     project.kind === "client" && (project.viewer.is_owner || me.role === "developer") ? (
       <ProjectChats projectId={project.id} myAccountId={me.id} isOwner={project.viewer.is_owner} />
     ) : null;
-  const page = (
-    <div className="space-y-6">
-      {shown ? <SavedNotice project={project} notice={shown} /> : null}
+  // NN-44: clients star developer projects; everyone else sees the count only.
+  const clientStars = project.kind === "developer" && me.role === "client";
+  const header = (
       <header className="space-y-3">
-        <div className="flex flex-wrap gap-1.5">
-          <KindBadge kind={project.kind} />
-          <StatusBadge status={project.status} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            <KindBadge kind={project.kind} />
+            <StatusBadge status={project.status} />
+          </div>
+          {clientStars ? <StarCountLine /> : null}
         </div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{project.title}</h1>
-            <p className="text-muted-foreground">
-              {project.kind === "client" ? "Posted" : "Proposed"} by {project.owner.display_name}
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+              <span>
+                {project.kind === "client" ? "Posted" : "Proposed"} by {project.owner.display_name}
+              </span>
+              {project.kind === "developer" && !clientStars ? <StarCount text={starCountText(project)} /> : null}
             </p>
           </div>
+          {clientStars ? (
+            <div className="flex w-full gap-2 sm:w-auto">
+              <StarButton />
+            </div>
+          ) : null}
           {project.viewer.can_edit ? (
             <Button asChild variant="outline">
               <Link href={`/projects/${project.id}/edit`}>
@@ -143,6 +163,17 @@ async function ProjectScreen({ projectId, notice }: Props) {
           </p>
         ) : null}
       </header>
+  );
+  const page = (
+    <div className="space-y-6">
+      {shown ? <SavedNotice project={project} notice={shown} /> : null}
+      {clientStars ? (
+        <StarProvider projectId={project.id} initial={{ star_count: project.star_count, starred_by_me: project.starred_by_me }}>
+          {header}
+        </StarProvider>
+      ) : (
+        header
+      )}
       <ProjectTabs project={project} current="overview" />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
