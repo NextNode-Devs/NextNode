@@ -147,6 +147,13 @@ Not in Track A (owned elsewhere):
   `POST /api/interest/{id}/accept/`, `POST /api/projects/{id}/handover/`,
   `POST /api/handovers/{id}/accept/`; handover states
   `Offered → Accepted | Declined | Withdrawn`.
+- *Built 2 Dec 2026 (Hardik):* also `GET /api/projects/{id}/interest/` (the
+  card for the viewer), `GET /api/interest/{id}/`, `POST /api/interest/{id}/decline/`,
+  `POST /api/interest/{id}/request-lead/`, `POST /api/handovers/{id}/decline/` and
+  `/withdraw/`. The handover body is `{interest_id, price_cents}`; the agreed
+  price becomes the client project's budget. Accepting turns the project into a
+  `client` project owned by the client, back at `Posted`, same team and Lead, so
+  NN-45 starts at the offer. Conversations are the new kind `project_interest`.
 
 **NN-44 · Client stars on developer projects**. Isabella. Trace: Q1.
 - clients star a developer-created project; the star count shows on the

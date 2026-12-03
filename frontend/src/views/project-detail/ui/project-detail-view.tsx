@@ -14,6 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/shadcn/alert";
 import { Button } from "@/shared/ui/shadcn/button";
 import { AppHeader } from "@/widgets/app-header";
 import { ProjectStartStatus } from "@/widgets/project-start-status";
+import { ProjectInterest } from "@/widgets/project-interest";
 import { ProjectStewardship } from "@/widgets/project-stewardship";
 import { isInWorkspace, ProjectTabs, workspacePrivacyNote } from "@/widgets/project-tabs";
 import { RequirementDocuments } from "@/widgets/requirement-documents";
@@ -170,6 +171,10 @@ async function ProjectScreen({ projectId, notice }: Props) {
         </div>
         <aside className="space-y-4">
           <PrimaryAction project={project} />
+          {/* NN-43: clients write to a developer project's team; the team answers. */}
+          <Suspense fallback={<LoadingCards count={1} label="Loading interest requests" />}>
+            <ProjectInterest project={project} />
+          </Suspense>
           <OfferMilestonesLink project={project} />
           <RepositoryLink project={project} />
           <PaymentsLink project={project} />
