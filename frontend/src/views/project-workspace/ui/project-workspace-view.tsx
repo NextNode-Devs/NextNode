@@ -5,7 +5,9 @@ import { Suspense } from "react";
 
 import { getProject, KindBadge, StarCount, starCountText, StatusBadge } from "@/entities/project";
 import { getViewer, routeFor } from "@/entities/viewer";
+import { RealtimeProvider } from "@/shared/api/realtime";
 import { authedServerApi } from "@/shared/api/server-client";
+import { isAuthConfigured } from "@/shared/config/env.public";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
@@ -30,7 +32,7 @@ const TITLE: Record<WorkspaceTab, string> = {
 
 /** `/projects/[id]/{chat,documents,meetings,updates,team,milestones}`: the project's workspace tabs (#92, NN-38, NN-16b). */
 export function ProjectWorkspaceView(props: Props) {
-  return (
+  const page = (
     <>
       <AppHeader current="projects" />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
@@ -46,6 +48,8 @@ export function ProjectWorkspaceView(props: Props) {
       </main>
     </>
   );
+  // One socket for the header's bell and the team chat.
+  return isAuthConfigured() ? <RealtimeProvider>{page}</RealtimeProvider> : page;
 }
 
 const searchLink = (

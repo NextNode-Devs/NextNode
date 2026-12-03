@@ -191,6 +191,23 @@ class Project:
             raise InvalidStateTransitionError(f"A {self.status} project can't be cancelled.")
         return replace(self, status=ProjectStatus.CLOSED)
 
+    def hand_over_to(self, client_account_id: int, price_cents: int) -> Project:
+        """A developer's own project becomes a client project (NN-43, #186): the
+        client owns it, the agreed price is its budget, and it starts over at
+        ``Posted`` so the Lead can send an offer (NN-45). The team stays."""
+        if self.is_client_project:
+            raise InvalidStateTransitionError("This is already a client project.")
+        if not self.is_open:
+            raise InvalidStateTransitionError(f"A {self.status} project can't be handed over.")
+        details = replace(self.details, proposed_budget_cents=_check_budget(ProjectKind.CLIENT, price_cents))
+        return replace(
+            self,
+            kind=ProjectKind.CLIENT,
+            owner_account_id=client_account_id,
+            status=ProjectStatus.POSTED,
+            details=details,
+        )
+
     def _move(self, target: ProjectStatus) -> Project:
         flow = _CLIENT_FLOW if self.is_client_project else _DEVELOPER_FLOW
         if flow.get(self.status) is not target:
