@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('nextnode', '0024_repo_first_pull_request'),
+        ('nextnode', '0025_project_star'),
     ]
 
     operations = [
