@@ -28,6 +28,14 @@ describe("ContactSupportButton", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("closes when a link inside it is followed, so it isn't still open on going back", async () => {
+    const user = userEvent.setup();
+    render(<ContactSupportButton extra={<a href="#guide">How NextNode works</a>} />);
+    await user.click(screen.getByRole("button", { name: "Contact support" }));
+    await user.click(await screen.findByRole("link", { name: "How NextNode works" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
   it("compact variant keeps an accessible name on phones", () => {
     render(<ContactSupportButton variant="compact" />);
     expect(screen.getByRole("button", { name: "Contact support" })).toBeInTheDocument();
