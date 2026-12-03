@@ -4,6 +4,7 @@ export type SubjectKind =
   | "lead_invitation"
   | "team_candidacy"
   | "project_workspace"
+  | "project_interest"
   | "dev_test";
 
 export type Participant = { account_id: number; display_name: string };
@@ -37,6 +38,7 @@ export const SUBJECT_LABEL: Record<SubjectKind, string> = {
   lead_invitation: "Invitation to lead",
   team_candidacy: "Joining a team",
   project_workspace: "Team workspace",
+  project_interest: "About buying a project",
   dev_test: "Test conversation (development)",
 };
 
