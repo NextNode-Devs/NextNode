@@ -224,6 +224,17 @@ Not in Track A (owned elsewhere):
   its own page `/guide` (posting a brief, hiring a Lead, milestones,
   payments, and buying a developer project); Isabella mounts the guide card on
   the dashboard herself
+  - **Built (guide part):** `widgets/client-guide` is a slideshow dialog
+    (welcome, 4 numbered steps, and the optional developer-project path, marked
+    Prototype) with drawn illustrations, not screenshots, so it keeps up with
+    UI changes. The deposit holding note is labelled "Planned". It opens
+    **by itself once**, for a client with no projects on the dashboard; closing
+    it is remembered per account in the browser (`localStorage`, key
+    `nextnode:client-guide-seen:<accountId>`). After that it opens from the
+    "How NextNode works" button at the top right of the dashboard. `/guide`
+    (protected) shows the same content as a page; it is linked from the
+    guide's welcome slide and from the Contact support dialog. Clients only:
+    developers see neither. No backend.
 - the client wording pass on her own screens (workspace tabs, confidential,
   search, locked tabs)
 

@@ -5,6 +5,7 @@ import { ContactSupportButton } from "@/features/contact-support";
 import { isAuthConfigured } from "@/shared/config/env.public";
 
 import { AccountMenu } from "./account-menu";
+import { GuideLink } from "./guide-link";
 import { HeaderBell } from "./header-bell";
 
 type Props = {
@@ -55,7 +56,14 @@ export function AppHeader({ current, status }: Props) {
               <HeaderBell />
             </Suspense>
           ) : null}
-          <ContactSupportButton variant="compact" />
+          <ContactSupportButton
+            variant="compact"
+            extra={
+              <Suspense fallback={null}>
+                <GuideLink />
+              </Suspense>
+            }
+          />
           {isAuthConfigured() ? <AccountMenu /> : null}
         </div>
       </div>

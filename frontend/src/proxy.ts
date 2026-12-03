@@ -9,6 +9,7 @@ import { isAuthConfigured } from "@/shared/config/env.public";
  */
 const PROTECTED = [
   "/dashboard(.*)",
+  "/guide(.*)", // NN-50: the client guide
   "/onboarding(.*)",
   "/projects(.*)",
   "/conversations(.*)",

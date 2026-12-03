@@ -11,21 +11,29 @@ type Props = {
   account: Account;
   /** Later issues pass their section content here; missing ones show their empty state. */
   sections?: Partial<Record<SectionId, ReactNode>>;
+  /** Shown at the top right of the welcome header (the client guide, NN-50). */
+  headerAction?: ReactNode;
 };
 
 /** The signed-in home: role-aware sections that later issues fill. */
-export function DashboardShell({ account, sections = {} }: Props) {
+export function DashboardShell({ account, sections = {}, headerAction }: Props) {
   const specs = SECTIONS[account.role];
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <Badge variant="outline">{ROLE_LABEL[account.role]}</Badge>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Welcome, {account.display_name}</h1>
-        <p className="text-muted-foreground">
-          {account.role === "developer"
-            ? "Things that need your attention as a developer."
-            : "Things that need your attention on your projects."}
-        </p>
+        {/* The action shares the role tag's line, so it takes no extra room on a phone. */}
+        <div className="flex items-center justify-between gap-3">
+          <Badge variant="outline">{ROLE_LABEL[account.role]}</Badge>
+          {headerAction}
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Welcome, {account.display_name}</h1>
+          <p className="text-muted-foreground">
+            {account.role === "developer"
+              ? "Things that need your attention as a developer."
+              : "Things that need your attention on your projects."}
+          </p>
+        </div>
       </header>
 
       <nav aria-label="Dashboard sections" className="-mx-1 overflow-x-auto">
