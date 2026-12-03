@@ -25,7 +25,8 @@ export function InboxTabs({ items, accountRole }: Props) {
   const unread = unreadByTab(items);
   return (
     <Tabs.Root defaultValue="team" className="space-y-3">
-      <Tabs.List aria-label="Conversations" className="-mx-1 flex gap-1 overflow-x-auto border-b px-1">
+      {/* `relative` keeps the tabs' sr-only text inside this scrolling row; without it, it widens the page at 320 px. */}
+      <Tabs.List aria-label="Conversations" className="relative -mx-1 flex gap-1 overflow-x-auto border-b px-1">
         {INBOX_TABS.map((tab) => (
           <Tabs.Trigger
             key={tab}

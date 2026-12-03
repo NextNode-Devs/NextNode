@@ -147,6 +147,13 @@ Not in Track A (owned elsewhere):
   `POST /api/interest/{id}/accept/`, `POST /api/projects/{id}/handover/`,
   `POST /api/handovers/{id}/accept/`; handover states
   `Offered → Accepted | Declined | Withdrawn`.
+- *Built 2 Dec 2026 (Hardik):* also `GET /api/projects/{id}/interest/` (the
+  card for the viewer), `GET /api/interest/{id}/`, `POST /api/interest/{id}/decline/`,
+  `POST /api/interest/{id}/request-lead/`, `POST /api/handovers/{id}/decline/` and
+  `/withdraw/`. The handover body is `{interest_id, price_cents}`; the agreed
+  price becomes the client project's budget. Accepting turns the project into a
+  `client` project owned by the client, back at `Posted`, same team and Lead, so
+  NN-45 starts at the offer. Conversations are the new kind `project_interest`.
 
 **NN-44 · Client stars on developer projects**. Isabella. Trace: Q1.
 - clients star a developer-created project; the star count shows on the
@@ -155,6 +162,11 @@ Not in Track A (owned elsewhere):
 - one star per client per project, removable; developers see the count only
 - backend: a Star model in its own module, `POST/DELETE
   /api/projects/{id}/star/`, `star_count` and `starred_by_me` on the project
+- built (2 Dec 2026): the Star button sits at the far right of the project
+  header (`features/star-project`); NN-43's Interested goes to its left in
+  the same row (on phones the two share the row). No sorting or filtering by
+  stars and no notification to the developer: the star is anonymous, so a
+  "a client starred your project" alert would say nothing
 
 **NN-45 · Handed-over project enters the start gate**. Aliya. Trace: Q1, Q5.
 - after the handover is accepted, the client edits the brief, uploads
@@ -212,6 +224,17 @@ Not in Track A (owned elsewhere):
   its own page `/guide` (posting a brief, hiring a Lead, milestones,
   payments, and buying a developer project); Isabella mounts the guide card on
   the dashboard herself
+  - **Built (guide part):** `widgets/client-guide` is a slideshow dialog
+    (welcome, 4 numbered steps, and the optional developer-project path, marked
+    Prototype) with drawn illustrations, not screenshots, so it keeps up with
+    UI changes. The deposit holding note is labelled "Planned". It opens
+    **by itself once**, for a client with no projects on the dashboard; closing
+    it is remembered per account in the browser (`localStorage`, key
+    `nextnode:client-guide-seen:<accountId>`). After that it opens from the
+    "How NextNode works" button at the top right of the dashboard. `/guide`
+    (protected) shows the same content as a page; it is linked from the
+    guide's welcome slide and from the Contact support dialog. Clients only:
+    developers see neither. No backend.
 - the client wording pass on her own screens (workspace tabs, confidential,
   search, locked tabs)
 

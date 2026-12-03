@@ -1,34 +1,40 @@
 "use client";
 
-import { BellIcon, SettingsIcon, SparklesIcon } from "lucide-react";
+import { BellIcon, CheckCheckIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
-import { bellLabel, NOTIFICATION_SETTINGS_PATH, unreadCount } from "@/entities/notification";
-import { underConstruction } from "@/shared/lib/toast";
-import { PrototypeBadge } from "@/shared/ui/molecules/prototype-badge";
+import { bellLabel, NOTIFICATION_SETTINGS_PATH, type NotificationAudience } from "@/entities/notification";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/shadcn/popover";
 
-import { loadSampleNotifications, useNotifications, type NotificationLoader } from "../model/use-notifications";
+import { useNotifications } from "../model/use-notifications";
 import { NotificationList } from "./notification-list";
 
 /**
- * PROTOTYPE (NN-19 #89): the header's bell. Its name carries the unread count
- * ("Notifications, 3 unread"), and a polite live region says when it changes.
- * Radix Popover: Esc or a click outside closes it, and focus returns to the
- * bell. The list is sample data, said so inside the dropdown.
+ * The header's bell (NN-19, A3 #177). Its name carries the unread count
+ * ("Notifications, 3 unread"), and a polite live region speaks only when a
+ * notification arrives or all are marked as read. Radix Popover: Esc or a
+ * click outside closes it, and focus returns to the bell.
  */
-export function NotificationBell({ load = loadSampleNotifications }: { load?: NotificationLoader }) {
+export function NotificationBell({ audience }: { audience?: NotificationAudience }) {
   const titleId = useId();
+  const title = useRef<HTMLHeadingElement>(null);
   const [open, setOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
-  const { state, retry, receiveSample } = useNotifications(load);
-  const unread = state.status === "ready" ? unreadCount(state.items) : null;
+  const [cleared, setCleared] = useState(false);
+  const { state, arrivals, markingAll, open: openItem, markAll, retry } = useNotifications(audience);
+  const unread = state.status === "ready" ? state.unread : null;
 
-  const receive = () => {
-    receiveSample();
-    setAnnouncement(`New notification. ${(unread ?? 0) + 1} unread.`);
+  const arrived = state.status === "ready" ? state.arrived : null;
+  const announcement =
+    arrived !== null ? `New notification. ${arrived} unread.` : cleared && unread === 0 ? "All notifications are read." : "";
+
+  const clear = async () => {
+    setCleared(false);
+    if (!(await markAll())) return;
+    setCleared(true);
+    // The button is about to go: keep the keyboard inside the dropdown.
+    title.current?.focus();
   };
 
   return (
@@ -46,32 +52,40 @@ export function NotificationBell({ load = loadSampleNotifications }: { load?: No
           ) : null}
         </Button>
       </PopoverTrigger>
-      {/* Speaks only when a notification arrives; the bell's own name carries the count on focus. */}
       <span role="status" aria-live="polite" className="sr-only">
-        {announcement}
+        {/* Keyed, so a second arrival with the same count is read out too. */}
+        <span key={arrivals}>{announcement}</span>
       </span>
-      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] gap-3" aria-labelledby={titleId}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 id={titleId} className="font-medium">
-            Notifications
-          </h2>
-          <PrototypeBadge />
-        </div>
-        <p className="text-xs text-muted-foreground">Sample notifications, not your account&apos;s.</p>
-        <NotificationList state={state} onRetry={() => void retry()} />
+      <PopoverContent
+        align="end"
+        collisionPadding={16}
+        className="w-[min(22rem,calc(100vw-2rem))] gap-3"
+        aria-labelledby={titleId}
+        onOpenAutoFocus={(event) => {
+          // Radix skips links, so it would start on "Mark all as read": a second Enter would clear everything.
+          event.preventDefault();
+          title.current?.focus();
+        }}
+      >
+        <h2 id={titleId} ref={title} tabIndex={-1} className="font-medium outline-none">
+          Notifications
+        </h2>
+        <NotificationList
+          state={state}
+          audience={audience}
+          onRetry={retry}
+          onOpen={(item) => {
+            openItem(item);
+            if (item.link) setOpen(false);
+          }}
+          onLeave={() => setOpen(false)}
+        />
         <div className="flex flex-wrap gap-2 border-t pt-3">
-          {state.status === "ready" ? (
-            <>
-              <Button size="sm" variant="outline" onClick={receive}>
-                <SparklesIcon aria-hidden data-icon="inline-start" />
-                Show a sample new notification
-              </Button>
-              {unread ? (
-                <Button size="sm" variant="ghost" onClick={() => underConstruction("Mark all as read")}>
-                  Mark all as read
-                </Button>
-              ) : null}
-            </>
+          {unread ? (
+            <Button size="sm" variant="outline" aria-disabled={markingAll} onClick={() => (markingAll ? null : void clear())}>
+              <CheckCheckIcon aria-hidden data-icon="inline-start" />
+              {markingAll ? "Marking…" : "Mark all as read"}
+            </Button>
           ) : null}
           <Button asChild size="sm" variant="ghost">
             <Link href={NOTIFICATION_SETTINGS_PATH} onClick={() => setOpen(false)}>

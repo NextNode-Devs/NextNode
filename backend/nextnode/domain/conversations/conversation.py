@@ -33,6 +33,7 @@ class SubjectKind(StrEnum):
     LEAD_INVITATION = "lead_invitation"  # a client invited a developer to lead (#4)
     TEAM_CANDIDACY = "team_candidacy"  # applied to / invited to join a team (#5)
     PROJECT_WORKSPACE = "project_workspace"  # the team's workspace chat (#6), all members
+    PROJECT_INTEREST = "project_interest"  # a client and a developer about buying their project (NN-43)
     # Development only: lets two local accounts chat before Hire Lead (#4) and
     # Hire Devs (#5) can open real conversations. Refused outside development.
     DEV_TEST = "dev_test"
