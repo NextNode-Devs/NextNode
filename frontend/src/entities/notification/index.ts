@@ -1,15 +1,23 @@
-// Phase 2 prototype (NN-19 #89): notifications and their settings.
+// Notifications and their settings (NN-19, A3 #177).
+export {
+  getNotificationSettings,
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  saveNotificationSettings,
+} from "./api/notifications-api";
+export { NOTIFICATION_CREATED, parseNotificationCreated } from "./model/frames";
 export {
   bellLabel,
-  CATEGORY_LABEL,
   DEFAULT_NOTIFICATION_SETTINGS,
-  NOTIFICATION_SETTINGS_PATH,
+  MAX_NOTIFICATIONS,
   NOTIFICATION_CATEGORIES,
-  unreadCount,
+  NOTIFICATION_SETTINGS_PATH,
   type AppNotification,
   type Channel,
+  type NotificationAudience,
   type NotificationCategory,
+  type NotificationPage,
   type NotificationSettings,
 } from "./model/notification";
-// Prototype sample data: import only from Phase 2 prototype screens and the header's prototype bell.
-export { SAMPLE_NOTIFICATIONS, sampleIncomingNotification } from "./model/sample";
+export { presentNotification } from "./model/present";

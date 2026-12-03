@@ -22,27 +22,30 @@ const IDLE: ConnectionState = { status: "connecting" };
 /**
  * Opens one authenticated socket for the signed-in user while mounted. Mount
  * it only for users who finished onboarding: the server refuses others (4403).
+ * Inside another provider it reuses that socket, so the header's bell and the
+ * page never open two.
  */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const parent = useContext(RealtimeContext);
   const { getToken, isSignedIn } = useAuth();
   // Creating the connection has no side effects; it opens only in the effect.
-  const connection = useMemo(
+  const own = useMemo(
     () =>
-      isSignedIn
+      isSignedIn && !parent
         ? new RealtimeConnection({
             url: publicEnv.wsUrl,
             getToken: ({ fresh }) => getToken({ skipCache: fresh }),
           })
         : null,
-    [getToken, isSignedIn],
+    [getToken, isSignedIn, parent],
   );
 
   useEffect(() => {
-    connection?.start();
-    return () => connection?.stop();
-  }, [connection]);
+    own?.start();
+    return () => own?.stop();
+  }, [own]);
 
-  return <RealtimeContext.Provider value={connection}>{children}</RealtimeContext.Provider>;
+  return <RealtimeContext.Provider value={parent ?? own}>{children}</RealtimeContext.Provider>;
 }
 
 /** The socket (for `on` / `send`) and its live state. `connection` is null outside the provider. */
