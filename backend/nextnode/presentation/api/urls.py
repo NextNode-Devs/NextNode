@@ -13,6 +13,7 @@ from nextnode.presentation.api import (
     ratings,
     replacement,
     repos,
+    stars,
     start_gate,
     stewardship,
     teams,
@@ -255,6 +256,8 @@ urlpatterns = [
         workspace.ConfidentialView.as_view(),
         name="project-confidential",
     ),
+    # Client stars (NN-44, #187)
+    path("projects/<int:project_id>/star/", stars.ProjectStarView.as_view(), name="project-star"),
     # Finishing a client project (A7, #181)
     path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),
     path(

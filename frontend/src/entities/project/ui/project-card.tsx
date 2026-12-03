@@ -6,7 +6,9 @@ import { formatCalendarDate } from "@/shared/lib/format-date";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 
 import { projectHref, type ProjectCard as ProjectCardData } from "../model/project";
+import { cardStarText } from "../model/stars";
 import { KindBadge, ProposedBudget, StatusBadge, TechStack } from "./project-bits";
+import { StarCount } from "./star-count";
 
 type Props = {
   project: ProjectCardData;
@@ -17,13 +19,18 @@ type Props = {
 
 /** A project in search results and on the dashboard. The title links to the detail page. */
 export function ProjectCard({ project, badge, showStatus = false }: Props) {
+  // NN-44: client demand, top right; nothing at 0 and never on client briefs.
+  const stars = project.kind === "developer" ? cardStarText(project.star_count) : null;
   return (
     <Card className="h-full">
       <CardHeader className="space-y-2">
-        <div className="flex flex-wrap gap-1.5">
-          <KindBadge kind={project.kind} />
-          {showStatus ? <StatusBadge status={project.status} /> : null}
-          {badge}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            <KindBadge kind={project.kind} />
+            {showStatus ? <StatusBadge status={project.status} /> : null}
+            {badge}
+          </div>
+          {stars ? <StarCount text={stars} className="shrink-0 pt-0.5" /> : null}
         </div>
         <CardTitle className="text-base leading-snug">
           <Link

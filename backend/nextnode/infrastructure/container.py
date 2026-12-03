@@ -124,6 +124,7 @@ from nextnode.infrastructure.realtime.conversation_events import OnCommitConvers
 from nextnode.infrastructure.realtime.publisher import ChannelsEventPublisher
 from nextnode.infrastructure.replacement_wiring import ReplacementWiring
 from nextnode.infrastructure.repo_wiring import RepoWiring
+from nextnode.infrastructure.star_wiring import StarWiring
 from nextnode.infrastructure.start_gate_wiring import StartGateWiring
 from nextnode.infrastructure.stewardship_wiring import StewardshipWiring
 from nextnode.infrastructure.storage.links import DjangoLinkSigner
@@ -145,6 +146,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     ReplacementWiring,
     RatingWiring,
     WorkspaceWiring,
+    StarWiring,
     PaymentsWiring,
     RepoWiring,
     InterestWiring,
@@ -264,7 +266,9 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def _project(self) -> ProjectDeps:
-        return ProjectDeps(self.projects, self.skills, self.access_policy, self.clock, self.uow)
+        return ProjectDeps(
+            self.projects, self.skills, self.access_policy, self.clock, self.uow, self.star_store
+        )
 
     @property
     def publish_client_brief(self) -> PublishClientBrief:
@@ -284,11 +288,11 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def search_projects(self) -> SearchProjects:
-        return SearchProjects(self.projects, self.access_policy)
+        return SearchProjects(self.projects, self.access_policy, self.star_store)
 
     @property
     def list_my_projects(self) -> ListMyProjects:
-        return ListMyProjects(self.projects)
+        return ListMyProjects(self.projects, self.star_store)
 
     @property
     def _documents(self) -> DocumentDeps:

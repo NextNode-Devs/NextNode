@@ -1,53 +1,125 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
-import { SAMPLE_NOTIFICATIONS, sampleIncomingNotification, type AppNotification } from "@/entities/notification";
-import type { ApiResult } from "@/shared/api/types";
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  NOTIFICATION_CREATED,
+  parseNotificationCreated,
+  presentNotification,
+  type AppNotification,
+  type NotificationAudience,
+} from "@/entities/notification";
+import { useApiClient } from "@/shared/api/browser-client";
+import { useRealtime } from "@/shared/api/realtime";
 import { toast } from "@/shared/lib/toast";
 
-export type NotificationLoader = () => Promise<ApiResult<AppNotification[]>>;
-
-/** PROTOTYPE: stands in for `GET /api/notifications/` until it exists. */
-export const loadSampleNotifications: NotificationLoader = async () => ({ ok: true, data: [...SAMPLE_NOTIFICATIONS] });
-
-export type NotificationsState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: AppNotification[] };
+import { bellReducer, INITIAL } from "./bell-state";
 
 /**
- * The bell's list: loaded once after hydration, retried on request. A new
- * notification goes to the top of the list and shows as a toast (NN-31), the
- * way the WebSocket push will deliver it.
+ * The "mark read" request still on its way. Opening a notification changes the
+ * page, and the next page's bell loads straight away: it waits for this, or it
+ * would show the same notification as unread again.
  */
-export function useNotifications(load: NotificationLoader) {
-  const [state, setState] = useState<NotificationsState>({ status: "loading" });
-  const incoming = useRef(0);
+let marking: Promise<unknown> = Promise.resolve();
 
-  const fetchAll = useCallback(async () => {
-    setState({ status: "loading" });
-    const result = await load();
-    setState(result.ok ? { status: "ready", items: result.data } : { status: "error", message: result.error.message });
-  }, [load]);
+/**
+ * The bell's list and count: loaded on mount and again whenever live updates
+ * come back, so nothing sent while offline stays missing. A push goes to the
+ * top, adds one to the count and shows as a toast (NN-31).
+ */
+export function useNotifications(audience?: NotificationAudience) {
+  const api = useApiClient();
+  const { connection, state: socket } = useRealtime();
+  const [state, dispatch] = useReducer(bellReducer, INITIAL);
+  const [arrivals, setArrivals] = useState(0);
+  const [markingAll, setMarkingAll] = useState(false);
+  /** Only the newest request may answer; older ones are out of date. */
+  const request = useRef(0);
+  const loading = useRef(false);
+  /** What was pushed since the newest request (a list or a mark) started. */
+  const pushed = useRef<AppNotification[]>([]);
+  const seen = useRef(new Set<number>());
 
-  useEffect(() => {
-    let current = true;
-    void load().then((result) => {
-      if (!current) return;
-      setState(result.ok ? { status: "ready", items: result.data } : { status: "error", message: result.error.message });
-    });
-    return () => {
-      current = false;
-    };
-  }, [load]);
+  const load = useCallback(async () => {
+    const mine = ++request.current;
+    loading.current = true;
+    await marking;
+    if (mine !== request.current) return;
+    pushed.current = [];
+    const result = await listNotifications(api);
+    if (mine !== request.current) return;
+    loading.current = false;
+    if (result.ok) dispatch({ type: "loaded", page: result.data, pushed: pushed.current });
+    else dispatch({ type: "failed", error: result.error });
+  }, [api]);
 
-  /** PROTOTYPE: what a push would do. `now` is read here, in the handler, never in render. */
-  const receiveSample = useCallback(() => {
-    const item = sampleIncomingNotification(incoming.current++, new Date().toISOString());
-    setState((prev) => (prev.status === "ready" ? { status: "ready", items: [item, ...prev.items] } : prev));
-    toast({ title: item.title, description: item.body, tone: "info" });
+  const cancel = useCallback(() => {
+    request.current++;
   }, []);
 
-  return { state, retry: fetchAll, receiveSample };
+  const live = socket.status === "connected";
+  useEffect(() => {
+    void load();
+    return cancel;
+  }, [load, cancel, live]);
+
+  useEffect(() => {
+    if (!connection) return;
+    return connection.on(NOTIFICATION_CREATED, (frame) => {
+      const item = parseNotificationCreated(frame);
+      if (!item || seen.current.has(item.id)) return;
+      seen.current.add(item.id);
+      pushed.current = [...pushed.current, item];
+      dispatch({ type: "received", item });
+      setArrivals((count) => count + 1);
+      const { title, body } = presentNotification(item, audience);
+      toast({ title, description: body || undefined, tone: "info" });
+    });
+  }, [connection, audience]);
+
+  /** Takes the server's new count, or asks for the list again when something else happened meanwhile. */
+  const mark = useCallback(
+    async (send: () => ReturnType<typeof markNotificationRead>, failure: string): Promise<boolean> => {
+      // A list on its way was written before this, so its answer is dropped and asked for again.
+      const interrupted = loading.current;
+      const mine = ++request.current;
+      pushed.current = [];
+      const sending = send();
+      marking = Promise.allSettled([marking, sending]);
+      const result = await sending;
+      if (!result.ok) toast({ title: failure, description: result.error.message, tone: "error" });
+      if (mine !== request.current) return result.ok; // something newer will answer
+      if (!result.ok || interrupted || pushed.current.length > 0) void load();
+      else dispatch({ type: "counted", unread: result.data.unread_count });
+      return result.ok;
+    },
+    [load],
+  );
+
+  const open = useCallback(
+    (item: AppNotification) => {
+      if (item.read) return;
+      dispatch({ type: "opened", id: item.id });
+      void mark(() => markNotificationRead(api, item.id), "We couldn't mark that notification as read");
+    },
+    [api, mark],
+  );
+
+  const markAll = useCallback(async () => {
+    setMarkingAll(true);
+    const ok = await mark(() => markAllNotificationsRead(api), "We couldn't mark your notifications as read");
+    if (ok) dispatch({ type: "all-read" });
+    setMarkingAll(false);
+    return ok;
+  }, [api, mark]);
+
+  const retry = useCallback(() => {
+    dispatch({ type: "retry" });
+    void load();
+  }, [load]);
+
+  return { state, arrivals, markingAll, open, markAll, retry };
 }
