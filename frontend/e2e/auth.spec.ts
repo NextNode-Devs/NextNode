@@ -99,6 +99,11 @@ test.describe("onboarding", () => {
     await page.getByRole("button", { name: "Create my account" }).click();
 
     await expect(page).toHaveURL(/\/dashboard/);
+    // A brand-new client gets the "How NextNode works" guide first (NN-50).
+    const guide = page.getByRole("dialog", { name: "Welcome to NextNode" });
+    await expect(guide).toBeVisible({ timeout: 20_000 });
+    await guide.getByRole("button", { name: "Skip guide" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("region", { name: "My projects" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Invitations" })).toHaveCount(0);
   });

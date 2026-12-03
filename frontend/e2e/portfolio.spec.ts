@@ -5,6 +5,7 @@ import { clerk } from "@clerk/testing/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
+import { guideAlreadySeen } from "./guide";
 
 /**
  * #2 portfolios and the developer directory, as two people in two browsers:
@@ -39,6 +40,7 @@ async function signedInPerson(browser: Browser, name: string, body: object): Pro
   const user = await clerkApi().users.createUser({ emailAddress: [email], firstName: name, skipPasswordRequirement: true });
   const page = await (await browser.newContext()).newPage();
   const problems = watchConsole(page);
+  await guideAlreadySeen(page); // NN-50: the first-visit guide is tested in client-guide.spec.ts
   await page.goto("/");
   await clerk.signIn({ page, emailAddress: email });
   // Onboarding has its own journey (auth.spec.ts); here it's set up through the API.

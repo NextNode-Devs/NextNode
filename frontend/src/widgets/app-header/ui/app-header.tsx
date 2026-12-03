@@ -1,11 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { ContactSupportButton } from "@/features/contact-support";
 import { NotificationBell } from "@/features/notification-bell";
 import { isAuthConfigured } from "@/shared/config/env.public";
 
 import { AccountMenu } from "./account-menu";
+import { GuideLink } from "./guide-link";
 
 type Props = {
   /** The current top-level page, marked with `aria-current`. */
@@ -52,7 +53,14 @@ export function AppHeader({ current, status }: Props) {
           {status}
           {/* Phase 2 prototype (NN-19 #89): sample notifications, marked inside the dropdown. */}
           <NotificationBell />
-          <ContactSupportButton variant="compact" />
+          <ContactSupportButton
+            variant="compact"
+            extra={
+              <Suspense fallback={null}>
+                <GuideLink />
+              </Suspense>
+            }
+          />
           {isAuthConfigured() ? <AccountMenu /> : null}
         </div>
       </div>

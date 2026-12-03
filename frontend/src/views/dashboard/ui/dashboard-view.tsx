@@ -3,13 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { getMyProjects } from "@/entities/project";
 import { TeamLiveRefresh } from "@/entities/team";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { RealtimeProvider } from "@/shared/api/realtime";
+import { authedServerApi } from "@/shared/api/server-client";
 import { isAuthConfigured } from "@/shared/config/env.public";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
 import { Button } from "@/shared/ui/shadcn/button";
 import { AppHeader } from "@/widgets/app-header";
+import { ClientGuideButton } from "@/widgets/client-guide";
 import { ConnectionStatus } from "@/widgets/connection-status";
 import { ConversationList } from "@/widgets/conversation-list";
 import { DashboardOverview, loadSampleOverview } from "@/widgets/dashboard-overview";
@@ -60,6 +63,13 @@ async function Dashboard() {
   const shell = (
     <DashboardShell
       account={account}
+      headerAction={
+        account.role === "client" ? (
+          <Suspense fallback={<ClientGuideButton accountId={account.id} autoOpen={false} />}>
+            <ClientGuide accountId={account.id} />
+          </Suspense>
+        ) : null
+      }
       sections={{
         "my-projects": (
           <Suspense fallback={<LoadingCards count={1} label="Loading your projects" />}>
@@ -109,6 +119,12 @@ async function Dashboard() {
       <DashboardOverview accountRole={account.role} result={loadSampleOverview(account.role)} />
     </>
   );
+}
+
+/** NN-50: the guide opens by itself once for a client with no projects yet. */
+async function ClientGuide({ accountId }: { accountId: number }) {
+  const mine = await getMyProjects(authedServerApi);
+  return <ClientGuideButton accountId={accountId} autoOpen={mine.ok && mine.data.length === 0} />;
 }
 
 function TwoLists({ lead, team }: { lead: ReactNode; team: ReactNode }) {
