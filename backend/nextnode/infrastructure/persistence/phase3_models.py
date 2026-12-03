@@ -3,6 +3,7 @@ module, so each slice adds a line here instead of to ``models.py`` (500-line
 limit). Import a model from its own module, not from here."""
 
 from nextnode.infrastructure.persistence.closing_models import FinalApprovalModel, ShippedProjectModel
+from nextnode.infrastructure.persistence.interest_models import HandoverModel, InterestRequestModel
 from nextnode.infrastructure.persistence.invite_link_models import InviteLinkModel
 from nextnode.infrastructure.persistence.milestone_models import MilestoneModel, MilestoneReviewModel
 from nextnode.infrastructure.persistence.notification_models import (
@@ -29,6 +30,8 @@ __all__ = [
     "FinalApprovalModel",
     "GitHubDeliveryModel",
     "GitHubInstallationModel",
+    "HandoverModel",
+    "InterestRequestModel",
     "InviteLinkModel",
     "JobGrantModel",
     "LeadProposalModel",

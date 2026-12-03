@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { otherParticipant, SUBJECT_LABEL } from "@/entities/conversation";
 import { TeamDecisions } from "@/features/accept-invitation";
+import { InterestDeal } from "@/features/hand-over-project";
 import { LeadDecisions } from "@/features/hire-team-lead";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/shadcn/alert";
 import { Badge } from "@/shared/ui/shadcn/badge";
@@ -96,6 +97,9 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
             myAccountId={myAccountId}
             developerName={other.display_name}
           />
+        ) : null}
+        {conversation.subject_kind === "project_interest" ? (
+          <InterestDeal interestId={Number(conversation.subject_id)} myAccountId={myAccountId} />
         ) : null}
         {conversation.subject_kind === "team_candidacy" ? (
           <TeamDecisions

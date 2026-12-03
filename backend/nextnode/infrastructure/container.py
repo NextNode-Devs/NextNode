@@ -80,6 +80,7 @@ from nextnode.infrastructure.auth.clerk import ClerkTokenVerifier, UnconfiguredT
 from nextnode.infrastructure.certificate_wiring import CertificateWiring
 from nextnode.infrastructure.closing_wiring import ClosingWiring
 from nextnode.infrastructure.hire_lead_wiring import HireLeadWiring
+from nextnode.infrastructure.interest_wiring import InterestWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
 from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
@@ -148,6 +149,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     StarWiring,
     PaymentsWiring,
     RepoWiring,
+    InterestWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe
