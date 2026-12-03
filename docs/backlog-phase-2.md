@@ -100,6 +100,8 @@ category (`hiring`, `team`, `projects`, `payments`, `messages`), each with
 `in_app` and `email` on or off, through `GET/PUT /api/notifications/settings/`,
 applied on the server before a push or an email is sent. Alerts outside the
 tab (browser notifications) are planned only.
+Done (A3, #177): the bell and settings use this API; the sample data is gone.
+Email choices are saved, but no email is sent until a provider is chosen.
 
 **NN-26 · Time-limited invitation links**. Kaushalya.
 - "Copy invite link" with an expiry shown

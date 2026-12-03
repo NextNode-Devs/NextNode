@@ -22,8 +22,8 @@ export function BrowserAlerts({ permission }: { permission: BrowserPermission })
     case "denied":
       return (
         <Line icon={<LockIcon aria-hidden />} tone="text-destructive">
-          <strong className="font-medium">This browser has blocked notifications from NextNode.</strong> To get
-          alerts, allow notifications for this site in your browser&apos;s settings, then reload this page.
+          <strong className="font-medium">This browser has blocked notifications from NextNode.</strong> When
+          alerts are ready, you&apos;ll need to allow them for this site in your browser&apos;s settings.
         </Line>
       );
     case "granted":
@@ -41,8 +41,8 @@ export function BrowserAlerts({ permission }: { permission: BrowserPermission })
     default:
       return (
         <div className="space-y-2">
-          <Line icon={<BellRingIcon aria-hidden />}>Get an alert even when NextNode isn&apos;t the open tab.</Line>
-          <Button size="sm" variant="outline" onClick={() => underConstruction("Turn on browser alerts")}>
+          <Line icon={<BellRingIcon aria-hidden />}>Planned: an alert even when NextNode isn&apos;t the open tab.</Line>
+          <Button type="button" size="sm" variant="outline" onClick={() => underConstruction("Turn on browser alerts")}>
             Turn on browser alerts
           </Button>
         </div>
