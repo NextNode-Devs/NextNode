@@ -8,8 +8,14 @@ from __future__ import annotations
 from nextnode.application.access import AccessPolicy, ResourceRef
 from nextnode.application.ports import Actor
 from nextnode.application.projects.commands import PROJECT_NOT_FOUND, ProjectDeps
-from nextnode.application.projects.dto import MyProjectView, ProjectCardView, ProjectListView, ProjectView
-from nextnode.application.projects.ports import ProjectQuery, ProjectRepository
+from nextnode.application.projects.dto import (
+    MyProjectView,
+    ProjectCardView,
+    ProjectListView,
+    ProjectView,
+    with_stars,
+)
+from nextnode.application.projects.ports import ProjectQuery, ProjectRepository, StarCounts
 from nextnode.domain.accounts import Role
 from nextnode.domain.errors import ForbiddenError, NotFoundError, ValidationError
 from nextnode.domain.projects import ProjectKind
@@ -60,9 +66,12 @@ def parse_query(
 class SearchProjects:
     """Any signed-in, onboarded user may search ``Posted`` projects."""
 
-    def __init__(self, projects: ProjectRepository, policy: AccessPolicy) -> None:
+    def __init__(
+        self, projects: ProjectRepository, policy: AccessPolicy, stars: StarCounts | None = None
+    ) -> None:
         self._projects = projects
         self._policy = policy
+        self._stars = stars
 
     def execute(
         self,
@@ -78,7 +87,7 @@ class SearchProjects:
         query = parse_query(kind, tech, needs_lead, open_spots, page)
         found = self._projects.search(query, offset=(query.page - 1) * PAGE_SIZE, limit=PAGE_SIZE)
         return ProjectListView(
-            results=[ProjectCardView.of(record) for record in found.records],
+            results=with_stars([ProjectCardView.of(r) for r in found.records], actor, self._stars),
             page=query.page,
             page_size=PAGE_SIZE,
             total=found.total,
@@ -104,8 +113,9 @@ class GetProject:
 class ListMyProjects:
     """A client's projects; a developer's ideas and the projects they lead or belong to."""
 
-    def __init__(self, projects: ProjectRepository) -> None:
+    def __init__(self, projects: ProjectRepository, stars: StarCounts | None = None) -> None:
         self._projects = projects
+        self._stars = stars
 
     def execute(self, actor: Actor) -> list[MyProjectView]:
         if actor.account_id is None:
@@ -114,13 +124,14 @@ class ListMyProjects:
             records = self._projects.owned_by(actor.account_id)
         else:
             records = self._projects.with_member(actor.account_id)
+        cards = with_stars([ProjectCardView.of(r) for r in records], actor, self._stars)
         views = []
-        for record in records:
+        for record, card in zip(records, cards, strict=True):
             if record.project.owner_account_id == actor.account_id:
                 role = "owner"
             elif record.team.is_lead(actor.account_id):
                 role = "lead"
             else:
                 role = "member"
-            views.append(MyProjectView(ProjectCardView.of(record), role))
+            views.append(MyProjectView(card, role))
         return views

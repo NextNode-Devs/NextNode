@@ -4,6 +4,7 @@ export {
   getProject,
   listDocuments,
   searchProjects,
+  setProjectStar,
   type ApiGetter,
 } from "./api/project-api";
 export {
@@ -74,4 +75,7 @@ export { ProjectRoleBadge } from "./ui/project-role-badge";
 export { LegalTerms, LegalTermsCard } from "./ui/legal-terms";
 export { KindBadge, ProposedBudget, StatusBadge, TechStack } from "./ui/project-bits";
 export { ProjectCard } from "./ui/project-card";
+// NN-44 (#187): client stars on developer projects.
+export { cardStarText, starCountText, type StarResult, type StarState } from "./model/stars";
+export { StarCount } from "./ui/star-count";
 export { ProjectForm, type SaveFailure, type TechStackInputProps } from "./ui/project-form";

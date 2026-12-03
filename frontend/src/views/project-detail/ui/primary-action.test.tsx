@@ -34,6 +34,8 @@ const project = (overrides: Partial<Project>): Project => ({
   },
   viewer_actions: [],
   created_at: null,
+  star_count: 0,
+  starred_by_me: false,
   ...overrides,
 });
 
