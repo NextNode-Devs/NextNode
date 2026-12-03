@@ -119,6 +119,7 @@ class ConversationModel(models.Model):
         LEAD_INVITATION = "lead_invitation"
         TEAM_CANDIDACY = "team_candidacy"
         PROJECT_WORKSPACE = "project_workspace"
+        PROJECT_INTEREST = "project_interest"  # NN-43
         DEV_TEST = "dev_test"  # development only
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

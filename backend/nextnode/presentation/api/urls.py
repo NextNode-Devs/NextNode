@@ -4,6 +4,7 @@ from nextnode.presentation.api import (
     certificates,
     closing,
     dashboard,
+    interest,
     invite_links,
     matching,
     milestones,
@@ -201,6 +202,34 @@ urlpatterns = [
         name="offer-deposit-preview",
     ),
     path("projects/<int:project_id>/milestones/", start_gate.MilestonesView.as_view(), name="milestones"),
+    # Interest requests and project handover (NN-43, #186)
+    path(
+        "projects/<int:project_id>/interest/", interest.ProjectInterestView.as_view(), name="project-interest"
+    ),
+    path("interest/<int:interest_id>/", interest.InterestDetailView.as_view(), name="interest"),
+    path("interest/<int:interest_id>/accept/", interest.AcceptInterestView.as_view(), name="interest-accept"),
+    path(
+        "interest/<int:interest_id>/decline/", interest.DeclineInterestView.as_view(), name="interest-decline"
+    ),
+    path(
+        "interest/<int:interest_id>/request-lead/",
+        interest.RequestLeadView.as_view(),
+        name="interest-request-lead",
+    ),
+    path("projects/<int:project_id>/handover/", interest.HandOverView.as_view(), name="project-handover"),
+    path(
+        "handovers/<int:handover_id>/accept/", interest.AcceptHandoverView.as_view(), name="handover-accept"
+    ),
+    path(
+        "handovers/<int:handover_id>/decline/",
+        interest.DeclineHandoverView.as_view(),
+        name="handover-decline",
+    ),
+    path(
+        "handovers/<int:handover_id>/withdraw/",
+        interest.WithdrawHandoverView.as_view(),
+        name="handover-withdraw",
+    ),
     # Ratings and Team Lead references (A8, #182)
     path("projects/<int:project_id>/ratings/", ratings.ProjectRatingsView.as_view(), name="project-ratings"),
     path(

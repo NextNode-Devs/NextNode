@@ -41,6 +41,7 @@ TABS = {
     "lead_application": "messages",
     "lead_invitation": "messages",
     "team_candidacy": "applications",
+    "project_interest": "messages",  # NN-43: a client and a developer about buying a project
 }
 
 
@@ -284,7 +285,10 @@ class GetDashboard:
             if tab == "team":
                 title, subtitle = titles.get(conv.subject_id, "Project"), "Team chat"
             else:
-                title = by_conversation.get(conv.id, "Conversation")
+                fallback = (
+                    "About buying a project" if conv.subject_kind == "project_interest" else "Conversation"
+                )
+                title = by_conversation.get(conv.id, fallback)
                 subtitle = f"With {', '.join(others)}" if others else ""
             last = conv.last_message
             items.append(
