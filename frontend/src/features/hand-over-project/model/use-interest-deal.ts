@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   acceptHandover,
@@ -27,14 +27,16 @@ export function useInterestDeal(interestId: number, injected?: BrowserApi) {
   const [busy, setBusy] = useState<InterestAction | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await getInterest(api, interestId);
-    setState(result.ok ? { status: "ready", request: result.data } : { status: "error", message: result.error.message });
-  }, [api, interestId]);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void getInterest(api, interestId).then((result) => {
+      if (cancelled) return;
+      setState(result.ok ? { status: "ready", request: result.data } : { status: "error", message: result.error.message });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, interestId]);
 
   const act = async (action: InterestAction, priceCents?: number): Promise<boolean> => {
     if (state.status !== "ready") return false;

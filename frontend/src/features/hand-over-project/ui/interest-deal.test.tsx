@@ -14,7 +14,7 @@ const hook = vi.hoisted(() => ({
   state: { status: "loading" } as HookState,
   busy: null as string | null,
   error: null as string | null,
-  act: vi.fn(async (..._args: unknown[]) => true),
+  act: vi.fn(async (...args: unknown[]) => args.length >= 0),
 }));
 vi.mock("../model/use-interest-deal", () => ({ useInterestDeal: () => hook }));
 
