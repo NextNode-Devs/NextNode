@@ -69,6 +69,18 @@ class ProjectRepository(Protocol):
         ...
 
 
+class StarCounts(Protocol):
+    """Client stars (NN-44, #187), read into project responses."""
+
+    def counts(self, project_ids: list[int]) -> dict[int, int]:
+        """Projects with no stars are left out."""
+        ...
+
+    def starred(self, account_id: int, project_ids: list[int]) -> set[int]:
+        """The ones among ``project_ids`` this account starred."""
+        ...
+
+
 class DocumentRepository(Protocol):
     def add(self, document: RequirementDocument) -> RequirementDocument: ...
 

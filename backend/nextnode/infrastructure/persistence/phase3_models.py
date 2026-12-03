@@ -22,6 +22,7 @@ from nextnode.infrastructure.persistence.repo_models import (
     RepoAuditModel,
     RepoEventModel,
 )
+from nextnode.infrastructure.persistence.star_models import ProjectStarModel
 from nextnode.infrastructure.persistence.workspace_models import ProjectUpdateModel, VideoLinkModel
 
 __all__ = [
@@ -39,6 +40,7 @@ __all__ = [
     "NotificationSettingModel",
     "OfferCoSignatureModel",
     "ProjectInstallationModel",
+    "ProjectStarModel",
     "ProjectUpdateModel",
     "RatingModel",
     "RepoAccessModel",

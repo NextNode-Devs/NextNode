@@ -32,6 +32,10 @@ export type ProjectCard = {
   needs_lead: boolean;
   open_spots: number;
   created_at: string | null;
+  /** NN-44: how many clients starred it; always 0 on client projects. */
+  star_count: number;
+  /** Whether the signed-in client starred it; false for everyone else. */
+  starred_by_me: boolean;
 };
 
 /** The single primary action the detail page shows (#4 renders lead, #5 renders join). */
