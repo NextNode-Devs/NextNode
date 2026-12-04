@@ -94,7 +94,9 @@ Merged before anyone starts, so nobody waits on Jayraj or Isabella:
 
 - `Account.status`: `active` | `paused` | `deleted` (default `active`), with a
   migration, the domain rule `is_visible()` and a test. Paused and deleted
-  accounts are left out of the directory, the feed and suggestions.
+  accounts are left out of the directory, the feed and suggestions. (NN-48
+  renamed `paused` to **`inactive`** and `account_paused` to
+  **`account_inactive`** on 3 Dec 2026; see the decisions record.)
 - `FORBIDDEN` errors may carry `details.reason`: `left`, `removed`,
   `replaced_as_lead`, `account_paused`, `account_deleted`, plus `at`
   (ISO time). Aliya's access screen reads these.
@@ -209,6 +211,14 @@ Not in Track A (owned elsewhere):
   normal role choice (Developer or Client), then back to the page; the API
   keeps answering `401` (it never redirects)
 - uses `Account.status` and the reasons from A0; nobody waits on this item
+- **Built 3 Dec 2026** (`README-NN-48.md`): "pause" became **deactivate /
+  activate** (`inactive`, `account_inactive`); both are refused while the
+  person is on an unfinished client project, so A10 is never triggered; a
+  developer-project Lead leaving starts NN-39's check at once. **For other
+  slices:** Kai's share link (and anything else personal) must be removed in
+  `DjangoAccountLifecycleStore.erase()`; Jobs and any new listing or contact
+  point follow the rules in the `backend-architecture` skill ("Deactivated
+  and deleted accounts").
 
 **NN-49 · Client-friendly dashboard and progress**. Kaushalya. Trace: Q3, Q1.
 - a progress bar per client project: milestones done of total, what's due

@@ -90,6 +90,7 @@ Templates hold placeholders only; never commit `.env` or `.env.local`.
 | | `DATABASE_URL` | `postgres://nextnode:nextnode@localhost:5432/nextnode` locally |
 | | `CLERK_ISSUER` | Clerk Frontend API URL. Empty = auth off (every token refused); required in production |
 | | `CLERK_JWKS_URL`, `CLERK_AUTHORIZED_PARTIES` | Optional overrides |
+| | `CLERK_SECRET_KEY` | Same value as the frontend's. Lets deleting an account delete its Clerk user (NN-48); empty = deleting is refused |
 | | `REDIS_URL` | Channels layer for the authenticated socket. Default `redis://localhost:6379/0`; required in production |
 | | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe **test mode** (`sk_test_…`, `whsec_…`); both or neither. Empty = payments off (webhook answers 503). Live keys are refused outside production |
 | | `DEPOSIT_PERCENT` | Deposit as a % of the accepted offer total; default `20` |
@@ -185,8 +186,10 @@ cd frontend && npm run dev                              # http://localhost:3000
 Sign up at `/sign-up` (email or Google), choose **Developer** or **Client**
 once at `/onboarding`, and land on the role-aware `/dashboard`. The home page
 also shows a live **Backend connection** card (API, database, Clerk
-verification). Without Clerk keys, protected pages redirect to `/sign-in`,
-which says sign-in isn't set up.
+verification). A signed-out visitor who opens a secured page goes to
+`/sign-up`, then `/onboarding`, then back to that page (NN-48). Without Clerk
+keys, protected pages redirect there too, and it says sign-in isn't set up.
+Clerk test users: an email containing `+clerk_test` signs in with code `424242`.
 
 To run the frontend on another port (e.g. `npx next dev --port 3001` while 3000
 is taken), add that origin to `FRONTEND_ORIGIN` in `backend/.env`
@@ -219,7 +222,7 @@ first process run `uv run python manage.py send_realtime_test_event <account_id>
 # frontend/
 npm run lint          # ESLint incl. FSD layer boundaries and 500-line limit
 npm run typecheck
-npm test              # Vitest unit/component tests
+npm test              # Vitest unit/component tests (on Windows, run from C:\…, not c:\…: see below)
 npm run build
 npm run test:e2e      # Playwright: builds and starts both apps on :3100/:8100
 
@@ -231,6 +234,11 @@ uv run python scripts/check_max_lines.py
 uv run python manage.py check
 uv run pytest
 ```
+
+**Vitest on Windows:** if every test file fails with "failed to find the
+current suite" in `vitest.setup.ts`, the terminal is in a lowercase `c:\…`
+path (VS Code often opens folders that way) and Vitest loads twice. Run it from
+the uppercase path: `Set-Location "C:\Users\<you>\…\NextNode\frontend"; npx vitest run`.
 
 GitHub Actions runs the same checks (plus dependency audits, a production
 settings check and `docker compose config`) on PRs into `develop` and on
@@ -341,6 +349,16 @@ shows a profile completeness bar (six fields, in steps of 10 %). The resume
 link is hidden but kept. API: `GET /api/developers/{id}/certificates/`,
 `POST` and `DELETE /api/developers/me/certificates/`, and
 `GET /api/developers/{id}/certificates/{cid}/file/`.
+
+Built by NN-48 (#191): deactivate, activate and delete your account, from the
+profile icon → Manage account → **Account status**, each after two
+confirmations. Deactivated accounts are hidden and can't be contacted until
+they sign in and activate again; deleted accounts lose their profile,
+portfolio, certificates and Clerk sign-in, and kept records show "NextNode
+User". Both wait while the person is on an unfinished client project.
+Signed-out visitors go to sign-up, the role choice, then back to the page.
+The backend needs `CLERK_SECRET_KEY` (the same key as `frontend/.env.local`)
+to delete Clerk users. Details: `README-NN-48.md`.
 
 Not built yet:
 workspace extras, milestones and the final payment (see `docs/backlog.md`). CI is active; there is no deployment target yet

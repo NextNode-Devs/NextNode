@@ -131,10 +131,39 @@ Clerk session token as `Authorization: Bearer <token>`.
 non-active sessions (`sts`). With `CLERK_ISSUER` unset (development only) every
 token is refused and `/api/health/` reports `auth: unconfigured`.
 
-Default permission is `IsAuthenticated`; public endpoints opt out explicitly.
-Authorization is decided in the use case against the `Actor` (a client only
-reaches its own projects; team assets only reach approved members). Scope every
+Default permission is `ActiveAccount` (`presentation/api/permissions.py`,
+NN-48): a valid token **and** an account that isn't deactivated or deleted;
+those get `403` with `details.reason` `account_inactive` / `account_deleted`.
+Only `/api/me/` and `POST /api/me/account/activate/` opt down to `SignedIn`;
+public endpoints opt out explicitly with `AllowAny`. The socket refuses them
+too (4403). Authorization is decided in the use case against the `Actor` (a
+client only reaches its own projects; team assets only reach approved
+members); `Actor.account_status` carries the caller's status. Scope every
 query by the actor; an ID in a URL never implies access.
+
+**Deactivated and deleted accounts (NN-48) — rules for every new slice:**
+
+- A listing other people browse (directory, feed, suggestions, a new Jobs
+  board…) filters `status="active"` on the person or owner (A0).
+- Anything that **contacts** a person (invite, apply, request, new
+  conversation, a message in a one-to-one chat) calls
+  `ensure_reachable(statuses, [ids])` from `application/accounts/reachability.py`
+  with the `AccountStatuses` port (`container.account_statuses`).
+  `OpenConversation` and `PostMessage` already do, for every subject but the
+  team workspace chat.
+- Reading someone's profile or project from outside their team:
+  `ensure_profile_open` / `ensure_project_open` (same module).
+- **Personal data** a new slice stores about a person (a share link, saved
+  searches, preferences) must be removed in
+  `DjangoAccountLifecycleStore.erase()` (`persistence/account_lifecycle.py`).
+  **Records others depend on** (messages, payments, offers, signatures,
+  ratings, reviews) stay; keep their foreign keys `PROTECT`. They show
+  "NextNode User" because the account row is renamed, not removed.
+- Something that can **wait on a person** (an application, invitation,
+  request, offer) must be closed in `DjangoPendingItems.close_for()` when they
+  delete their account.
+- A new role that must not be left stuck (like a Team Lead) needs a rule in
+  `application/accounts/lifecycle.py`, decided by the Team Lead first.
 
 CSRF threat model (full reasoning: `docs/decisions/auth-cors-csrf.md`): no API
 endpoint accepts a cookie as a credential (`SessionAuthentication` is not

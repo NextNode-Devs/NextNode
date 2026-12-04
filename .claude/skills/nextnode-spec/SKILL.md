@@ -45,6 +45,16 @@ In short:
 - **New talent tag (21 Nov 2026):** shown on a developer only while their
   account is **at most 15 days old** (`NEW_TALENT_DAYS`), worked out by the
   API from the account's creation time; never self-declared or stored.
+- **Account deactivate / delete (NN-48 #191, 3 Dec 2026, real):** A0's
+  `paused` is renamed **`inactive`** ("Deactivated"; reason `account_inactive`).
+  Manage account → **Account status** tab; two confirmations each. Deactivated:
+  signed out, hidden, can't be contacted, one-to-one chats read-only (team
+  chats open), activated again by signing in and answering Yes. Deleted:
+  profile, portfolio, certificates, notifications and the Clerk user removed;
+  messages, payments, offers, signatures kept as **"NextNode User"**; team
+  seats end; pending items close. Both are **refused while on an unfinished
+  client project**. A developer-project Lead leaving starts NN-39's check at
+  once. Signed-out visitors go to sign-up → role choice → back.
 - **Deposit:** the client picks milestone 1 or 2 (offers have at least 3
   milestones) as the one whose approval releases it to the team; held and
   refundable minus Stripe's processing fee until then. Amounts unchanged:

@@ -11,6 +11,7 @@ from django.http import Http404
 from rest_framework import exceptions as drf
 from rest_framework.response import Response
 
+from nextnode.application.accounts.lifecycle_ports import IdentityUnavailableError
 from nextnode.application.payments.ports import InvalidWebhookError, PaymentsUnavailableError
 from nextnode.application.repos.ports import (
     GitHubRefusedError,
@@ -29,6 +30,7 @@ DOMAIN_STATUS = {
     domain.ConflictError: 409,
     domain.InvalidStateTransitionError: 409,
     PaymentMismatchError: 400,
+    IdentityUnavailableError: 503,  # NN-48: Clerk couldn't delete the sign-in
 }
 
 

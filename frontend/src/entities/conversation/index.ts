@@ -8,8 +8,10 @@ export {
 export {
   isConversationId,
   MESSAGE_MAX,
+  awayNotice,
   nameOf,
   otherParticipant,
+  statusLabelOf,
   SUBJECT_LABEL,
   type Conversation,
   type Message,

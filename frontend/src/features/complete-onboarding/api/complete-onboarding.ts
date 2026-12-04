@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { apiPost } from "@/shared/api/server-client";
+import { safeNextPath } from "@/shared/lib/next-path";
 
 import {
   fieldErrorsFromApi,
@@ -28,7 +29,7 @@ function read(form: FormData) {
 
 /**
  * Creates the signed-in user's account (`POST /api/onboarding/`) and sends
- * them to the dashboard. The role can be chosen only once; the backend
+ * them to the page they first opened, or the dashboard. The role can be chosen only once; the backend
  * enforces that, this only reports it.
  */
 export async function completeOnboarding(_previous: OnboardingState, form: FormData): Promise<OnboardingState> {
@@ -58,5 +59,6 @@ export async function completeOnboarding(_previous: OnboardingState, form: FormD
       values,
     };
   }
-  redirect("/dashboard"); // outside any try: it throws to navigate
+  // NN-48: back to the page a signed-out visitor opened, if any. Outside any try: it throws to navigate.
+  redirect(safeNextPath(form.get("next")) ?? "/dashboard");
 }

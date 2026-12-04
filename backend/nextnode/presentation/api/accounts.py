@@ -8,11 +8,15 @@ from rest_framework.views import APIView
 
 from nextnode.infrastructure.container import get_container
 from nextnode.presentation.api.account_serializers import OnboardingSerializer
+from nextnode.presentation.api.permissions import SignedIn
 
 
 class MeView(APIView):
     """The verified Clerk user and their account, or ``account: null`` before
-    onboarding. Requires a valid token."""
+    onboarding. Requires a valid token; answers deactivated accounts too
+    (``account.status``), so the app can offer to activate them (NN-48)."""
+
+    permission_classes = (SignedIn,)
 
     def get(self, request: Request) -> Response:
         me = get_container().get_me.execute(request.user.actor)

@@ -1,3 +1,5 @@
+import type { AccountStatus } from "@/shared/lib/account-status";
+
 /** Mirrors the Hire Devs responses (#5). Never conflated with Hire Lead: those
  * are `entities/lead-candidacy`, with their own records and screens. */
 
@@ -11,6 +13,8 @@ export type TeamMember = {
   role: "lead" | "assistant_lead" | "member";
   joined_at: string | null;
   portfolio_url: string;
+  /** NN-48: `inactive` people stay on the roster, labelled "Deactivated". */
+  account_status?: AccountStatus;
 };
 
 /** `GET /api/projects/{id}/team/`: the Team Lead first. */

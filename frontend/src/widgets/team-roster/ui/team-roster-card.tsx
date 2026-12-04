@@ -5,6 +5,7 @@ import type { Project } from "@/entities/project";
 import type { TeamProfile } from "@/entities/team";
 import { SetTeamSize } from "@/features/set-team-size";
 import { formatMessageTime } from "@/shared/lib/format-date";
+import { Badge } from "@/shared/ui/shadcn/badge";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 
@@ -82,6 +83,11 @@ function Roster({ project, team }: { project: Project; team: TeamProfile }) {
                     {member.display_name}
                   </Link>
                   {lead && me.is_lead ? <span className="text-muted-foreground"> (you)</span> : null}
+                  {member.account_status === "inactive" ? (
+                    <Badge variant="outline" className="ml-1.5 align-middle">
+                      Deactivated
+                    </Badge>
+                  ) : null}
                   {member.joined_at ? (
                     <span className="block text-xs text-muted-foreground">Joined {formatMessageTime(member.joined_at)}</span>
                   ) : null}

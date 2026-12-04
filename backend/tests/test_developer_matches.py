@@ -109,8 +109,8 @@ def project(db) -> int:
     add_dev("user_bo", "Bo", ("React", "Django"), True)
     add_dev("user_cy", "Cy", ("React",))
     add_dev("user_di", "Di", ("Rust",), True)
-    add_dev("user_paused", "Pat", ("React", "Django"), True)
-    AccountModel.objects.filter(clerk_user_id="user_paused").update(status=AccountStatus.PAUSED.value)
+    add_dev("user_inactive", "Pat", ("React", "Django"), True)
+    AccountModel.objects.filter(clerk_user_id="user_inactive").update(status=AccountStatus.INACTIVE.value)
     skills = tuple(DjangoSkillRepository().upsert_many([s("React"), s("Django")]))
     details = ProjectDetails("Habit tracker", "A habit tracker with streaks.", skills, date(2027, 6, 1), None)
     repo = get_container().projects
@@ -138,7 +138,7 @@ def test_the_lead_gets_everyone_who_could_join_best_first_with_reasons(api, auth
         ("Cy", 33, "1 of 2 required skills, not available right now"),
         ("Di", 33, "0 of 2 required skills, available now"),
     ]
-    # Not listed: the Lead (Ada), the member (Margaret), the paused account (Pat).
+    # Not listed: the Lead (Ada), the member (Margaret), the deactivated account (Pat).
     # Suggestions need at least one required skill, so Di isn't suggested.
     names = {r["developer"]["account_id"]: r["developer"]["display_name"] for r in data["results"]}
     assert [names[i] for i in data["suggested_account_ids"]] == ["Bo", "Cy"]

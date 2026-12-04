@@ -185,5 +185,5 @@ class AccountFacts(Protocol):
         ...
 
     def active_accounts(self, account_ids: list[int]) -> set[int]:
-        """Those not paused or deleted (A0)."""
+        """Those not deactivated or deleted (A0)."""
         ...

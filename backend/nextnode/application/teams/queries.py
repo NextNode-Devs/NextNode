@@ -24,6 +24,7 @@ class TeamMemberView:
     role: str
     joined_at: str | None
     portfolio_url: str  # the app's portfolio page, for this person
+    account_status: str = "active"  # NN-48: the roster marks deactivated people
 
     @classmethod
     def of(cls, member: TeamMemberRecord) -> TeamMemberView:
@@ -33,6 +34,7 @@ class TeamMemberView:
             role=member.role,
             joined_at=member.joined_at.isoformat() if member.joined_at else None,
             portfolio_url=f"/developers/{member.account_id}",
+            account_status=member.account_status,
         )
 
 

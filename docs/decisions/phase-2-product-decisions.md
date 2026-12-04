@@ -240,6 +240,52 @@ Built for real, not as a prototype:
   "Available for work" is a yes/no switch and isn't counted. It updates as the
   form changes.
 
+## Decisions of 3 Dec 2026 (NN-48 #191, Jayraj)
+
+Built for real (Phase 3). Account deactivate, activate and delete:
+
+- **Renamed:** A0's account state `paused` is now **`inactive`**, and the
+  lost-access reason `account_paused` is now **`account_inactive`** (migration
+  `0027`). Screens say **"Deactivate" / "Activate"** and label the person
+  **"Deactivated"**.
+- **Where:** profile icon → Manage account → a new **Account status** tab
+  (Clerk can't add sections inside its own Profile page). Deactivate (pumpkin
+  `#FF8237`) above Delete (red). Clerk's own Delete in Security is hidden, so
+  deleting always goes through NextNode.
+- **Two confirmations:** a pop-up saying exactly what will happen (Cancel /
+  Deactivate or Delete), then "Are you sure you want to deactivate / delete
+  your account?" (Cancel / Deactivate account or Delete account).
+- **Deactivate:** signs the person out to sign-in. Their profile and projects
+  disappear from the directory, feed and suggestions; outsiders can't open
+  their portfolio or projects (403 `account_inactive`); nobody can invite them,
+  apply to their projects, send them a request or open a conversation with
+  them. Existing **one-to-one** chats are read-only until they return; **team
+  chats stay open**. Teammates still see their name, labelled "Deactivated".
+  Their pending applications, invitations and requests stay pending.
+- **Coming back:** after signing in, a pop-up asks "Your account is
+  deactivated. Do you want to activate your account?" Yes activates it and
+  continues; No signs out to sign-in. Until then the API refuses everything but
+  `/api/me/` and activating (403 `account_inactive`).
+- **Delete** (follows the Team Lead's 28 Nov rule): removes the profile,
+  portfolio (headline, bio, skills, project links, GitHub username, shipped
+  projects), certificates, notifications and the **Clerk user**. Messages,
+  payments, offers, signatures and ratings stay, shown as **"NextNode User"**.
+  Their team seats end (a spot opens); everything still pending on them closes
+  ("The other person deleted their account."). Then sign-out to sign-up. If
+  Clerk refuses, nothing is deleted (503 `IDENTITY_UNAVAILABLE`).
+- **Blocked:** neither is allowed while the person is the client of a client
+  project with a hired Team Lead, or holds a seat on a client project, until
+  it is Completed, Archived or Closed. So A10's Lead replacement is never
+  triggered by NN-48 (A10 is unchanged).
+- **A Team Lead of a developer project** who deactivates or deletes starts
+  NN-39's "Is this project still active?" check at once (NN-39 unchanged): the
+  members are told, the first to confirm becomes Assistant Lead, and no answer
+  in 7 days closes the project. A deleted Lead's seat ends.
+- **Signed-out visitors** on any secured page go to **sign-up**, then the role
+  choice, then back to the page (`/onboarding?next=`). Sign-up links to
+  sign-in for existing accounts. The API keeps answering `401`.
+- **Share link:** none exists yet, so there was nothing to remove.
+
 ## Still open
 
 1. ~~How the deposit and milestone payments add up~~: resolved 17 Nov.

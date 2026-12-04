@@ -217,7 +217,7 @@ class RepoCommands:
         wanted = self._sync.desired(project_id).get(login)
         if wanted is None:
             raise ForbiddenError(
-                "This project isn't giving repository access now (it's closed, or your account is paused)."
+                "This project isn't giving repository access now (it's closed, or your account isn't active)."
             )
         now = d.clock.now()
         status = d.github.membership(repo.installation_id, repo.full_name, login)
