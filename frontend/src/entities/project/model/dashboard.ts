@@ -1,11 +1,7 @@
 /**
- * Unified dashboard v2 (Phase 2, NN-32 #88): the viewer's projects with their
- * role on each, and what needs their attention.
- *
- * PROTOTYPE: planned read model for `GET /api/dashboard/`. Phase 1's
- * `GET /api/projects/mine/` gives `my_role` (owner, lead, member); this adds
- * the Assistant Lead (NN-39), whether the viewer still has access (a member
- * who leaves loses it at once, stakeholder Q2) and the attention list.
+ * The unified dashboard (NN-32 #88, A5 #179): the viewer's projects with their
+ * role on each, and what needs their attention. Mirrors `projects` and
+ * `attention` in `GET /api/dashboard/`.
  */
 import type { ProjectCard } from "./project";
 
@@ -45,4 +41,6 @@ export type AttentionItem = {
   role: ProjectRole | null;
   text: string;
   action_label: string;
+  /** The in-app page where the action is taken. */
+  link: string;
 };

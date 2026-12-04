@@ -1,10 +1,7 @@
 /**
- * The dashboard v2 inbox (Phase 2, NN-32 #88): every conversation the viewer
- * is in, sorted into three tabs, each with an unread count.
- *
- * PROTOTYPE: planned read model (part of `GET /api/dashboard/`). Phase 1's
- * `GET /api/conversations/` already has `unread_count` per conversation; the
- * server adds which tab each belongs to. Direct messages are planned only.
+ * The dashboard inbox (NN-32 #88, A5 #179): every conversation the viewer is
+ * in, sorted by the server into three tabs, each with an unread count. Mirrors
+ * `conversations` in `GET /api/dashboard/`.
  */
 
 export type InboxTab = "team" | "messages" | "applications";
@@ -20,10 +17,11 @@ export const INBOX_TAB_LABEL: Record<InboxTab, string> = {
 export type InboxItem = {
   id: string;
   tab: InboxTab;
-  /** Who or what it's with: "Clinic booking app team", "Grace". */
+  /** The project it's about: "Clinic booking app". */
   title: string;
-  /** What it's about: "Invitation to lead · Pet adoption portal". */
+  /** "Team chat", or who it's with: "With Grace". */
   subtitle: string;
+  /** The start of the last message; empty before the first one. */
   preview: string;
   unread_count: number;
   updated_at: string;

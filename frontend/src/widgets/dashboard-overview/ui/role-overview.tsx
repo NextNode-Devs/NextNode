@@ -2,25 +2,23 @@
 
 import { useId, useState } from "react";
 
-import { PROJECT_ROLE_LABEL, type AttentionItem, type DashboardProject } from "@/entities/project";
-import type { ProjectUpdate } from "@/entities/project-update";
+import { PROJECT_ROLE_LABEL, type AttentionItem } from "@/entities/project";
 import { cn } from "@/shared/lib/utils";
 
-import { byRole, roleOptions, type RoleFilter } from "../model/overview";
+import { byRole, roleOptions, type OverviewProject, type RoleFilter } from "../model/overview";
 import { AttentionList } from "./attention-list";
 import { ProjectRows } from "./project-rows";
 
 type Props = {
-  projects: DashboardProject[];
+  projects: OverviewProject[];
   attention: AttentionItem[];
-  updates: readonly ProjectUpdate[];
 };
 
 /**
  * The role filter, and the two lists it narrows: needs attention and projects.
  * Shown only when the viewer holds more than one role; a client is always Client.
  */
-export function RoleOverview({ projects, attention, updates }: Props) {
+export function RoleOverview({ projects, attention }: Props) {
   const id = useId();
   const [filter, setFilter] = useState<RoleFilter>("all");
   const options = roleOptions(projects);
@@ -78,7 +76,7 @@ export function RoleOverview({ projects, attention, updates }: Props) {
         <h4 id={`${id}-projects`} className="font-medium">
           Projects and your role
         </h4>
-        <ProjectRows projects={byRole(projects, filter)} updates={updates} filter={filter} />
+        <ProjectRows projects={byRole(projects, filter)} filter={filter} />
       </section>
     </div>
   );

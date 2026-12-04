@@ -1,18 +1,18 @@
 import { FolderOpenIcon, LockIcon, MegaphoneIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PROJECT_ROLE_LABEL, ProjectRoleBadge, StatusBadge, type DashboardProject } from "@/entities/project";
-import { UPDATE_AUTHOR_ROLE_LABEL, type ProjectUpdate } from "@/entities/project-update";
+import { PROJECT_ROLE_LABEL, projectHref, ProjectRoleBadge, StatusBadge } from "@/entities/project";
+import { UPDATE_AUTHOR_ROLE_LABEL } from "@/entities/project-update";
 import { formatMessageTime } from "@/shared/lib/format-date";
-import { underConstruction } from "@/shared/lib/toast";
 import { Button } from "@/shared/ui/shadcn/button";
 
-import { latestUpdateFor, type RoleFilter } from "../model/overview";
+import type { OverviewProject, RoleFilter } from "../model/overview";
+import { ProjectProgress } from "./project-progress";
 
-type Props = { projects: DashboardProject[]; updates: readonly ProjectUpdate[]; filter: RoleFilter };
+type Props = { projects: OverviewProject[]; filter: RoleFilter };
 
-/** Every project with the viewer's role on it and its latest update. */
-export function ProjectRows({ projects, updates, filter }: Props) {
+/** Every project with the viewer's role on it, its progress and its latest update. */
+export function ProjectRows({ projects, filter }: Props) {
   if (projects.length === 0) {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -26,7 +26,7 @@ export function ProjectRows({ projects, updates, filter }: Props) {
   return (
     <ul aria-label="Your projects" className="divide-y rounded-lg border">
       {projects.map((item) => (
-        <li key={item.project.id} className="space-y-2 p-3">
+        <li key={item.project.id} className="space-y-3 p-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p className="min-w-0 text-sm font-medium break-words">{item.project.title}</p>
             <span className="flex flex-wrap gap-1.5">
@@ -34,26 +34,24 @@ export function ProjectRows({ projects, updates, filter }: Props) {
               <StatusBadge status={item.project.status} />
             </span>
           </div>
-          {item.has_access ? (
-            <Accessible item={item} update={latestUpdateFor(item.project.id, updates)} />
-          ) : (
-            <NoAccess projectId={item.project.id} title={item.project.title} />
-          )}
+          {item.has_access ? <Accessible item={item} /> : <NoAccess />}
         </li>
       ))}
     </ul>
   );
 }
 
-function Accessible({ item, update }: { item: DashboardProject; update: ProjectUpdate | undefined }) {
+function Accessible({ item }: { item: OverviewProject }) {
+  const { project, progress, latest_update: update } = item;
   return (
     <>
+      {progress ? <ProjectProgress progress={progress} role={item.role} projectTitle={project.title} /> : null}
       {update ? (
         <p className="flex items-start gap-2 text-sm">
           <MegaphoneIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0">
             <span className="sr-only">Latest update: </span>
-            <span className="line-clamp-2">{update.body}</span>
+            <span className="line-clamp-2 break-words">{update.body}</span>
             <span className="block text-xs text-muted-foreground">
               {update.author.display_name} ({UPDATE_AUTHOR_ROLE_LABEL[update.author.role]}) · {formatMessageTime(update.created_at)}
             </span>
@@ -62,32 +60,21 @@ function Accessible({ item, update }: { item: DashboardProject; update: ProjectU
       ) : (
         <p className="text-xs text-muted-foreground">No updates yet.</p>
       )}
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => underConstruction("Open sample project")}
-        aria-label={`Open ${item.project.title}`}
-      >
-        Open project
+      <Button asChild size="sm" variant="outline">
+        <Link href={projectHref(project.id)} aria-label={`Open project: ${project.title}`}>
+          Open project
+        </Link>
       </Button>
     </>
   );
 }
 
 /** Permission denied: whoever leaves a team loses access straight away (stakeholder Q2). */
-function NoAccess({ projectId, title }: { projectId: number; title: string }) {
+function NoAccess() {
   return (
-    <>
-      <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        You&apos;re no longer on this team, so its chat, files and updates are closed to you.
-      </p>
-      {/* NN-38 (Aliya): the access-lost screen explains why and what stays. */}
-      <Button asChild size="sm" variant="outline">
-        <Link href={`/projects/${projectId}/no-access`}>
-          Why can&apos;t I open this?<span className="sr-only"> ({title})</span>
-        </Link>
-      </Button>
-    </>
+    <p className="flex items-start gap-2 text-sm text-muted-foreground">
+      <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      You&apos;re no longer on this team, so its chat, files and updates are closed to you.
+    </p>
   );
 }
