@@ -25,7 +25,7 @@ import {
   type NotificationCategory,
 } from "./notification";
 
-/** Every kind the server sends today, plus the three Phase 3 kinds the bell was asked to show (NN-49). */
+/** Every kind the server sends today, plus `feature_change` (NN-49), which no backend code sends yet. */
 const KIND_ICON = new Map<string, LucideIcon>([
   ["milestone_submitted", ClipboardCheckIcon],
   ["milestone_approved", CircleCheckIcon],
@@ -50,8 +50,15 @@ const KIND_ICON = new Map<string, LucideIcon>([
   ["repo_access_requested", UserPlusIcon],
   ["repo_access_flagged", ShieldAlertIcon],
   ["repo_disconnected", UnplugIcon],
+  ["activity_check", ClipboardCheckIcon],
   ["interest_request", LightbulbIcon],
+  ["interest_accepted", CircleCheckIcon],
+  ["interest_declined", CircleXIcon],
+  ["interest_lead_requested", UserPlusIcon],
   ["handover_offered", HandshakeIcon],
+  ["handover_accepted", HandshakeIcon],
+  ["handover_declined", CircleXIcon],
+  ["handover_withdrawn", CircleXIcon],
   ["feature_change", LightbulbIcon],
 ]);
 

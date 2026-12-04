@@ -76,7 +76,7 @@ export function RoleOverview({ projects, attention }: Props) {
         <h4 id={`${id}-projects`} className="font-medium">
           Projects and your role
         </h4>
-        <ProjectRows projects={byRole(projects, filter)} filter={filter} />
+        <ProjectRows projects={byRole(projects, filter)} attention={attention} filter={filter} />
       </section>
     </div>
   );

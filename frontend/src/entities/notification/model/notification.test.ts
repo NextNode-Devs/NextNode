@@ -66,6 +66,25 @@ describe("presentNotification", () => {
     expect(shown.Icon).not.toBe(BellIcon);
   });
 
+  it.each([
+    ["interest_request", "hiring", "Grace is interested in Pet finder"],
+    ["interest_accepted", "hiring", "Your request about Pet finder was accepted"],
+    ["interest_declined", "hiring", "Your request about Pet finder was declined"],
+    ["interest_lead_requested", "hiring", "You were added to a conversation about Pet finder"],
+    ["handover_offered", "projects", "Pet finder is ready to hand over to you"],
+    ["handover_accepted", "projects", "Pet finder is now a client project"],
+    ["handover_declined", "projects", "The handover of Pet finder was declined"],
+    ["handover_withdrawn", "projects", "The handover of Pet finder was withdrawn"],
+    ["feature_change", "projects", "A feature changed on Pet finder"],
+    ["activity_check", "team", "Is Pet finder still active?"],
+  ])("shows %s with its own icon and the server's words, to both roles", (kind, category, title) => {
+    for (const audience of ["client", "developer"] as const) {
+      const shown = presentNotification({ ...ITEM, kind, category, title }, audience);
+      expect(shown).toMatchObject({ title, body: ITEM.body });
+      expect(shown.Icon).not.toBe(BellIcon);
+    }
+  });
+
   it("gives an unknown kind a general title and the bell icon", () => {
     expect(presentNotification({ ...ITEM, kind: "from_the_future", title: "x_y_z" })).toMatchObject({
       title: "Project update",

@@ -33,7 +33,7 @@ class ProgressView:
     milestones_done: int
     milestones_total: int
     next_milestone: NextMilestone | None  # None once every milestone is approved
-    paid_cents: int  # payments confirmed by Stripe
+    paid_cents: int  # the deposit and the final payment, once Stripe confirms each; refunds taken off
     total_cents: int  # the accepted offer's total
 
 
@@ -44,6 +44,7 @@ class DashboardProjectView:
     has_access: bool  # False once they've left (A10); then only the brief is sent
     progress: ProgressView | None
     latest_update: dict | None  # the frontend's ProjectUpdate (NN-53, #194); null with none
+    needs_lead: bool = False  # a posted client project with no Team Lead yet (NN-49)
 
 
 @dataclass(frozen=True)

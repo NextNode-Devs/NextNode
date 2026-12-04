@@ -11,12 +11,14 @@ export type ProjectProgress = {
   milestones_total: number;
   /** `null` once every milestone is approved. */
   next_milestone: { sequence: number; title: string; due_date: string; status: MilestoneStatus } | null;
-  /** The deposit, once Stripe confirmed it; 0 before. The final payment is not counted. */
+  /** The deposit and the final payment, once Stripe confirms each. A refund is taken off. */
   paid_cents: number;
   total_cents: number;
 };
 
 export type OverviewProject = DashboardProject & {
+  /** A posted client project with no Team Lead yet. */
+  needs_lead: boolean;
   progress: ProjectProgress | null;
   latest_update: ProjectUpdate | null;
 };

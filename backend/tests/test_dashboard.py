@@ -6,6 +6,7 @@ role, the progress bar, what needs them and their inbox."""
 from datetime import timedelta
 
 import pytest
+from django.utils import timezone
 
 from nextnode.infrastructure.container import override_container
 from nextnode.infrastructure.payments.stripe_gateway import StripeGateway
@@ -90,6 +91,7 @@ def test_a_client_project_from_offer_to_a_milestone_waiting(api, auth, people):
         True,
         None,
     )
+    assert row["needs_lead"] is False  # Ada leads it
     assert kinds(client) == ["review_offer"]
     assert client["attention"][0]["text"] == "Version 1 of the Team Lead's offer is waiting for your answer."
 
@@ -131,6 +133,59 @@ def test_a_client_project_from_offer_to_a_milestone_waiting(api, auth, people):
         after["projects"][0]["progress"]["milestones_done"],
         after["projects"][0]["progress"]["next_milestone"]["sequence"],
     ) == (1, 2)
+
+
+def test_paid_counts_every_confirmed_payment_and_takes_off_a_refund(api, auth, people):
+    project = make_project(people)
+    close(api, auth, project)
+    offer = send(api, auth, project, milestones=rows(300_000, 400_000, 300_000)).json()["data"]["offers"][0]
+    api.post(
+        f"/api/offers/{offer['id']}/accept/",
+        {"deposit_release_milestone": 1},
+        format="json",
+        **auth("user_client"),
+    )
+
+    def paid() -> int:
+        return dashboard(api, auth, "user_client")["projects"][0]["progress"]["paid_cents"]
+
+    assert paid() == 0
+    pay_deposit(api, project, offer["id"])
+    final = PaymentModel.objects.create(
+        project_id=project,
+        offer_version_id=offer["id"],
+        type="final",
+        amount_cents=800_000,
+        currency="cad",
+        checkout_session_id="cs_test_2",
+    )
+    assert paid() == 200_000  # started in Checkout, not confirmed
+    PaymentModel.objects.filter(pk=final.pk).update(status="completed", completed_at=timezone.now())
+    assert paid() == 1_000_000
+
+    deposit = PaymentModel.objects.filter(project_id=project, type="deposit")
+    deposit.update(refund_status="pending")
+    assert paid() == 1_000_000  # Stripe hasn't confirmed the refund
+    deposit.update(refund_status="refunded", refunded_at=timezone.now())
+    assert paid() == 800_000
+
+
+def test_a_posted_brief_says_it_needs_a_team_lead(api, auth, people):
+    created = api.post(
+        "/api/projects/",
+        {
+            "title": "Booking app",
+            "description": "Online booking for a small clinic, with reminders.",
+            "tech_stack": ["React"],
+            "target_delivery_date": (START + timedelta(days=200)).isoformat(),
+            "proposed_budget_cents": 300_000,
+        },
+        format="json",
+        **auth("user_client"),
+    )
+    assert created.status_code == 201, created.json()
+    (row,) = dashboard(api, auth, "user_client")["projects"]
+    assert (row["project"]["status"], row["needs_lead"], row["progress"]) == ("Posted", True, None)
 
 
 def test_each_person_sees_their_own_role_and_team_chat(api, auth, people):
