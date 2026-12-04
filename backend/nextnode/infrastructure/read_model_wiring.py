@@ -20,7 +20,7 @@ class ReadModelWiring:
             projects=c.projects,
             offers=c.offers,
             milestones=c.milestone_store,
-            deposits=c.deposit_status,
+            payments=c.payments,
             activity=c.activity_checks,
             team_candidacies=c.teams.list_my_candidacies.execute,
             lead_candidacies=c.list_my_lead_candidacies.execute,

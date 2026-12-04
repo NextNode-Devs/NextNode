@@ -1,4 +1,4 @@
-import type { ProjectRole } from "@/entities/project";
+import type { ProjectRole, ProjectStatus } from "@/entities/project";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 import { formatMoney } from "@/shared/lib/format-money";
 
@@ -6,10 +6,10 @@ import { milestoneStatusText, percentDone, type ProjectProgress as Progress } fr
 
 const CURRENCY = "CAD"; // every NextNode payment
 
-type Props = { progress: Progress; role: ProjectRole; projectTitle: string };
+type Props = { progress: Progress; role: ProjectRole; status: ProjectStatus; projectTitle: string };
 
-/** Milestones done of the total, what's next, and whether the deposit is paid. */
-export function ProjectProgress({ progress, role, projectTitle }: Props) {
+/** Milestones done of the total, what's due next, and how much of the total is paid. */
+export function ProjectProgress({ progress, role, status, projectTitle }: Props) {
   const { milestones_done: done, milestones_total: total, next_milestone: next } = progress;
   const summary = `${done} of ${total} milestones done`;
   return (
@@ -27,16 +27,15 @@ export function ProjectProgress({ progress, role, projectTitle }: Props) {
         <div className="h-full rounded-full bg-primary" style={{ width: `${percentDone(progress)}%` }} />
       </div>
       <p className="break-words text-muted-foreground">
-        {next
-          ? `Next: ${next.title} (milestone ${next.sequence}), due ${formatCalendarDate(next.due_date)}. ${milestoneStatusText(next.status, role)}.`
-          : "Every milestone is approved."}
+        {status === "Closed"
+          ? "This project was cancelled, so nothing more is due."
+          : next
+            ? `Next: ${next.title} (milestone ${next.sequence}), due ${formatCalendarDate(next.due_date)}. ${milestoneStatusText(next.status, role)}.`
+            : "Every milestone is approved."}
       </p>
-      <p className="text-xs text-muted-foreground tabular-nums">
-        <span className="whitespace-nowrap">
-          {progress.paid_cents > 0 ? `Deposit paid: ${formatMoney(progress.paid_cents, CURRENCY)}` : "Deposit not paid yet"}
-        </span>
-        {" · "}
-        <span className="whitespace-nowrap">Project total: {formatMoney(progress.total_cents, CURRENCY)}</span>
+      <p className="text-muted-foreground tabular-nums">
+        <span className="whitespace-nowrap">Paid: {formatMoney(progress.paid_cents, CURRENCY)}</span>{" "}
+        <span className="whitespace-nowrap">of {formatMoney(progress.total_cents, CURRENCY)} total</span>
       </p>
     </div>
   );
