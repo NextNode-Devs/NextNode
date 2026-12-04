@@ -29,7 +29,7 @@ export {
   type MessageNew,
   type SendError,
 } from "./model/frames";
-// Phase 2 prototype (NN-32 #88): the dashboard v2 inbox tabs.
+// NN-32 (#88, A5 #179): the dashboard inbox tabs.
 export {
   INBOX_TAB_LABEL,
   INBOX_TABS,
@@ -38,5 +38,3 @@ export {
   type InboxItem,
   type InboxTab,
 } from "./model/inbox";
-// Prototype sample data: import only from Phase 2 prototype screens.
-export { sampleInbox } from "./model/sample";
