@@ -15,7 +15,7 @@ import { AppHeader } from "@/widgets/app-header";
 import { ClientGuideButton } from "@/widgets/client-guide";
 import { ConnectionStatus } from "@/widgets/connection-status";
 import { ConversationList } from "@/widgets/conversation-list";
-import { DashboardOverview, loadSampleOverview } from "@/widgets/dashboard-overview";
+import { DashboardOverview, getDashboard, OverviewLiveRefresh } from "@/widgets/dashboard-overview";
 import { DashboardShell } from "@/widgets/dashboard-shell";
 import { MyLeadCandidacies } from "@/widgets/my-lead-candidacies";
 import { MyProjects } from "@/widgets/my-projects";
@@ -115,10 +115,19 @@ async function Dashboard() {
   return (
     <>
       {shell}
-      {/* Phase 2 prototype (NN-32 #88), below the Phase 1 sections and changing none of them. */}
-      <DashboardOverview accountRole={account.role} result={loadSampleOverview(account.role)} />
+      {/* NN-32 (#88), on real data (A5 #179): below the Phase 1 sections and changing none of them. */}
+      {isAuthConfigured() ? <OverviewLiveRefresh /> : null}
+      <Suspense fallback={<LoadingCards count={2} label="Loading your overview" />}>
+        <Overview accountRole={account.role} />
+      </Suspense>
     </>
   );
+}
+
+async function Overview({ accountRole }: { accountRole: "developer" | "client" }) {
+  const result = await getDashboard(authedServerApi);
+  if (!result.ok && result.error.code === "UNAUTHENTICATED") redirect("/sign-in?redirect_url=/dashboard");
+  return <DashboardOverview accountRole={accountRole} result={result} />;
 }
 
 /** NN-50: the guide opens by itself once for a client with no projects yet. */

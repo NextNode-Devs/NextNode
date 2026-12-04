@@ -1,89 +1,162 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { loadSampleOverview } from "../model/overview";
+import type { ApiResult } from "@/shared/api/types";
+
+import type { OverviewData, OverviewProject } from "../model/overview";
 import { DashboardOverview } from "./dashboard-overview";
 
-const underConstruction = vi.fn();
-vi.mock("@/shared/lib/toast", () => ({ underConstruction: (feature: string) => underConstruction(feature) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
-const renderFor = (role: "developer" | "client") =>
-  render(<DashboardOverview accountRole={role} result={loadSampleOverview(role)} />);
+const project = (id: number, title: string, over: Partial<OverviewProject> = {}): OverviewProject => ({
+  project: { id, kind: "client", status: "InProgress", title },
+  role: "lead",
+  has_access: true,
+  progress: null,
+  latest_update: null,
+  ...over,
+});
+
+const PROGRESS = {
+  milestones_done: 1,
+  milestones_total: 4,
+  next_milestone: { sequence: 2, title: "Booking flow", due_date: "2027-02-01", status: "under_review" as const },
+  paid_cents: 200_000,
+  total_cents: 1_000_000,
+};
+
+const DATA: OverviewData = {
+  projects: [
+    project(4, "Clinic booking app", {
+      progress: PROGRESS,
+      latest_update: {
+        id: 7,
+        project_id: 4,
+        author: { account_id: 1, display_name: "Ada", role: "lead" },
+        body: "The booking flow is on staging.",
+        created_at: "2026-12-01T15:00:00Z",
+        milestone_sequence: 2,
+      },
+    }),
+    project(5, "Campus marketplace", { role: "assistant_lead" }),
+    project(6, "Event ticketing", { role: "member", has_access: false }),
+  ],
+  attention: [
+    {
+      id: "applicants-4",
+      kind: "applicants_waiting",
+      project_id: 4,
+      project_title: "Clinic booking app",
+      role: "lead",
+      text: "2 developers asked to join your team.",
+      action_label: "Review applications",
+      link: "/projects/4",
+    },
+    {
+      id: "team-invite-9",
+      kind: "invitation_waiting",
+      project_id: 9,
+      project_title: "Pet adoption portal",
+      role: null,
+      text: "Mary invited you to join this team.",
+      action_label: "See the invitation",
+      link: "/projects/9",
+    },
+  ],
+  conversations: [],
+};
+
+const show = (result: ApiResult<OverviewData>, role: "developer" | "client" = "developer") =>
+  render(<DashboardOverview accountRole={role} result={result} />);
 const projectList = () => screen.getByRole("list", { name: "Your projects" });
 const rowOf = (title: string) => within(projectList()).getByText(title).closest("li")!;
 
 describe("DashboardOverview", () => {
-  beforeEach(() => underConstruction.mockClear());
-
-  it("is marked as a prototype and says its data is sample data", () => {
-    renderFor("developer");
-    expect(screen.getByText("Prototype")).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent("sample data");
-  });
-
-  it("shows every project with the viewer's role and its latest update", () => {
-    renderFor("developer");
-    expect(within(projectList()).getAllByRole("listitem")).toHaveLength(5);
-    expect(rowOf("Clinic booking app")).toHaveTextContent("Team Lead");
-    expect(rowOf("Clinic booking app")).toHaveTextContent("Latest update: Milestone 2 is submitted for review.");
+  it("shows each project's role, latest update and a link to it, with no prototype label", () => {
+    show({ ok: true, data: DATA });
+    expect(within(projectList()).getAllByRole("listitem")).toHaveLength(3);
+    const clinic = rowOf("Clinic booking app");
+    expect(clinic).toHaveTextContent("Team Lead");
+    expect(clinic).toHaveTextContent("Latest update: The booking flow is on staging.");
+    expect(within(clinic).getByRole("link", { name: "Open project: Clinic booking app" })).toHaveAttribute("href", "/projects/4");
     expect(rowOf("Campus marketplace")).toHaveTextContent("Assistant Lead");
     expect(rowOf("Campus marketplace")).toHaveTextContent("No updates yet.");
-    expect(rowOf("Food bank tracker")).toHaveTextContent("Developer");
+    expect(screen.queryByText("Prototype")).not.toBeInTheDocument();
   });
 
-  it("shows a project the viewer left, with no way in and no update leaked", () => {
-    renderFor("developer");
+  it("shows progress only on a project with a milestone plan", () => {
+    show({ ok: true, data: DATA });
+    const bar = screen.getByRole("progressbar", { name: "Progress on Clinic booking app" });
+    expect(bar).toHaveAttribute("aria-valuenow", "25");
+    expect(bar).toHaveAttribute("aria-valuetext", "1 of 4 milestones done");
+    const clinic = rowOf("Clinic booking app");
+    expect(clinic).toHaveTextContent("Next: Booking flow (milestone 2), due Feb 1, 2027. Under review.");
+    expect(clinic).toHaveTextContent("Deposit paid: CAD 2,000.00 · Project total: CAD 10,000.00");
+    expect(within(rowOf("Campus marketplace")).queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("tells a client what waits on them in plain words, and when everything is approved", () => {
+    const client = (progress: OverviewProject["progress"]) => ({
+      ok: true as const,
+      data: { ...DATA, projects: [project(4, "Clinic booking app", { role: "client", progress })] },
+    });
+    const { unmount } = show(client({ ...PROGRESS, paid_cents: 0 }), "client");
+    expect(rowOf("Clinic booking app")).toHaveTextContent("Waiting for your check.");
+    expect(rowOf("Clinic booking app")).toHaveTextContent("Deposit not paid yet");
+    expect(screen.queryByRole("group", { name: "Show projects where I'm" })).not.toBeInTheDocument();
+    unmount();
+    show(client({ ...PROGRESS, milestones_done: 4, next_milestone: null }), "client");
+    expect(rowOf("Clinic booking app")).toHaveTextContent("Every milestone is approved.");
+  });
+
+  it("shows a project the viewer left, with no way in", () => {
+    show({ ok: true, data: DATA });
     const row = rowOf("Event ticketing");
     expect(row).toHaveTextContent("You're no longer on this team");
-    expect(within(row).queryByRole("button")).not.toBeInTheDocument();
-    expect(row).not.toHaveTextContent("Latest update");
+    expect(within(row).queryByRole("link")).not.toBeInTheDocument();
+    expect(row).not.toHaveTextContent("No updates yet");
+  });
+
+  it("links each attention item to where it's dealt with", () => {
+    show({ ok: true, data: DATA });
+    const attention = screen.getByRole("list", { name: "Needs attention" });
+    expect(within(attention).getByRole("link", { name: "Review applications: Clinic booking app" })).toHaveAttribute("href", "/projects/4");
+    expect(within(attention).getByRole("link", { name: "See the invitation: Pet adoption portal" })).toHaveAttribute("href", "/projects/9");
   });
 
   it("filters projects and needs attention by role, with the keyboard", async () => {
     const user = userEvent.setup();
-    renderFor("developer");
-    const attention = () => screen.getByRole("list", { name: "Needs attention" });
-    expect(within(attention()).getAllByRole("listitem")).toHaveLength(3);
-
-    await user.click(screen.getByRole("radio", { name: "All roles, 5 projects" }));
-    await user.keyboard("{ArrowRight}"); // Team Lead
-    await user.keyboard("{ArrowRight}"); // Assistant Lead
-    expect(screen.getByRole("radio", { name: "Assistant Lead, 1 project" })).toBeChecked();
+    show({ ok: true, data: DATA });
+    await user.click(screen.getByRole("radio", { name: "All roles, 3 projects" }));
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Team Lead, 1 project" })).toBeChecked();
     expect(within(projectList()).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(attention()).getAllByRole("listitem")).toHaveLength(1);
-    expect(attention()).toHaveTextContent("Is this project still active?");
-  });
-
-  it("says when nothing needs attention for a role", async () => {
-    const user = userEvent.setup();
-    renderFor("developer");
-    await user.click(screen.getByRole("radio", { name: "Developer, 2 projects" }));
+    expect(within(screen.getByRole("list", { name: "Needs attention" })).getAllByRole("listitem")).toHaveLength(1);
+    await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Nothing needs your attention right now.")).toBeInTheDocument();
   });
 
-  it("uses the under-construction toast for each action", async () => {
-    const user = userEvent.setup();
-    renderFor("developer");
-    await user.click(screen.getByRole("button", { name: "Review applications: Clinic booking app" }));
-    expect(underConstruction).toHaveBeenCalledWith("Review applications");
-    await user.click(screen.getByRole("button", { name: "Open Clinic booking app" }));
-    expect(underConstruction).toHaveBeenCalledWith("Open sample project");
+  it("says so when there is nothing yet", () => {
+    show({ ok: true, data: { projects: [], attention: [], conversations: [] } });
+    expect(screen.getByText(/No projects yet/)).toBeInTheDocument();
+    expect(screen.getByText("Nothing needs your attention right now.")).toBeInTheDocument();
+    expect(screen.getByText(/No team chats yet/)).toBeInTheDocument();
   });
 
-  it("gives a client no role filter, since they are always the Client", () => {
-    renderFor("client");
-    expect(screen.queryByRole("group", { name: "Show projects where I'm" })).not.toBeInTheDocument();
-    expect(rowOf("Bakery ordering site")).toHaveTextContent("Client");
+  it("shows the error state with a way to try again", () => {
+    show({ ok: false, error: { code: "UNREACHABLE", message: "The API could not be reached." } });
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("We couldn't load your overview");
+    expect(alert).toHaveTextContent("The API could not be reached.");
+    expect(within(alert).getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
-  it("shows the error state when the overview can't load", () => {
-    render(
-      <DashboardOverview accountRole="developer" result={{ ok: false, error: { code: "UNAVAILABLE", message: "The server is down." } }} />,
-    );
-    expect(screen.getByRole("alert")).toHaveTextContent("We couldn't load your dashboard overview");
-    expect(screen.getByRole("alert")).toHaveTextContent("The server is down.");
+  it("shows permission denied with the server's reason and a way on", () => {
+    show({ ok: false, error: { code: "FORBIDDEN", message: "Finish setting up your account first." } });
+    expect(screen.getByRole("heading", { name: "You can't see this overview" })).toBeInTheDocument();
+    expect(screen.getByText("Finish setting up your account first.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse projects" })).toHaveAttribute("href", "/projects");
     expect(screen.queryByRole("list", { name: "Your projects" })).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupUpdatesByMilestone, latestUpdate } from "./project-update";
+import { groupUpdatesByMilestone } from "./project-update";
 import { SAMPLE_PROJECT_UPDATES } from "./sample";
 
 describe("groupUpdatesByMilestone", () => {
@@ -17,12 +17,5 @@ describe("groupUpdatesByMilestone", () => {
 
   it("returns no groups for no updates", () => {
     expect(groupUpdatesByMilestone([])).toEqual([]);
-  });
-});
-
-describe("latestUpdate", () => {
-  it("finds the newest post, or nothing", () => {
-    expect(latestUpdate(SAMPLE_PROJECT_UPDATES)?.id).toBe(7);
-    expect(latestUpdate([])).toBeUndefined();
   });
 });

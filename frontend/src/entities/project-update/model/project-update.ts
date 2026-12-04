@@ -40,8 +40,3 @@ export function groupUpdatesByMilestone(updates: readonly ProjectUpdate[]): Upda
     .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b - a))
     .map(([milestone_sequence, items]) => ({ milestone_sequence, updates: [...items].sort(newestFirst) }));
 }
-
-/** The newest update, e.g. for the dashboard's "latest update" (NN-32). */
-export function latestUpdate(updates: readonly ProjectUpdate[]): ProjectUpdate | undefined {
-  return [...updates].sort(newestFirst)[0];
-}

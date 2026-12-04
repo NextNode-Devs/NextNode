@@ -41,7 +41,7 @@ export {
   type RequirementDocument,
   type ViewerAction,
 } from "./model/project";
-// Phase 2 prototype (NN-32 #88): dashboard v2 roles and needs attention.
+// NN-32 (#88, A5 #179): dashboard roles and needs attention.
 export {
   PROJECT_ROLE_LABEL,
   PROJECT_ROLES,
@@ -55,11 +55,9 @@ export {
   CLOSING_SAMPLE_SITUATIONS,
   SAMPLE_ARCHIVED_CONVERSATIONS,
   sampleClosing,
-  sampleDashboard,
   type ArchivedConversation,
   type ArchivedMessage,
   type ClosingSampleSituation,
-  type SampleDashboard,
 } from "./model/sample";
 // Phase 2 prototype (NN-17 #97): final approval and archiving.
 export {
