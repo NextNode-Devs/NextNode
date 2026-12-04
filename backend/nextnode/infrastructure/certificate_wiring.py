@@ -31,5 +31,6 @@ class CertificateWiring:
                 clock=c.clock,
                 uow=c.uow,
                 limits=c.upload_limits,
+                statuses=c.account_statuses,
             )
         )

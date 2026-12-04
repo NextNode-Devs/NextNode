@@ -3,7 +3,7 @@
 import { InboxIcon, LockIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 
-import { otherParticipant, SUBJECT_LABEL, type Conversation } from "@/entities/conversation";
+import { otherParticipant, statusLabelOf, SUBJECT_LABEL, type Conversation } from "@/entities/conversation";
 import { formatMessageTime } from "@/shared/lib/format-date";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/shadcn/badge";
@@ -69,6 +69,7 @@ export function ConversationList({ myAccountId, activeId = null, limit, emptyTex
 
 function Row({ conversation, myAccountId, active }: { conversation: Conversation; myAccountId: number; active: boolean }) {
   const other = otherParticipant(conversation, myAccountId);
+  const statusLabel = conversation.subject_kind === "project_workspace" ? null : statusLabelOf(other); // NN-48
   const last = conversation.last_message;
   const unread = active ? 0 : conversation.unread_count;
   const preview = last ? `${last.author_id === myAccountId ? "You: " : ""}${last.body}` : "No messages yet";
@@ -87,6 +88,9 @@ function Row({ conversation, myAccountId, active }: { conversation: Conversation
         <span className={cn("min-w-0 flex-1 truncate", unread > 0 ? "font-semibold" : "font-medium")}>
           {other.display_name}
         </span>
+        {statusLabel ? (
+          <span className="shrink-0 text-xs text-muted-foreground">{statusLabel}</span>
+        ) : null}
         {conversation.status === "closed" ? (
           <LockIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label="Closed" />
         ) : null}

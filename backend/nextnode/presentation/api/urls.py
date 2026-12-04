@@ -19,6 +19,11 @@ from nextnode.presentation.api import (
     teams,
     workspace,
 )
+from nextnode.presentation.api.account_lifecycle import (
+    AccountLifecycleView,
+    ActivateAccountView,
+    DeactivateAccountView,
+)
 from nextnode.presentation.api.accounts import AccountView, MeView, OnboardingView, SkillsView
 from nextnode.presentation.api.conversations import (
     ConversationDetailView,
@@ -57,6 +62,9 @@ from nextnode.presentation.api.views import HealthView
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
     path("me/", MeView.as_view(), name="me"),
+    path("me/account/", AccountLifecycleView.as_view(), name="me-account"),  # NN-48
+    path("me/account/deactivate/", DeactivateAccountView.as_view(), name="me-account-deactivate"),
+    path("me/account/activate/", ActivateAccountView.as_view(), name="me-account-activate"),
     path("accounts/<int:account_id>/", AccountView.as_view(), name="account"),
     path("onboarding/", OnboardingView.as_view(), name="onboarding"),
     path("skills/", SkillsView.as_view(), name="skills"),

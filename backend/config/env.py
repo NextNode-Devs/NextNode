@@ -36,6 +36,9 @@ class Clerk:
     issuer: str
     jwks_url: str
     authorized_parties: tuple[str, ...]
+    # NN-48: deletes the Clerk user when an account is deleted. Optional in
+    # development; without it, deleting an account is refused.
+    secret_key: str = ""
 
 
 @dataclass(frozen=True)
@@ -158,6 +161,7 @@ def _clerk(source: dict[str, str], frontend_origins: tuple[str, ...], production
         issuer=issuer,
         jwks_url=source.get("CLERK_JWKS_URL", "").strip() or f"{issuer}/.well-known/jwks.json",
         authorized_parties=_list(source, "CLERK_AUTHORIZED_PARTIES") or frontend_origins,
+        secret_key=source.get("CLERK_SECRET_KEY", "").strip(),
     )
 
 

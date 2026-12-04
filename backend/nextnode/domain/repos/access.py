@@ -9,7 +9,7 @@ Access is kept in step with the team, and worked out here, never by hand:
   expires (GitHub has no per-branch permission, so ``main`` is protected and
   workflow files need the admin's review instead);
 - an **archived** project keeps its team on ``pull`` (read only); a **closed**
-  (cancelled) project, and anyone who left, was removed, is paused or deleted,
+  (cancelled) project, and anyone who left, was removed, is deactivated or deleted,
   has no access at all;
 - nobody gets access before accepting the current **NDA** version, and only
   with a GitHub username on their profile.
@@ -58,7 +58,7 @@ def desired_access(
     project_state: str,  # active | archived | closed
     logins: dict[int, str],  # account id -> GitHub username (only those with one)
     nda_accepted: set[int],
-    allowed: set[int],  # accounts that are active (not paused or deleted)
+    allowed: set[int],  # accounts that are active (not deactivated or deleted)
     job_grants: list[JobGrant],
     now: datetime,
 ) -> dict[str, RepoRole]:

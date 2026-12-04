@@ -13,7 +13,10 @@ manager, not chat or issues.
    Clerk's shared Google credentials, so no Google Cloud setup is needed yet.
 3. From **API keys**, copy:
    - Publishable key → `frontend/.env.local` as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public by design).
-   - Secret key → `frontend/.env.local` as `CLERK_SECRET_KEY` (server-only, never `NEXT_PUBLIC_`).
+   - Secret key → `frontend/.env.local` as `CLERK_SECRET_KEY` (server-only, never `NEXT_PUBLIC_`),
+     and the same value → `backend/.env` as `CLERK_SECRET_KEY` (NN-48: deleting an account deletes its Clerk user).
+   - Test users: any email containing `+clerk_test` (e.g. `jay+clerk_test@example.com`) signs in with the
+     verification code **`424242`**; no email is sent. Development instance only.
    - Frontend API URL (e.g. `https://<slug>.clerk.accounts.dev`) → `backend/.env` as `CLERK_ISSUER`.
 4. Add `http://localhost:3000` to allowed origins if the dashboard asks.
 5. Restart the backend; `GET /api/health/` should report `"auth": "configured"`.

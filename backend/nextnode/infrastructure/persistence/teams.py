@@ -83,6 +83,8 @@ class DjangoTeamMembers:
             .order_by("created_at", "id")
         )
         return [
-            TeamMemberRecord(row.account_id, row.account.display_name, row.role, row.created_at)
+            TeamMemberRecord(
+                row.account_id, row.account.display_name, row.role, row.created_at, row.account.status
+            )
             for row in rows
         ]

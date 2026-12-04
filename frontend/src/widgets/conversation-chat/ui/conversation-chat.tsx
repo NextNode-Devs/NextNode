@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeftIcon, LockIcon, MessageSquareOffIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, LockIcon, MessageSquareOffIcon, TriangleAlertIcon, UserXIcon } from "lucide-react";
 import Link from "next/link";
 
-import { otherParticipant, SUBJECT_LABEL } from "@/entities/conversation";
+import { awayNotice, otherParticipant, statusLabelOf, SUBJECT_LABEL } from "@/entities/conversation";
 import { TeamDecisions } from "@/features/accept-invitation";
 import { InterestDeal } from "@/features/hand-over-project";
 import { LeadDecisions } from "@/features/hire-team-lead";
@@ -74,6 +74,8 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
   const conversation = state.conversation;
   const other = otherParticipant(conversation, myAccountId);
   const closed = conversation.status === "closed";
+  const away = closed ? null : awayNotice(conversation, myAccountId); // NN-48
+  const otherStatus = conversation.subject_kind === "project_workspace" ? null : statusLabelOf(other);
 
   return (
     <div className="space-y-3">
@@ -84,11 +86,18 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
             <h2 className="truncate font-semibold">{other.display_name}</h2>
             <p className="text-sm text-muted-foreground">{SUBJECT_LABEL[conversation.subject_kind]}</p>
           </div>
-          {closed ? (
-            <Badge variant="secondary">
-              <LockIcon aria-hidden /> Closed
-            </Badge>
-          ) : null}
+          <span className="flex flex-wrap gap-1.5">
+            {otherStatus ? (
+              <Badge variant="outline">
+                <UserXIcon aria-hidden /> {otherStatus}
+              </Badge>
+            ) : null}
+            {closed ? (
+              <Badge variant="secondary">
+                <LockIcon aria-hidden /> Closed
+              </Badge>
+            ) : null}
+          </span>
         </header>
 
         {conversation.subject_kind === "lead_application" || conversation.subject_kind === "lead_invitation" ? (
@@ -130,6 +139,11 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
               {conversation.close_reason ? `: ${conversation.close_reason}` : "."} You can still read it, but no
               new messages can be sent.
             </p>
+          </div>
+        ) : away ? (
+          <div role="status" className="flex items-start gap-2 border-t bg-muted/50 px-4 py-3 text-sm">
+            <UserXIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <p>{away}</p>
           </div>
         ) : (
           <Composer

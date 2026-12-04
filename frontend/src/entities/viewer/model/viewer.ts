@@ -1,3 +1,5 @@
+import type { AccountStatus } from "@/shared/lib/account-status";
+
 /** Mirrors `GET /api/me/` (#1). Later issues read the role from here. */
 export type Role = "developer" | "client";
 
@@ -12,15 +14,18 @@ export type DeveloperProfile = {
   skills: Skill[];
 };
 
+/** NN-48: `inactive` accounts are offered activation after signing in. Absent in older fixtures: active. */
+type Status = { status?: AccountStatus };
+
 export type Account =
-  | { id: number; role: "client"; display_name: string; created_at: string | null; profile: ClientProfile }
-  | {
+  | ({ id: number; role: "client"; display_name: string; created_at: string | null; profile: ClientProfile } & Status)
+  | ({
       id: number;
       role: "developer";
       display_name: string;
       created_at: string | null;
       profile: DeveloperProfile;
-    };
+    } & Status);
 
 export type Viewer = { clerk_user_id: string; account: Account | null };
 

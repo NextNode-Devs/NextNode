@@ -259,4 +259,5 @@ client): sign in, click through, submit, leave and come back. Assert on visible
 text, `aria-invalid`, `aria-current`, bounding boxes at mobile (375px), tablet
 (768px) and desktop (1280px), and zero console errors or hydration warnings.
 Match text case-insensitively, and prove the session took before walking
-routes, or every page redirects to sign-in and the check reports nothing.
+routes, or every page redirects to sign-up (sign-in before NN-48) and the
+check reports nothing.

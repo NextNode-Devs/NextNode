@@ -12,6 +12,7 @@ from nextnode.domain.conversations import Conversation, Message
 class ParticipantView:
     account_id: int
     display_name: str
+    account_status: str = "active"  # active | inactive | deleted (NN-48): the chat labels them
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,9 @@ class ConversationView:
         names: dict[int, str],
         last_message: Message | None = None,
         unread_count: int = 0,
+        statuses: dict[int, str] | None = None,
     ) -> ConversationView:
+        statuses = statuses or {}
         return cls(
             id=str(conversation.id),
             subject_kind=conversation.subject.kind.value,
@@ -59,7 +62,9 @@ class ConversationView:
             created_at=conversation.created_at.isoformat() if conversation.created_at else None,
             closed_at=conversation.closed_at.isoformat() if conversation.closed_at else None,
             participants=[
-                ParticipantView(account_id, names.get(account_id, "Former member"))
+                ParticipantView(
+                    account_id, names.get(account_id, "Former member"), statuses.get(account_id, "active")
+                )
                 for account_id in conversation.participant_ids
             ],
             last_message=MessageView.of(last_message) if last_message else None,

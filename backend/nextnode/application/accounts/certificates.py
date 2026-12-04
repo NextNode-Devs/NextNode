@@ -14,8 +14,10 @@ from typing import Protocol
 from uuid import UUID, uuid4
 
 from nextnode.application.access import AccessPolicy, ResourceRef
+from nextnode.application.accounts.lifecycle_ports import AccountStatuses
 from nextnode.application.accounts.portfolio import NO_PORTFOLIO, NOT_FOUND
 from nextnode.application.accounts.ports import PortfolioRepository, UnitOfWork
+from nextnode.application.accounts.reachability import ensure_profile_open
 from nextnode.application.conversations.ports import Clock
 from nextnode.application.ports import Actor
 from nextnode.application.projects.documents import Upload
@@ -85,7 +87,9 @@ class CertificateDeps:
         uow: UnitOfWork,
         limits: UploadLimits,
         new_id: Callable[[], UUID] = uuid4,
+        statuses: AccountStatuses | None = None,
     ) -> None:
+        self.statuses = statuses
         self.certificates = certificates
         self.portfolios = portfolios
         self.storage = storage
@@ -100,6 +104,8 @@ class CertificateDeps:
         self.policy.check(actor, "read", ResourceRef("portfolio", account_id))
         if self.portfolios.get(account_id) is None:
             raise NotFoundError(NOT_FOUND)
+        if account_id != actor.account_id:
+            ensure_profile_open(self.statuses, account_id)  # NN-48
 
     def ensure_owner(self, actor: Actor) -> int:
         if actor.account_id is None or self.portfolios.get(actor.account_id) is None:

@@ -21,6 +21,8 @@ import { RoleChoice } from "./role-choice";
 type Props = {
   /** Prefilled from the Clerk profile; editable. */
   defaultDisplayName?: string;
+  /** Where to go once the account exists (NN-48); the dashboard when absent. */
+  next?: string | null;
   /** Injected in tests; the real action calls the backend and redirects. */
   action?: (previous: OnboardingState, form: FormData) => Promise<OnboardingState>;
 };
@@ -29,7 +31,7 @@ type Props = {
  * Choose Developer or Client once, then fill in the matching profile. Errors
  * appear on each field and in a summary at the top.
  */
-export function OnboardingForm({ defaultDisplayName = "", action = completeOnboarding }: Props) {
+export function OnboardingForm({ defaultDisplayName = "", next = null, action = completeOnboarding }: Props) {
   const [state, submit, pending] = useActionState(action, null);
   const [role, setRole] = useState<Role | null>((state?.values.role as Role) || null);
   const [skills, setSkills] = useState<string[]>([]);
@@ -38,6 +40,7 @@ export function OnboardingForm({ defaultDisplayName = "", action = completeOnboa
 
   return (
     <form action={submit} className="space-y-8" noValidate aria-busy={pending}>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {state ? (
         <Alert variant="destructive" role="alert">
           <AlertTitle>We couldn&apos;t finish setting up your account</AlertTitle>

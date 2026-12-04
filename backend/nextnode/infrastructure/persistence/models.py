@@ -26,7 +26,7 @@ class AccountModel(models.Model):
         constraints = (
             models.CheckConstraint(condition=Q(role__in=["developer", "client"]), name="account_role_valid"),
             models.CheckConstraint(
-                condition=Q(status__in=["active", "paused", "deleted"]), name="account_status_valid"
+                condition=Q(status__in=["active", "inactive", "deleted"]), name="account_status_valid"
             ),
         )
 
