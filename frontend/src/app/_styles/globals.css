@@ -44,6 +44,10 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-overlay: var(--overlay);
+  --color-pumpkin: var(--pumpkin);
+  --color-pumpkin-foreground: var(--pumpkin-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -98,6 +102,11 @@
   --warning: oklch(0.554 0.135 66);
   /* Dims the page behind a modal (Phase 2 prototype kit). */
   --overlay: oklch(0 0 0 / 50%);
+  /* NN-48: Deactivate (pumpkin #FF8237, dark text: 7.9:1) and Delete (solid red, white text: 4.8:1). */
+  --pumpkin: #ff8237;
+  --pumpkin-foreground: oklch(0.145 0 0);
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
 }
 
 .dark {
@@ -138,6 +147,10 @@
   --success: oklch(0.723 0.192 150);
   --warning: oklch(0.795 0.162 75);
   --overlay: oklch(0 0 0 / 65%);
+  --pumpkin: #ff8237;
+  --pumpkin-foreground: oklch(0.145 0 0);
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
 }
 
 @layer base {

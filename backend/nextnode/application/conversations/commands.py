@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from uuid import UUID, uuid4
 
+from nextnode.application.accounts.lifecycle_ports import AccountStatuses
+from nextnode.application.accounts.reachability import ensure_reachable
 from nextnode.application.conversations.dto import (
     ConversationView,
     MessageView,
@@ -27,7 +29,7 @@ from nextnode.application.conversations.ports import (
     UnitOfWork,
 )
 from nextnode.application.ports import Actor
-from nextnode.domain.conversations import Conversation, Message, Subject
+from nextnode.domain.conversations import Conversation, Message, Subject, SubjectKind
 from nextnode.domain.errors import NotFoundError, ValidationError
 
 NOT_FOUND = "Conversation not found."
@@ -54,18 +56,23 @@ class OpenConversation:
         events: ConversationEvents,
         uow: UnitOfWork,
         new_id: Callable[[], UUID] = uuid4,
+        *,
+        statuses: AccountStatuses | None = None,
     ) -> None:
         self._conversations = conversations
         self._names = names
         self._events = events
         self._uow = uow
         self._new_id = new_id
+        self._statuses = statuses
 
     def execute(self, subject: Subject, participant_ids: list[int]) -> ConversationView:
         with self._uow.atomic():
             existing = self._conversations.find_by_subject(subject)
             if existing is not None:
                 return ConversationView.of(existing, self._names.names(list(existing.participant_ids)))
+            if subject.kind is not SubjectKind.PROJECT_WORKSPACE:
+                ensure_reachable(self._statuses, participant_ids)  # NN-48: nobody new for the inactive
             conversation = self._conversations.add(
                 Conversation.start(self._new_id(), subject, participant_ids)
             )
@@ -85,12 +92,15 @@ class PostMessage:
         markers: ReadMarkers,
         events: ConversationEvents,
         uow: UnitOfWork,
+        *,
+        statuses: AccountStatuses | None = None,
     ) -> None:
         self._conversations = conversations
         self._messages = messages
         self._markers = markers
         self._events = events
         self._uow = uow
+        self._statuses = statuses
 
     def execute(
         self, actor: Actor, conversation_id: UUID, body: str, client_id: str | None = None
@@ -98,6 +108,10 @@ class PostMessage:
         with self._uow.atomic():
             conversation = load_for_participant(self._conversations, actor, conversation_id, lock=True)
             assert actor.account_id is not None
+            if conversation.subject.kind is not SubjectKind.PROJECT_WORKSPACE:
+                # NN-48: one-to-one chats are read-only while the other person is away.
+                others = [p for p in conversation.participant_ids if p != actor.account_id]
+                ensure_reachable(self._statuses, others)
             message = self._messages.add(Message.compose(conversation, actor.account_id, body))
             assert message.id is not None
             self._markers.advance(conversation.id, actor.account_id, message.id)  # own words are read

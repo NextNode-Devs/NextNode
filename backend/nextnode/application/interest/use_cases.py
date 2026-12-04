@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from uuid import UUID
 
+from nextnode.application.accounts.lifecycle_ports import AccountStatuses
+from nextnode.application.accounts.reachability import ensure_reachable
 from nextnode.application.conversations.commands import OpenConversation
 from nextnode.application.conversations.dto import ConversationView, conversation_opened_frame
 from nextnode.application.conversations.ports import (
@@ -55,6 +57,7 @@ class InterestDeps:
     notifications: NotificationSender
     clock: Clock
     uow: UnitOfWork
+    statuses: AccountStatuses | None = None  # NN-48: no requests to deactivated or deleted people
 
 
 class Interest:
@@ -98,6 +101,7 @@ class Interest:
             raise ForbiddenError("Only clients can send an interest request.")
         with self._d.uow.atomic():
             record = self._project(project_id, lock=True)
+            ensure_reachable(self._d.statuses, [developer_account_id])
             if self._d.requests.live_for(project_id, actor.account_id) is not None:
                 raise ConflictError("You already contacted this team about this project.")
             request = InterestRequest.send(

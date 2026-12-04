@@ -3,7 +3,7 @@
 ``GET /api/projects/{id}/developer-matches/`` scores every developer who
 could join against the project's tech stack, on the server. Only the
 project's Team Lead asks, because they're the one choosing. People already
-on the team, and paused or deleted accounts (A0, left out by the directory),
+on the team, and deactivated or deleted accounts (A0, left out by the directory),
 are not listed. The same filters as the directory apply, plus new talent.
 """
 

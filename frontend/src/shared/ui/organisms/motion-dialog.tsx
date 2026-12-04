@@ -22,6 +22,12 @@ type Props = {
    * owns focus return.
    */
   trigger?: ReactNode;
+  /**
+   * False for a question the person must answer with one of the footer's
+   * buttons (NN-48's "Activate your account?"): no close button, and Esc or a
+   * click outside does nothing.
+   */
+  dismissible?: boolean;
 };
 
 /**
@@ -39,6 +45,7 @@ export function MotionDialog({
   footer,
   className,
   trigger,
+  dismissible = true,
 }: Props) {
   const reduceMotion = useReducedMotion();
   const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 };
@@ -64,6 +71,13 @@ export function MotionDialog({
                 forceMount
                 // Without a description Radix expects describedby to be opted out explicitly.
                 {...(description ? {} : { "aria-describedby": undefined })}
+                {...(dismissible
+                  ? {}
+                  : {
+                      onEscapeKeyDown: (event: Event) => event.preventDefault(),
+                      onPointerDownOutside: (event: Event) => event.preventDefault(),
+                      onInteractOutside: (event: Event) => event.preventDefault(),
+                    })}
               >
                 <motion.div
                   className={cn(
@@ -87,12 +101,14 @@ export function MotionDialog({
                   {footer ? (
                     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>
                   ) : null}
-                  <DialogPrimitive.Close
-                    aria-label="Close"
-                    className="absolute top-4 right-4 rounded-md p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    <XIcon aria-hidden className="size-4" />
-                  </DialogPrimitive.Close>
+                  {dismissible ? (
+                    <DialogPrimitive.Close
+                      aria-label="Close"
+                      className="absolute top-4 right-4 rounded-md p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <XIcon aria-hidden className="size-4" />
+                    </DialogPrimitive.Close>
+                  ) : null}
                 </motion.div>
               </DialogPrimitive.Content>
             </div>

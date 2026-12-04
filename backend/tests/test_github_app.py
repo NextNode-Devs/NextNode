@@ -49,7 +49,7 @@ def test_the_admin_maintains_members_push_and_nobody_without_the_nda_a_login_or_
     assert wanted() == {"ada": RepoRole.MAINTAIN, "bo": RepoRole.PUSH, "cy": RepoRole.PUSH}
     assert "cy" not in wanted(nda_accepted={1, 2})
     assert "cy" not in wanted(logins={1: "ada", 2: "bo"})
-    assert "cy" not in wanted(allowed={1, 2})  # paused or deleted
+    assert "cy" not in wanted(allowed={1, 2})  # deactivated or deleted
 
 
 def test_archived_is_read_only_closed_is_nobody_and_job_access_ends():
@@ -187,8 +187,8 @@ def test_install_create_from_the_template_nda_then_access_in_step_with_the_team(
     assert page(api, auth, project, "user_dev0")["my_access"] == "push"
     assert page(api, auth, project, "user_dev3")["needs_github_login"] is True  # no GitHub username
 
-    # A paused account loses access at the next sync; the repository admin can run it now.
-    AccountModel.objects.filter(pk=people["dev1"]).update(status="paused")
+    # A deactivated account loses access at the next sync; the repository admin can run it now.
+    AccountModel.objects.filter(pk=people["dev1"]).update(status="inactive")
     changes = api.post(f"/api/projects/{project}/repository/sync/", **auth("user_lead")).json()["data"][
         "changes"
     ]

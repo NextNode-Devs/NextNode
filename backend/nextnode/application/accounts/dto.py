@@ -38,6 +38,7 @@ class AccountView:
     display_name: str
     created_at: str | None
     profile: ClientProfileView | DeveloperProfileView
+    status: str = "active"  # active | inactive | deleted (A0, NN-48)
 
     @classmethod
     def of(cls, account: Account) -> AccountView:
@@ -54,7 +55,7 @@ class AccountView:
             )
         )
         created = account.created_at.isoformat() if account.created_at else None
-        return cls(account.id, account.role.value, account.display_name, created, view)
+        return cls(account.id, account.role.value, account.display_name, created, view, account.status.value)
 
 
 @dataclass(frozen=True)

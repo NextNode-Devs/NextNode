@@ -3,7 +3,14 @@
 import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 
-import { nameOf, type Conversation, type Message } from "@/entities/conversation";
+import { nameOf, statusLabelOf, type Conversation, type Message } from "@/entities/conversation";
+
+/** The author's name, with "(Deactivated)" while their account is off (NN-48). */
+function authorName(conversation: Conversation, accountId: number): string {
+  const person = conversation.participants.find((p) => p.account_id === accountId);
+  const label = person ? statusLabelOf(person) : null;
+  return label ? `${nameOf(conversation, accountId)} (${label})` : nameOf(conversation, accountId);
+}
 import { formatMessageTime } from "@/shared/lib/format-date";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/shadcn/button";
@@ -86,7 +93,7 @@ export function MessageList(props: Props) {
             <Bubble
               key={message.id}
               mine={mine}
-              author={mine ? "You" : nameOf(conversation, message.author_id)}
+              author={mine ? "You" : authorName(conversation, message.author_id)}
               time={formatMessageTime(message.created_at, lastTime)}
               body={message.body}
             />

@@ -38,6 +38,11 @@ RATE_LIMITED = 4429
 TOO_LARGE = 1009
 
 
+def _active(actor: Actor) -> bool:
+    """Deactivated and deleted accounts get no live updates (NN-48)."""
+    return actor.account_status is None or actor.account_status.value == "active"
+
+
 class RealtimeConsumer(AsyncWebsocketConsumer):
     AUTH_TIMEOUT = 5.0
     REAUTH_LEEWAY = 5.0
@@ -117,8 +122,8 @@ class RealtimeConsumer(AsyncWebsocketConsumer):
             await self.close(code=UNAUTHENTICATED)  # a refresh can't switch users
             return
         actor = await database_sync_to_async(container.resolve_actor.execute)(session)
-        if actor.account_id is None:
-            await self.close(code=FORBIDDEN)  # finish onboarding first
+        if actor.account_id is None or not _active(actor):
+            await self.close(code=FORBIDDEN)  # finish onboarding first; deactivated or deleted (NN-48)
             return
 
         self.session, self.actor = session, actor

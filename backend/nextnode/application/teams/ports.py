@@ -43,6 +43,7 @@ class TeamMemberRecord:
     display_name: str
     role: str  # lead | member
     joined_at: datetime | None
+    account_status: str = "active"  # active | inactive (NN-48); deleted people have left the team
 
 
 class TeamMembers(Protocol):

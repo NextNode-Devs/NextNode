@@ -76,6 +76,7 @@ from nextnode.application.teams.queries import GetTeam
 from nextnode.application.teams.use_cases import TeamUseCases
 from nextnode.domain.projects import UploadLimits
 from nextnode.infrastructure.access_rules import build_access_policy
+from nextnode.infrastructure.account_lifecycle_wiring import AccountLifecycleWiring
 from nextnode.infrastructure.auth.clerk import ClerkTokenVerifier, UnconfiguredTokenVerifier
 from nextnode.infrastructure.certificate_wiring import CertificateWiring
 from nextnode.infrastructure.closing_wiring import ClosingWiring
@@ -134,6 +135,7 @@ from nextnode.infrastructure.workspace_wiring import WorkspaceWiring
 
 @dataclass(frozen=True)
 class Container(  # wiring for later slices lives in their own *_wiring.py modules
+    AccountLifecycleWiring,
     StewardshipWiring,
     CertificateWiring,
     NotificationWiring,
@@ -213,7 +215,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def get_portfolio(self) -> GetPortfolio:
-        return GetPortfolio(self.portfolios, self.access_policy)
+        return GetPortfolio(self.portfolios, self.access_policy, self.account_statuses)
 
     @property
     def update_portfolio(self) -> UpdatePortfolio:
@@ -227,12 +229,23 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def open_conversation(self) -> OpenConversation:
-        return OpenConversation(self.conversations, self.account_names, self.conversation_events, self.uow)
+        return OpenConversation(
+            self.conversations,
+            self.account_names,
+            self.conversation_events,
+            self.uow,
+            statuses=self.account_statuses,
+        )
 
     @property
     def post_message(self) -> PostMessage:
         return PostMessage(
-            self.conversations, self.messages, self.read_markers, self.conversation_events, self.uow
+            self.conversations,
+            self.messages,
+            self.read_markers,
+            self.conversation_events,
+            self.uow,
+            statuses=self.account_statuses,
         )
 
     @property
@@ -245,11 +258,11 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def list_conversations(self) -> ListConversations:
-        return ListConversations(self.conversations, self.account_names)
+        return ListConversations(self.conversations, self.account_names, self.account_statuses)
 
     @property
     def get_conversation(self) -> GetConversation:
-        return GetConversation(self.conversations, self.account_names)
+        return GetConversation(self.conversations, self.account_names, self.account_statuses)
 
     @property
     def list_messages(self) -> ListMessages:
@@ -284,7 +297,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
 
     @property
     def get_project(self) -> GetProject:
-        return GetProject(self._project)
+        return GetProject(self._project, self.account_statuses)
 
     @property
     def search_projects(self) -> SearchProjects:
