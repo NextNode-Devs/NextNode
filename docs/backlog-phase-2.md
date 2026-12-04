@@ -85,6 +85,8 @@ updates or chat); attention
 items (`kind`, project, role, text, action); and every conversation with its
 `unread_count` and a `tab` (`team`, `messages`, `applications`). Clients get
 no team chats. Direct messages are a new conversation kind.
+**Now real (A5 #179):** the overview reads `GET /api/dashboard/` and has no
+sample data. `paid_cents` covers the deposit only, so the screen says "Deposit paid".
 
 **NN-19 · Notification bell**. Kaushalya. Trace: Q2, Q3.
 - bell with a count and a dropdown list

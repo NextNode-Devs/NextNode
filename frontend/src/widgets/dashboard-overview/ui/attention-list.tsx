@@ -1,10 +1,10 @@
 import { BellRingIcon, CircleCheckIcon } from "lucide-react";
+import Link from "next/link";
 
 import { ProjectRoleBadge, type AttentionItem } from "@/entities/project";
-import { underConstruction } from "@/shared/lib/toast";
 import { Button } from "@/shared/ui/shadcn/button";
 
-/** "Needs attention": what's waiting on the viewer, each with the one action that resolves it. */
+/** "Needs attention": what's waiting on the viewer, each with a link to where they deal with it. */
 export function AttentionList({ items }: { items: AttentionItem[] }) {
   if (items.length === 0) {
     return (
@@ -20,7 +20,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
         <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
           <span className="flex min-w-0 items-start gap-2">
             <BellRingIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="min-w-0 space-y-1 text-sm">
+            <span className="min-w-0 space-y-1 text-sm break-words">
               <span className="flex flex-wrap items-center gap-1.5 font-medium">
                 {item.project_title}
                 {item.role ? <ProjectRoleBadge role={item.role} /> : null}
@@ -28,9 +28,10 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
               <span className="block text-muted-foreground">{item.text}</span>
             </span>
           </span>
-          <Button size="sm" onClick={() => underConstruction(item.action_label)}>
-            {item.action_label}
-            <span className="sr-only">: {item.project_title}</span>
+          <Button asChild size="sm">
+            <Link href={item.link} aria-label={`${item.action_label}: ${item.project_title}`}>
+              {item.action_label}
+            </Link>
           </Button>
         </li>
       ))}
