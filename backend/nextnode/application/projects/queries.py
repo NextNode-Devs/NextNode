@@ -6,6 +6,8 @@ the same URL always means the same search."""
 from __future__ import annotations
 
 from nextnode.application.access import AccessPolicy, ResourceRef
+from nextnode.application.accounts.lifecycle_ports import AccountStatuses
+from nextnode.application.accounts.reachability import ensure_project_open
 from nextnode.application.ports import Actor
 from nextnode.application.projects.commands import PROJECT_NOT_FOUND, ProjectDeps
 from nextnode.application.projects.dto import (
@@ -99,14 +101,18 @@ class GetProject:
     """Any signed-in, onboarded user may read a project's brief. Documents are
     separate and private (``documents.py``)."""
 
-    def __init__(self, deps: ProjectDeps) -> None:
+    def __init__(self, deps: ProjectDeps, statuses: AccountStatuses | None = None) -> None:
         self._d = deps
+        self._statuses = statuses
 
     def execute(self, actor: Actor, project_id: int) -> ProjectView:
         self._d.policy.check(actor, "read", ResourceRef("project", project_id))
         record = self._d.projects.get(project_id)
         if record is None:
             raise NotFoundError(PROJECT_NOT_FOUND)
+        owner, me = record.project.owner_account_id, actor.account_id
+        if me != owner and me not in record.team.participant_ids:
+            ensure_project_open(self._statuses, owner)  # NN-48: only its team still sees it
         return self._d.view(record, actor)
 
 

@@ -142,6 +142,18 @@ that reads request data or runtime config calls `await connection()` first —
 reference: async server component + Suspense + presentational card with
 loading / ready / error states.
 
+`cacheComponents` also **keeps a page's client state when you navigate away**
+and restores it when the page is shown again (found in NN-48). So:
+
+- Close dialogs and reset "busy" state **before** signing out or redirecting;
+  a pop-up left open comes back, still spinning, after the next sign-in.
+- State that belongs to one signed-in person (an open flow, a draft) is keyed
+  to Clerk's `userId` and dropped when it changes
+  (`widgets/app-header/ui/account-menu.tsx`).
+- After the account itself changes (activating), reload the page
+  (`window.location.reload()`): client fetches and the socket that failed
+  before don't retry on their own.
+
 ## 7. Hydration safety
 
 A hydration mismatch is a defect, never a warning to suppress.
@@ -183,7 +195,9 @@ Prototype screens (`docs/backlog-phase-2.md`) use these, never their own copies:
 | An action that is not built yet | `onClick={() => underConstruction("Release payment")}` from `@/shared/lib/toast` |
 | Any other feedback message | `toast({ title, description?, tone? })` from `@/shared/lib/toast` |
 | Mark a screen or section | `<PrototypeNotice />` at the top of the screen, `<PrototypeBadge />` (or `label="Planned"` for payment flows) on sections |
-| A modal | `MotionDialog` from `@/shared/ui/organisms/motion-dialog`; pass the opening button as `trigger` so focus returns to it |
+| A modal | `MotionDialog` from `@/shared/ui/organisms/motion-dialog`; pass the opening button as `trigger` so focus returns to it. `dismissible={false}` for a question that must be answered with a footer button (no ✕, Esc or outside click) |
+| A person's account status | `account_status` on chat participants and roster members; label with `ACCOUNT_STATUS_LABEL` / `isAway` from `@/shared/lib/account-status` ("Deactivated"; deleted people are already named "NextNode User") |
+| A redirect that should come back | `safeNextPath` / `signUpUrl` from `@/shared/lib/next-path`; never redirect to an unchecked `next` |
 | Escalation / disputes | `ContactSupportButton` from `@/features/contact-support` (already in the app header) |
 | Sample data | `entities/<noun>/model/sample.ts`, typed to the planned API shape and exported through the entity's `index.ts`; only prototype screens import it |
 

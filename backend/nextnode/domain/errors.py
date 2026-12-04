@@ -37,13 +37,13 @@ class AccessReason(StrEnum):
     LEFT = "left"
     REMOVED = "removed"
     LEAD_REPLACED = "lead_replaced"
-    ACCOUNT_PAUSED = "account_paused"
+    ACCOUNT_INACTIVE = "account_inactive"  # deactivated (NN-48 renamed A0's "paused")
     ACCOUNT_DELETED = "account_deleted"
 
 
 class ForbiddenError(DomainError):
     """Not allowed. ``reason`` and ``at`` are set only when access was lost
-    (left, removed, replaced, or the other account is paused or deleted), and
+    (left, removed, replaced, or the other account is deactivated or deleted), and
     reach the client as ``error.details``."""
 
     code = "FORBIDDEN"

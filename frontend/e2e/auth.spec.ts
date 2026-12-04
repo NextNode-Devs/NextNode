@@ -27,11 +27,15 @@ async function noHorizontalScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("a signed-out visitor opening /dashboard is sent to sign in, keeping the way back", async ({ page }) => {
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/sign-in/);
-  expect(new URL(page.url()).searchParams.get("redirect_url")).toContain("/dashboard");
-  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+test("a signed-out visitor opening a secured page goes to sign-up, then the role choice, then back (NN-48)", async ({
+  page,
+}) => {
+  await page.goto("/projects?mine=1");
+  await expect(page).toHaveURL(/\/sign-up/);
+  const onboarding = new URL(new URL(page.url()).searchParams.get("redirect_url")!, page.url());
+  expect(onboarding.pathname).toBe("/onboarding");
+  expect(onboarding.searchParams.get("next")).toBe("/projects?mine=1");
+  await expect(page.getByRole("heading", { level: 1, name: "Create your account" })).toBeVisible();
 });
 
 test.describe("onboarding", () => {

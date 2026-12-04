@@ -46,5 +46,6 @@ class InterestWiring:
                 notifications=c.notifications,
                 clock=c.clock,
                 uow=c.uow,
+                statuses=c.account_statuses,
             )
         )

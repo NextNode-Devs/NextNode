@@ -25,6 +25,7 @@ class ResolveActor:
             session_id=session.session_id,
             account_id=account.id if account else None,
             role=account.role if account else None,
+            account_status=account.status if account else None,
         )
 
 

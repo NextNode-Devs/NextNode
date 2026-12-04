@@ -9,12 +9,14 @@ from dataclasses import dataclass, replace
 
 from nextnode.application.access import AccessPolicy, ResourceRef
 from nextnode.application.accounts.dto import SkillView
+from nextnode.application.accounts.lifecycle_ports import AccountStatuses
 from nextnode.application.accounts.ports import (
     DeveloperPortfolio,
     PortfolioRepository,
     SkillRepository,
     UnitOfWork,
 )
+from nextnode.application.accounts.reachability import ensure_profile_open
 from nextnode.application.ports import Actor
 from nextnode.domain.accounts import Portfolio
 from nextnode.domain.errors import ForbiddenError, NotFoundError
@@ -88,15 +90,20 @@ class GetPortfolio:
     """Any signed-in, onboarded user may view a developer's portfolio. A client
     account has none, so its id answers 404 like an unknown one."""
 
-    def __init__(self, portfolios: PortfolioRepository, policy: AccessPolicy) -> None:
+    def __init__(
+        self, portfolios: PortfolioRepository, policy: AccessPolicy, statuses: AccountStatuses | None = None
+    ) -> None:
         self._portfolios = portfolios
         self._policy = policy
+        self._statuses = statuses
 
     def execute(self, actor: Actor, account_id: int) -> PortfolioView:
         self._policy.check(actor, "read", ResourceRef("portfolio", account_id))
         found = self._portfolios.get(account_id)
         if found is None:
             raise NotFoundError(NOT_FOUND)
+        if account_id != actor.account_id:
+            ensure_profile_open(self._statuses, account_id)  # NN-48
         return PortfolioView.of(found, actor)
 
 

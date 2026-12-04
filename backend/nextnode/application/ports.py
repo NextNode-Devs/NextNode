@@ -5,7 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
-from nextnode.domain.accounts import Role
+from nextnode.domain.accounts import AccountStatus, Role
 
 
 @dataclass(frozen=True)
@@ -23,6 +23,9 @@ class Actor:
     # Clerk's two-step sign-in was used this session (#199). Clerk MFA is a paid
     # feature, so it is only required when REPO_ADMIN_REQUIRE_MFA is on.
     second_factor: bool = False
+    # Active, deactivated or deleted (A0, NN-48). Only `/api/me/` and activating
+    # answer an account that isn't active (presentation/api/permissions.py).
+    account_status: AccountStatus | None = None
 
 
 @dataclass(frozen=True)

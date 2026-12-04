@@ -1,6 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 
+import { InactiveAccountGate } from "@/features/manage-account";
 import { isAuthConfigured } from "@/shared/config/env.public";
 import { Toaster } from "@/shared/ui/organisms/toaster";
 
@@ -26,6 +27,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
       afterSignOutUrl="/"
     >
       {content}
+      {/* NN-48: a deactivated account is asked to activate before anything else. */}
+      <InactiveAccountGate />
     </ClerkProvider>
   );
 }

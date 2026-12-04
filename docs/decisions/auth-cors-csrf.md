@@ -12,6 +12,20 @@
   API view reads a cookie. A test (`test_cookies_are_never_an_api_credential`)
   proves a cookie alone is refused.
 
+## Signed-out visitors and account status (NN-48, 3 Dec 2026)
+
+- `frontend/src/proxy.ts` sends a signed-out **page load** of a secured page
+  to `/sign-up?redirect_url=/onboarding?next=<page>`: sign-up, then the role
+  choice, then back. Sign-up links to sign-in for existing accounts. Other
+  requests (prefetches, fetches) get a plain 404, as Clerk's `auth.protect()`
+  did. `next` is accepted only as a path inside the app (`safeNextPath`).
+- The API never redirects: no token is `401`. A valid token for a deactivated
+  or deleted account is `403` with `details.reason` (`account_inactive`,
+  `account_deleted`) everywhere except `/api/me/` and activating.
+- Deleting an account deletes its Clerk user from the backend with the Clerk
+  secret key (`CLERK_SECRET_KEY` in `backend/.env`, the same key as the
+  frontend's). It is sent only to `api.clerk.com` and never logged.
+
 ## Token verification
 
 `nextnode/infrastructure/auth/clerk.py` verifies, for every request:

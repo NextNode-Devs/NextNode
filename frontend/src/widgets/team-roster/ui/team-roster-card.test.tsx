@@ -96,6 +96,14 @@ describe("TeamRosterCard", () => {
     expect(screen.getByText("Assistant Lead:")).toBeInTheDocument();
   });
 
+  it("marks a deactivated member, still on the team (NN-48)", () => {
+    const away = { ...MEMBER, account_status: "inactive" as const };
+    render(<TeamRosterCard project={project()} team={team({ members: [LEAD, away] })} loadError={null} />);
+    const item = screen.getByRole("link", { name: "Linus" }).closest("li")!;
+    expect(within(item).getByText("Deactivated")).toBeInTheDocument();
+    expect(screen.getAllByText("Deactivated")).toHaveLength(1);
+  });
+
   it("says when the team can't be loaded", () => {
     render(<TeamRosterCard project={project()} team={null} loadError="The API could not be reached." />);
     expect(screen.getByRole("alert")).toHaveTextContent("The API could not be reached.");

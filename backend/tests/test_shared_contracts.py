@@ -30,7 +30,7 @@ FUTURE = (date.today() + timedelta(days=90)).isoformat()
 
 def test_only_active_accounts_are_listed_for_other_people():
     assert is_visible(AccountStatus.ACTIVE)
-    assert not is_visible(AccountStatus.PAUSED)
+    assert not is_visible(AccountStatus.INACTIVE)
     assert not is_visible(AccountStatus.DELETED)
 
 
@@ -38,7 +38,7 @@ def test_a_new_account_is_active_and_visible():
     account = Account.onboard("user_1", Role.CLIENT, "Grace", ClientProfile.create("Acme", "Retail"))
     assert account.status is AccountStatus.ACTIVE
     assert account.is_visible
-    assert not replace(account, status=AccountStatus.PAUSED).is_visible
+    assert not replace(account, status=AccountStatus.INACTIVE).is_visible
 
 
 def test_kept_records_of_a_deleted_account_say_nextnode_user():
@@ -69,7 +69,7 @@ def test_every_reason_the_access_screen_words():
         "left",
         "removed",
         "lead_replaced",
-        "account_paused",
+        "account_inactive",
         "account_deleted",
     }
 
@@ -127,10 +127,10 @@ def set_status(account_id: int, status: AccountStatus) -> None:
 
 
 @pytest.mark.django_db
-def test_paused_and_deleted_developers_leave_the_directory(api, auth, onboard):
+def test_inactive_and_deleted_developers_leave_the_directory(api, auth, onboard):
     onboard("client_v", "client", "Victor")
     onboard("dev_ada", "developer", "Ada")
-    set_status(onboard("dev_bo", "developer", "Bo"), AccountStatus.PAUSED)
+    set_status(onboard("dev_bo", "developer", "Bo"), AccountStatus.INACTIVE)
     set_status(onboard("dev_cy", "developer", "Cy"), AccountStatus.DELETED)
     response = api.get("/api/developers/", **auth("client_v"))
     assert response.status_code == 200, response.json()
@@ -138,7 +138,7 @@ def test_paused_and_deleted_developers_leave_the_directory(api, auth, onboard):
 
 
 @pytest.mark.django_db
-def test_a_paused_owners_projects_leave_the_feed_and_come_back(api, auth, onboard):
+def test_an_inactive_owners_projects_leave_the_feed_and_come_back(api, auth, onboard):
     grace = onboard("client_grace", "client", "Grace")
     onboard("dev_ada", "developer", "Ada")
     brief = {
@@ -156,7 +156,7 @@ def test_a_paused_owners_projects_leave_the_feed_and_come_back(api, auth, onboar
         return [p["title"] for p in response.json()["data"]["results"]]
 
     assert feed() == ["Booking app"]
-    set_status(grace, AccountStatus.PAUSED)
+    set_status(grace, AccountStatus.INACTIVE)
     assert feed() == []
     set_status(grace, AccountStatus.ACTIVE)
     assert feed() == ["Booking app"]

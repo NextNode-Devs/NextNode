@@ -86,7 +86,7 @@ class DjangoDeveloperSearch:
     def search(self, query: DirectoryQuery, offset: int, limit: int) -> DirectoryPage:
         rows = DeveloperProfileModel.objects.filter(
             account__role=AccountModel.Role.DEVELOPER,
-            account__status=AccountStatus.ACTIVE.value,  # paused and deleted accounts aren't listed (A0)
+            account__status=AccountStatus.ACTIVE.value,  # deactivated and deleted accounts aren't listed (A0)
         )
         if query.text:
             rows = rows.filter(

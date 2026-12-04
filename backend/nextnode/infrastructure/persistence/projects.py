@@ -191,7 +191,7 @@ class DjangoProjectRepository:
         rows = ProjectModel.objects.filter(
             deleted_at__isnull=True,
             status=ProjectModel.Status.POSTED,
-            owner__status=AccountStatus.ACTIVE.value,  # paused or deleted owners' projects aren't listed (A0)
+            owner__status=AccountStatus.ACTIVE.value,  # inactive or deleted owners' projects: not listed (A0)
         )
         # Hidden while its members are asked whether it is still active (NN-39).
         rows = rows.exclude(

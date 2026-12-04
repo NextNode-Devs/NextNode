@@ -62,7 +62,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "nextnode.presentation.api.authentication.ClerkBearerAuthentication",
     ],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # NN-48: deactivated and deleted accounts get 403 everywhere but /api/me/ and
+    # the account views (presentation/api/permissions.py).
+    "DEFAULT_PERMISSION_CLASSES": ["nextnode.presentation.api.permissions.ActiveAccount"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "nextnode.presentation.api.exception_handler.handle_exception",
