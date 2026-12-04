@@ -176,6 +176,7 @@ test.describe("Dashboard overview", () => {
     await grace.page.reload();
     await expect(row(grace.page).getByText("Client", { exact: true })).toBeVisible({ timeout: 20_000 });
     await expect(row(grace.page).getByRole("progressbar")).toHaveCount(0);
+    await expect(row(grace.page)).toContainText("Your Team Lead is getting the team and your offer ready.");
     const offer = await callApi(ada.page, "POST", `/api/projects/${projectId}/offers/`, {
       summary: "Three milestones: designs, booking flow and launch.",
       total_cents: 300_000,
@@ -192,11 +193,16 @@ test.describe("Dashboard overview", () => {
     await grace.page.reload();
     await expect(attention.getByRole("link", { name: `Review the offer: ${TITLE}` })).toBeVisible({ timeout: 20_000 });
 
+    await expect(row(grace.page)).toContainText("Read the Team Lead's offer.");
+
     // --- Accepted and paid: progress appears ---
     const accepted = await callApi(grace.page, "POST", `/api/offers/${offer.body.data.offers[0].id}/accept/`, {
       deposit_release_milestone: 1,
     });
     expect(accepted.status, JSON.stringify(accepted.body)).toBe(200);
+    await grace.page.reload();
+    await expect(row(grace.page).getByRole("link", { name: `Pay the deposit: ${TITLE}` })).toBeVisible({ timeout: 20_000 });
+    await expect(row(grace.page)).toContainText("Paid: CAD 0.00 of CAD 3,000.00 total");
     expect((await callApi(grace.page, "POST", `/api/projects/${projectId}/deposit/checkout/`)).status).toBeLessThan(300);
     const [paymentId, sessionId, amount] = django(
       [
@@ -212,7 +218,7 @@ test.describe("Dashboard overview", () => {
     const bar = row(grace.page).getByRole("progressbar", { name: `Progress on ${TITLE}` });
     await expect(bar).toHaveAttribute("aria-valuetext", "0 of 3 milestones done", { timeout: 20_000 });
     await expect(row(grace.page)).toContainText("Next: Designs (milestone 1)");
-    await expect(row(grace.page)).toContainText(/Deposit paid: CAD .* · Project total: CAD 3,000\.00/);
+    await expect(row(grace.page)).toContainText(/Paid: CAD [1-9][\d,.]* of CAD 3,000\.00 total/);
 
     // --- The Lead submits milestone 1: the client's open dashboard says so without a reload ---
     await expect(grace.page.getByRole("status").filter({ hasText: "Live" })).toBeVisible({ timeout: 20_000 });
@@ -220,8 +226,9 @@ test.describe("Dashboard overview", () => {
     const first = board.body.data.milestones[0].id;
     expect((await callApi(ada.page, "POST", `/api/milestones/${first}/submit/`, { note: "Designs ready." })).status).toBe(200);
     await expect(row(grace.page)).toContainText("Waiting for your check.", { timeout: 20_000 });
+    await expect(row(grace.page)).toContainText("Check the finished milestone.");
     await fitsEveryWidth(grace.page);
-    await attention.getByRole("link", { name: `Check the milestone: ${TITLE}` }).press("Enter");
+    await row(grace.page).getByRole("link", { name: `Check the milestone: ${TITLE}` }).press("Enter");
     await expect(grace.page).toHaveURL(new RegExp(`/projects/${projectId}/milestones$`), { timeout: 20_000 });
     expect((await callApi(grace.page, "POST", `/api/milestones/${first}/approve/`, {})).status).toBe(200);
     await grace.page.goto("/dashboard");
@@ -239,6 +246,7 @@ test.describe("Dashboard overview", () => {
     );
     await ada.page.goto("/dashboard");
     await expect(row(ada.page).getByText("Team Lead", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(row(ada.page).getByText("What to do next")).toHaveCount(0);
     const teamTab = overview(ada.page).getByRole("tab", { name: "Team chats, 1 unread" });
     await expect(teamTab).toBeVisible();
     await fitsEveryWidth(ada.page);

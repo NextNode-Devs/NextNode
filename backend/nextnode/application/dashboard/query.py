@@ -27,9 +27,11 @@ from nextnode.application.dashboard.dto import (
 )
 from nextnode.application.hiring.queries import MyLeadCandidacyView
 from nextnode.application.milestones.ports import MilestoneStore
+from nextnode.application.payments.ports import PaymentRepository
 from nextnode.application.ports import Actor
+from nextnode.application.projects.dto import needs_lead
 from nextnode.application.projects.ports import ProjectRecord, ProjectRepository
-from nextnode.application.start_gate.ports import DepositStatusReader, OfferRepository
+from nextnode.application.start_gate.ports import OfferRepository
 from nextnode.application.teams.queries import MyCandidacyView
 from nextnode.application.teams.replacement_ports import FormerSeat
 from nextnode.domain.accounts import Role
@@ -59,7 +61,7 @@ class GetDashboard:
         projects: ProjectRepository,
         offers: OfferRepository,
         milestones: MilestoneStore,
-        deposits: DepositStatusReader,
+        payments: PaymentRepository,
         activity: ActivityCheckReader,
         team_candidacies: Callable[[Actor], list[MyCandidacyView]],
         lead_candidacies: Callable[[Actor], list[MyLeadCandidacyView]],
@@ -70,7 +72,7 @@ class GetDashboard:
         self._projects = projects
         self._offers = offers
         self._milestones = milestones
-        self._deposits = deposits
+        self._payments = payments
         self._activity = activity
         self._team_candidacies = team_candidacies
         self._lead_candidacies = lead_candidacies
@@ -115,7 +117,9 @@ class GetDashboard:
         p = record.project
         assert p.id is not None
         brief = ProjectBrief(p.id, p.kind.value, p.status.value, p.details.title)
-        return DashboardProjectView(brief, self._role(record, me), True, self._progress(record), None)
+        return DashboardProjectView(
+            brief, self._role(record, me), True, self._progress(record), None, needs_lead(record)
+        )
 
     def _progress(self, record: ProjectRecord) -> ProgressView | None:
         p = record.project
@@ -127,8 +131,7 @@ class GetDashboard:
             return None
         done = sum(1 for m in plan if m.status is MilestoneStatus.COMPLETED)
         upcoming = next((m for m in plan if m.status is not MilestoneStatus.COMPLETED), None)
-        deposit = self._deposits.execute(p.id)
-        paid = (deposit.amount_cents or 0) if deposit.confirmed else 0
+        paid = sum(x.amount_cents for x in self._payments.for_project(p.id) if x.counts_as_paid)
         return ProgressView(
             milestones_done=done,
             milestones_total=len(plan),

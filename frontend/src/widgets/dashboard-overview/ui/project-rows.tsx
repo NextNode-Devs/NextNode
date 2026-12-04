@@ -1,18 +1,20 @@
 import { FolderOpenIcon, LockIcon, MegaphoneIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PROJECT_ROLE_LABEL, projectHref, ProjectRoleBadge, StatusBadge } from "@/entities/project";
+import { PROJECT_ROLE_LABEL, projectHref, ProjectRoleBadge, StatusBadge, type AttentionItem } from "@/entities/project";
 import { UPDATE_AUTHOR_ROLE_LABEL } from "@/entities/project-update";
 import { formatMessageTime } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/shadcn/button";
 
+import { clientNextStep } from "../model/next-step";
 import type { OverviewProject, RoleFilter } from "../model/overview";
+import { NextStepLine } from "./next-step-line";
 import { ProjectProgress } from "./project-progress";
 
-type Props = { projects: OverviewProject[]; filter: RoleFilter };
+type Props = { projects: OverviewProject[]; attention: AttentionItem[]; filter: RoleFilter };
 
-/** Every project with the viewer's role on it, its progress and its latest update. */
-export function ProjectRows({ projects, filter }: Props) {
+/** Every project with the viewer's role on it, what a client does next, its progress and its latest update. */
+export function ProjectRows({ projects, attention, filter }: Props) {
   if (projects.length === 0) {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -34,18 +36,21 @@ export function ProjectRows({ projects, filter }: Props) {
               <StatusBadge status={item.project.status} />
             </span>
           </div>
-          {item.has_access ? <Accessible item={item} /> : <NoAccess />}
+          {item.has_access ? <Accessible item={item} attention={attention} /> : <NoAccess />}
         </li>
       ))}
     </ul>
   );
 }
 
-function Accessible({ item }: { item: OverviewProject }) {
+function Accessible({ item, attention }: { item: OverviewProject; attention: AttentionItem[] }) {
   const { project, progress, latest_update: update } = item;
   return (
     <>
-      {progress ? <ProjectProgress progress={progress} role={item.role} projectTitle={project.title} /> : null}
+      {item.role === "client" ? <NextStepLine step={clientNextStep(item, attention)} projectTitle={project.title} /> : null}
+      {progress ? (
+        <ProjectProgress progress={progress} role={item.role} status={project.status} projectTitle={project.title} />
+      ) : null}
       {update ? (
         <p className="flex items-start gap-2 text-sm">
           <MegaphoneIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
