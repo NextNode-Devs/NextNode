@@ -253,6 +253,12 @@ Not in Track A (owned elsewhere):
     developers see neither. No backend.
 - the client wording pass on her own screens (workspace tabs, confidential,
   search, locked tabs)
+  - **Built (wording part):** the B7 glossary terms found on Isabella's
+    screens, for clients only: "Tech stack" → "Tools and languages" (brief
+    form and its messages, project overview, project search filter and cards),
+    and "Under review" → "Waiting for your check" (Updates tab). Developers
+    keep the technical words. The other glossary terms don't appear on her
+    screens.
 
 **NN-52 · Jobs**. Kai. Trace: Q2 (in scope, Team Lead, 28 Nov).
 - a "Jobs" tab in the navigation. **Clients post** small tasks; developers

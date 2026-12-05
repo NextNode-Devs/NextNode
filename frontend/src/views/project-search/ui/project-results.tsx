@@ -9,14 +9,23 @@ import { Button } from "@/shared/ui/shadcn/button";
 const href = (filters: ProjectFilters) => `/projects${projectQuery(filters)}`;
 
 /** One page of results, with the empty states and the way between pages. */
-export function ProjectResults({ filters, page }: { filters: ProjectFilters; page: ProjectPage }) {
+export function ProjectResults({
+  filters,
+  page,
+  forClient = false,
+}: {
+  filters: ProjectFilters;
+  page: ProjectPage;
+  /** The viewer is a client: client wording (NN-50). */
+  forClient?: boolean;
+}) {
   const filtered = hasProjectFilters(filters);
   if (page.total === 0) {
     return filtered ? (
       <StateCard
         icon={<SearchXIcon aria-hidden />}
         title="No projects match these filters"
-        message="Try fewer technologies, another kind, or turn off a filter."
+        message={`Try fewer ${forClient ? "tools or languages" : "technologies"}, another kind, or turn off a filter.`}
         action={
           <Button asChild variant="outline">
             <Link href="/projects">Clear filters</Link>
@@ -65,7 +74,7 @@ export function ProjectResults({ filters, page }: { filters: ProjectFilters; pag
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {page.results.map((project) => (
           <li key={project.id}>
-            <ProjectCard project={project} />
+            <ProjectCard project={project} forClient={forClient} />
           </li>
         ))}
       </ul>
