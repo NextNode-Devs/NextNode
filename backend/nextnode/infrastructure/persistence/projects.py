@@ -29,6 +29,7 @@ from nextnode.infrastructure.persistence.models import (
     TeamMembershipModel,
     TeamModel,
 )
+from nextnode.infrastructure.persistence.phase3_models import HandoverModel
 
 APPROVED = TeamMembershipModel.Status.APPROVED
 LEAD = TeamMembershipModel.Role.LEAD
@@ -51,7 +52,13 @@ def _rows() -> QuerySet[ProjectModel]:
         ProjectModel.objects.filter(deleted_at__isnull=True)
         .select_related("owner", "team")
         .prefetch_related("tech_stack", _approved_memberships())
+        .annotate(handed_over=_handed_over())
     )
+
+
+def _handed_over() -> Exists:
+    """NN-45: the client accepted a handover of this project (NN-43)."""
+    return Exists(HandoverModel.objects.filter(project=OuterRef("pk"), status="accepted"))
 
 
 def _to_record(row: ProjectModel) -> ProjectRecord:
@@ -92,7 +99,12 @@ def _to_record(row: ProjectModel) -> ProjectRecord:
         assistant_lead_account_id=assistant.account_id if assistant else None,
         junior_spots=team_row.junior_spots,
     )
-    return ProjectRecord(project, team, row.owner.display_name, lead.account.display_name if lead else None)
+    handed_over = getattr(row, "handed_over", None)
+    if handed_over is None:  # not annotated (a fresh row after a save)
+        handed_over = HandoverModel.objects.filter(project_id=row.id, status="accepted").exists()
+    return ProjectRecord(
+        project, team, row.owner.display_name, lead.account.display_name if lead else None, handed_over
+    )
 
 
 def _set_details(row: ProjectModel, details: ProjectDetails) -> None:

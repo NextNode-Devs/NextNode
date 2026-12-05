@@ -109,7 +109,8 @@ class ProposeProjectIdea:
 
 class EditProject:
     """Only the owner, only while ``Posted`` and (client projects) before a Lead
-    is hired; otherwise 409 with the reason."""
+    is hired, unless the project came to the client through a handover with its
+    Lead (NN-45); otherwise 409 with the reason."""
 
     def __init__(self, deps: ProjectDeps) -> None:
         self._d = deps
@@ -124,7 +125,7 @@ class EditProject:
             project = record.project
             # Ownership and state are checked before the fields, so the reason
             # a non-owner or a locked project is refused is never a typo.
-            project.edit(actor.account_id, project.details, has_lead=record.team.lead_account_id is not None)
+            project.edit(actor.account_id, project.details, has_lead=record.brief_locked_by_lead)
             details = self._d.details(project.kind, command)
-            edited = project.edit(actor.account_id, details, has_lead=record.team.lead_account_id is not None)
+            edited = project.edit(actor.account_id, details, has_lead=record.brief_locked_by_lead)
             return self._d.view(self._d.projects.save(edited), actor)
