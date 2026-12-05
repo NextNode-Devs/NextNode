@@ -105,4 +105,12 @@ export const STATUS_LABEL: Record<ProjectStatus, string> = {
   Closed: "Closed",
 };
 
+/**
+ * "Tech stack" in the words each side uses (NN-50, glossary B7): clients read
+ * "Tools and languages"; developers keep the technical term.
+ */
+export function techStackLabel(forClient: boolean): string {
+  return forClient ? "Tools and languages" : "Tech stack";
+}
+
 export const projectHref = (id: number) => `/projects/${id}`;

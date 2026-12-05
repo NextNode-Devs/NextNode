@@ -1,12 +1,12 @@
 import { CalendarIcon } from "lucide-react";
 
-import { ProposedBudget, TechStack, type Project } from "@/entities/project";
+import { ProposedBudget, TechStack, techStackLabel, type Project } from "@/entities/project";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 import { Separator } from "@/shared/ui/shadcn/separator";
 
 /** What the owner wrote: scope, stack, target date and (client projects only) the proposed budget. */
-export function ProjectBrief({ project }: { project: Project }) {
+export function ProjectBrief({ project, forClient }: { project: Project; forClient: boolean }) {
   return (
     <Card>
       <CardHeader>
@@ -19,9 +19,9 @@ export function ProjectBrief({ project }: { project: Project }) {
         <Separator />
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <dt className="text-muted-foreground">Tech stack</dt>
+            <dt className="text-muted-foreground">{techStackLabel(forClient)}</dt>
             <dd>
-              <TechStack tech={project.tech_stack} />
+              <TechStack tech={project.tech_stack} forClient={forClient} />
             </dd>
           </div>
           <div className="space-y-1">

@@ -1,7 +1,7 @@
 import { formatMoney } from "@/shared/lib/format-money";
 import { Badge } from "@/shared/ui/shadcn/badge";
 
-import { KIND_LABEL, STATUS_LABEL, type ProjectKind, type ProjectStatus, type Skill } from "../model/project";
+import { KIND_LABEL, STATUS_LABEL, techStackLabel, type ProjectKind, type ProjectStatus, type Skill } from "../model/project";
 
 export function KindBadge({ kind }: { kind: ProjectKind }) {
   return <Badge variant={kind === "client" ? "secondary" : "outline"}>{KIND_LABEL[kind]}</Badge>;
@@ -21,9 +21,10 @@ export function ProposedBudget({ cents }: { cents: number }) {
   );
 }
 
-export function TechStack({ tech, label = "Tech stack" }: { tech: Skill[]; label?: string }) {
+/** The project's technologies as tags; `forClient` names the list in a client's words (NN-50). */
+export function TechStack({ tech, forClient = false }: { tech: Skill[]; forClient?: boolean }) {
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-1.5">
+    <ul aria-label={techStackLabel(forClient)} className="flex flex-wrap gap-1.5">
       {tech.map((skill) => (
         <li key={skill.key}>
           <Badge variant="secondary" className="font-normal">

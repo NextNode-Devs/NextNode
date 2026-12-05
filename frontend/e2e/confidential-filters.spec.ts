@@ -110,8 +110,8 @@ test.describe("Confidential briefs and developer filters", () => {
     await hydrated(page);
     await page.getByLabel(/^Title/).fill("Confidential studio app");
     await page.getByLabel(/^Scope/).fill("A booking app for a small yoga studio, with payments later.");
-    await page.getByRole("combobox", { name: /^Tech stack/ }).fill("React");
-    await page.getByRole("combobox", { name: /^Tech stack/ }).press("Enter");
+    await page.getByRole("combobox", { name: /^Tools and languages/ }).fill("React");
+    await page.getByRole("combobox", { name: /^Tools and languages/ }).press("Enter");
     await page.getByLabel(/^Target delivery date/).fill(nextYear);
     await page.getByLabel(/^Proposed budget/).fill("2,500");
 
@@ -133,8 +133,17 @@ test.describe("Confidential briefs and developer filters", () => {
     await expect(card.getByText("To be defined")).toHaveCount(2);
     await expect(card.getByText("These terms need legal review.")).toBeVisible();
     await expect(page.getByText("Confidential", { exact: true })).toHaveCount(0); // no badge: projects don't store it yet
+    // NN-50 client wording (glossary B7): the client reads "Tools and languages", never "Tech stack".
+    await expect(page.getByText("Tools and languages", { exact: true })).toBeVisible();
+    await expect(page.getByText("Tech stack")).toHaveCount(0);
     await noSidewaysScroll(page);
     await shot(page, "project-page");
+
+    // The project search speaks the client's words too.
+    await page.goto("/projects");
+    await hydrated(page);
+    await expect(page.getByRole("combobox", { name: /^Tools and languages/ })).toBeVisible();
+    await expect(page.getByText("Tech stack")).toHaveCount(0);
     expect(grace.problems).toEqual([]);
   });
 

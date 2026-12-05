@@ -9,6 +9,7 @@ import {
   NO_PROJECT_FILTERS,
   normalizeTech,
   projectQuery,
+  techStackLabel,
   type ProjectFilters as Filters,
   type ProjectKind,
 } from "@/entities/project";
@@ -25,8 +26,9 @@ const KINDS: { value: ProjectKind | null; label: string }[] = [
 /**
  * The search's filters. Every change goes into the URL at once, so the address
  * bar always reproduces the view: share it, reload it, or go back.
+ * `forClient` uses the client's words for the tech stack (NN-50).
  */
-export function ProjectFilters({ initial }: { initial: Filters }) {
+export function ProjectFilters({ initial, forClient = false }: { initial: Filters; forClient?: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [current, setCurrent] = useState(initial);
@@ -69,8 +71,8 @@ export function ProjectFilters({ initial }: { initial: Filters }) {
         </fieldset>
         <FormField
           id="project-tech"
-          label="Tech stack"
-          hint="Shows projects using every technology you add."
+          label={techStackLabel(forClient)}
+          hint={`Shows projects using every ${forClient ? "tool or language" : "technology"} you add.`}
           markOptional={false}
         >
           {(aria) => (

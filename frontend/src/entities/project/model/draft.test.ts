@@ -37,6 +37,11 @@ describe("validateDraft", () => {
     ]);
   });
 
+  it("names the tech stack in each side's words (NN-50)", () => {
+    expect(validateDraft("client", EMPTY_DRAFT, TODAY).tech_stack).toBe("Add at least one tool or language.");
+    expect(validateDraft("developer", EMPTY_DRAFT, TODAY).tech_stack).toBe("Add at least one technology.");
+  });
+
   it("refuses a budget under CAD 1,500.00 on the budget field", () => {
     expect(validateDraft("client", { ...DRAFT, budget: "1499.99" }, TODAY)).toEqual({
       proposed_budget_cents: "Must be at least CAD 1,500.00.",

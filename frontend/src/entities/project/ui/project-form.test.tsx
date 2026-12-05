@@ -30,7 +30,8 @@ async function fill(kind: ProjectKind) {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText(/^Title/), "Booking app");
   await user.type(screen.getByLabelText(kind === "client" ? /^Scope/ : /^Description/), "A booking app for a yoga studio.");
-  await user.type(screen.getByLabelText(/^Tech stack/), "React");
+  // A client's brief says "Tools and languages"; a developer's idea keeps "Tech stack" (NN-50).
+  await user.type(screen.getByLabelText(kind === "client" ? /^Tools and languages/ : /^Tech stack/), "React");
   await user.type(screen.getByLabelText(/^Target delivery date/), "2099-01-01");
   return user;
 }
@@ -68,6 +69,19 @@ describe("ProjectForm", () => {
     show("developer");
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.queryByText("To be defined")).not.toBeInTheDocument();
+  });
+
+  it("asks a client for tools and languages, and a developer for the tech stack (NN-50)", () => {
+    show("client");
+    expect(screen.getByLabelText(/^Tools and languages/)).toBeInTheDocument();
+    expect(screen.getByText("Type a tool or language and press Enter, e.g. React.")).toBeInTheDocument();
+    expect(screen.queryByText(/Tech stack/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the technical words on a developer idea (NN-50)", () => {
+    show("developer");
+    expect(screen.getByLabelText(/^Tech stack/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tools and languages/)).not.toBeInTheDocument();
   });
 
   it("never shows a budget field for a developer idea", () => {

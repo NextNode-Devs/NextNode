@@ -76,6 +76,15 @@ export const MILESTONE_STATUS_LABEL: Record<MilestoneStatus, string> = {
   completed: "Completed",
 };
 
+/**
+ * Where a client reads a status differently (NN-50, glossary B7): the
+ * milestone is waiting for the client to check it. Screens opt in.
+ */
+export const CLIENT_MILESTONE_STATUS_LABEL: Record<MilestoneStatus, string> = {
+  ...MILESTONE_STATUS_LABEL,
+  under_review: "Waiting for your check",
+};
+
 export function milestonesTotalCents(milestones: readonly Pick<Milestone, "amount_cents">[]): number {
   return milestones.reduce((sum, item) => sum + item.amount_cents, 0);
 }

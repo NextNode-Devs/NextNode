@@ -31,6 +31,7 @@ export {
   PROJECT_LIMITS,
   projectHref,
   STATUS_LABEL,
+  techStackLabel,
   type MyProject,
   type Person,
   type Project,

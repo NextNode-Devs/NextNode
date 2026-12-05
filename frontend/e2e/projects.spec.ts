@@ -76,8 +76,9 @@ const nextYear = `${new Date().getFullYear() + 1}-06-01`;
 async function fillProject(page: Page, title: string, tech: string) {
   await page.getByLabel(/^Title/).fill(title);
   await page.getByLabel(/^(Scope|Description)/).fill("A booking app for a small yoga studio, with payments later.");
-  await page.getByRole("combobox", { name: /^Tech stack/ }).fill(tech);
-  await page.getByRole("combobox", { name: /^Tech stack/ }).press("Enter");
+  // A client's brief says "Tools and languages"; a developer's idea keeps "Tech stack" (NN-50).
+  await page.getByRole("combobox", { name: /^(Tools and languages|Tech stack)/ }).fill(tech);
+  await page.getByRole("combobox", { name: /^(Tools and languages|Tech stack)/ }).press("Enter");
   await page.getByLabel(/^Target delivery date/).fill(nextYear);
 }
 
@@ -165,6 +166,8 @@ test.describe("projects", () => {
     await ada.page.getByRole("link", { name: "Studio booking app" }).click();
     await expect(ada.page).toHaveURL(briefUrl);
     await expect(ada.page.getByRole("button", { name: "Apply to lead" })).toBeVisible();
+    // NN-50: a developer keeps the technical word on the client's project.
+    await expect(ada.page.getByRole("term").filter({ hasText: /^Tech stack$/ })).toBeVisible();
     await expect(ada.page.getByText("Requirement documents", { exact: true })).toHaveCount(0); // private
     await expect(ada.page.getByRole("link", { name: "Edit" })).toHaveCount(0);
 

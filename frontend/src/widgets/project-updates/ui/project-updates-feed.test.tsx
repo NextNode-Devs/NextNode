@@ -19,6 +19,15 @@ describe("ProjectUpdatesFeed", () => {
     expect(within(latest).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("tells the client a milestone is waiting for their check (NN-50)", () => {
+    render(
+      <ProjectUpdatesFeed updates={SAMPLE_PROJECT_UPDATES} milestones={SAMPLE_MILESTONES} chatHref={null} forClient />,
+    );
+    const latest = screen.getByRole("region", { name: /Milestone 2/ });
+    expect(within(latest).getByText("Waiting for your check")).toBeInTheDocument();
+    expect(screen.queryByText("Under review")).not.toBeInTheDocument();
+  });
+
   it("folds older groups behind 'Show earlier updates'", () => {
     render(<ProjectUpdatesFeed updates={SAMPLE_PROJECT_UPDATES} milestones={SAMPLE_MILESTONES} chatHref={null} />);
     expect(screen.getByText("Show 1 earlier update")).toBeInTheDocument();

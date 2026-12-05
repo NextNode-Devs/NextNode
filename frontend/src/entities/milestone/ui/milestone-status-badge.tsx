@@ -1,6 +1,6 @@
 import { Badge } from "@/shared/ui/shadcn/badge";
 
-import { MILESTONE_STATUS_LABEL, type MilestoneStatus } from "../model/milestone";
+import { CLIENT_MILESTONE_STATUS_LABEL, MILESTONE_STATUS_LABEL, type MilestoneStatus } from "../model/milestone";
 
 const VARIANT: Record<MilestoneStatus, "outline" | "secondary" | "default"> = {
   pending_deposit: "outline",
@@ -10,7 +10,11 @@ const VARIANT: Record<MilestoneStatus, "outline" | "secondary" | "default"> = {
   completed: "default",
 };
 
-/** A milestone's work status, in words (never colour alone). */
-export function MilestoneStatusBadge({ status }: { status: MilestoneStatus }) {
-  return <Badge variant={VARIANT[status]}>{MILESTONE_STATUS_LABEL[status]}</Badge>;
+/**
+ * A milestone's work status, in words (never colour alone). `forClient` uses
+ * the client wording (NN-50); screens that don't pass it are unchanged.
+ */
+export function MilestoneStatusBadge({ status, forClient = false }: { status: MilestoneStatus; forClient?: boolean }) {
+  const label = (forClient ? CLIENT_MILESTONE_STATUS_LABEL : MILESTONE_STATUS_LABEL)[status];
+  return <Badge variant={VARIANT[status]}>{label}</Badge>;
 }
