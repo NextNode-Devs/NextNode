@@ -15,6 +15,8 @@ type Props = {
   /** The project's milestones, to title each group. */
   milestones: readonly Milestone[];
   chatHref: string | null;
+  /** The viewer is the client: milestone statuses in the client's words (NN-50). */
+  forClient?: boolean;
 };
 
 /** Groups shown before "Show earlier updates". */
@@ -40,12 +42,14 @@ function Post({ update }: { update: ProjectUpdate }) {
   );
 }
 
-function Group({ group, milestones }: { group: UpdateGroup; milestones: readonly Milestone[] }) {
+type GroupProps = { group: UpdateGroup; milestones: readonly Milestone[]; forClient: boolean };
+
+function Group({ group, milestones, forClient }: GroupProps) {
   const milestone = milestones.find((m) => m.sequence === group.milestone_sequence);
   const headingId = `updates-${group.milestone_sequence ?? "before"}`;
   return (
     <section aria-labelledby={headingId}>
-      <SectionRule id={headingId} aside={milestone ? <MilestoneStatusBadge status={milestone.status} /> : null}>
+      <SectionRule id={headingId} aside={milestone ? <MilestoneStatusBadge status={milestone.status} forClient={forClient} /> : null}>
         {group.milestone_sequence === null
           ? "Before work started"
           : `Milestone ${group.milestone_sequence}${milestone ? ` · ${milestone.title}` : ""}`}
@@ -60,7 +64,7 @@ function Group({ group, milestones }: { group: UpdateGroup; milestones: readonly
 }
 
 /** The workspace's updates feed, grouped by milestone, newest first, with the box to post. */
-export function ProjectUpdatesFeed({ updates, milestones, chatHref }: Props) {
+export function ProjectUpdatesFeed({ updates, milestones, chatHref, forClient = false }: Props) {
   const groups = groupUpdatesByMilestone(updates);
   const shown = groups.slice(0, OPEN_GROUPS);
   const earlier = groups.slice(OPEN_GROUPS);
@@ -97,7 +101,7 @@ export function ProjectUpdatesFeed({ updates, milestones, chatHref }: Props) {
           </div>
         ) : null}
         {shown.map((group) => (
-          <Group key={group.milestone_sequence ?? "before"} group={group} milestones={milestones} />
+          <Group key={group.milestone_sequence ?? "before"} group={group} milestones={milestones} forClient={forClient} />
         ))}
         {earlier.length > 0 ? (
           <details className="mt-3">
@@ -105,7 +109,7 @@ export function ProjectUpdatesFeed({ updates, milestones, chatHref }: Props) {
               Show {earlierCount} earlier {earlierCount === 1 ? "update" : "updates"}
             </summary>
             {earlier.map((group) => (
-              <Group key={group.milestone_sequence ?? "before"} group={group} milestones={milestones} />
+              <Group key={group.milestone_sequence ?? "before"} group={group} milestones={milestones} forClient={forClient} />
             ))}
           </details>
         ) : null}

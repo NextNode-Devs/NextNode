@@ -21,6 +21,20 @@ const card = (overrides: Partial<ProjectCardData> = {}): ProjectCardData => ({
   ...overrides,
 });
 
+describe("ProjectCard wording (NN-50)", () => {
+  const tech = [{ key: "react", label: "React" }];
+
+  it("names the tags in a client's words for a client", () => {
+    render(<ProjectCard project={card({ tech_stack: tech })} forClient />);
+    expect(screen.getByRole("list", { name: "Tools and languages" })).toBeInTheDocument();
+  });
+
+  it("keeps the technical words for everyone else", () => {
+    render(<ProjectCard project={card({ tech_stack: tech })} />);
+    expect(screen.getByRole("list", { name: "Tech stack" })).toBeInTheDocument();
+  });
+});
+
 describe("ProjectCard stars (NN-44)", () => {
   it("shows the client star count on developer projects", () => {
     render(<ProjectCard project={card()} />);

@@ -128,6 +128,7 @@ export function UpdatesTab({ project, now }: TabProps & { now: string }) {
             updates={SAMPLE_PROJECT_UPDATES}
             milestones={SAMPLE_MILESTONES}
             chatHref={onTeam ? `/projects/${project.id}/chat` : null}
+            forClient={project.viewer.is_owner}
           />
         }
         aside={<NextMeetingCard links={SAMPLE_VIDEO_LINKS} now={now} allLinksHref={`/projects/${project.id}/meetings`} />}

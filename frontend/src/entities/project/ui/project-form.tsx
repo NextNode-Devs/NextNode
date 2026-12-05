@@ -13,7 +13,7 @@ import { Input } from "@/shared/ui/shadcn/input";
 import { Textarea } from "@/shared/ui/shadcn/textarea";
 
 import { validateDraft, type FieldErrors, type ProjectDraft } from "../model/draft";
-import { PROJECT_LIMITS as L, type ProjectKind } from "../model/project";
+import { PROJECT_LIMITS as L, techStackLabel, type ProjectKind } from "../model/project";
 import { ConfidentialitySection } from "./confidentiality-section";
 
 export type SaveFailure = { message: string; fields: FieldErrors };
@@ -123,9 +123,9 @@ export function ProjectForm(props: Props) {
 
       <FormField
         id="tech_stack"
-        label="Tech stack"
+        label={techStackLabel(kind === "client")}
         required
-        hint="Type a technology and press Enter, e.g. React."
+        hint={`Type a ${kind === "client" ? "tool or language" : "technology"} and press Enter, e.g. React.`}
         error={errors.tech_stack}
       >
         {(aria) => renderTechStack({ ...aria, value: draft.tech_stack, onChange: (tech) => update("tech_stack", tech) })}

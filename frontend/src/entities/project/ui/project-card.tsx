@@ -15,10 +15,12 @@ type Props = {
   /** Extra badge, e.g. the viewer's part in the project on the dashboard. */
   badge?: ReactNode;
   showStatus?: boolean;
+  /** The viewer is a client: client wording (NN-50). */
+  forClient?: boolean;
 };
 
 /** A project in search results and on the dashboard. The title links to the detail page. */
-export function ProjectCard({ project, badge, showStatus = false }: Props) {
+export function ProjectCard({ project, badge, showStatus = false, forClient = false }: Props) {
   // NN-44: client demand, top right; nothing at 0 and never on client briefs.
   const stars = project.kind === "developer" ? cardStarText(project.star_count) : null;
   return (
@@ -43,7 +45,7 @@ export function ProjectCard({ project, badge, showStatus = false }: Props) {
         <p className="text-sm text-muted-foreground">by {project.owner.display_name}</p>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <TechStack tech={project.tech_stack} />
+        <TechStack tech={project.tech_stack} forClient={forClient} />
         {project.proposed_budget_cents !== undefined ? <ProposedBudget cents={project.proposed_budget_cents} /> : null}
       </CardContent>
       <CardFooter className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
