@@ -13,6 +13,7 @@ const project = (id: number, title: string, over: Partial<OverviewProject> = {})
   project: { id, kind: "client", status: "InProgress", title },
   role: "lead",
   has_access: true,
+  needs_lead: false,
   progress: null,
   latest_update: null,
   ...over,
@@ -92,8 +93,9 @@ describe("DashboardOverview", () => {
     expect(bar).toHaveAttribute("aria-valuetext", "1 of 4 milestones done");
     const clinic = rowOf("Clinic booking app");
     expect(clinic).toHaveTextContent("Next: Booking flow (milestone 2), due Feb 1, 2027. Under review.");
-    expect(clinic).toHaveTextContent("Deposit paid: CAD 2,000.00 · Project total: CAD 10,000.00");
+    expect(clinic).toHaveTextContent("Paid: CAD 2,000.00 of CAD 10,000.00 total");
     expect(within(rowOf("Campus marketplace")).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByText("What to do next")).not.toBeInTheDocument(); // clients only
   });
 
   it("tells a client what waits on them in plain words, and when everything is approved", () => {
@@ -103,11 +105,36 @@ describe("DashboardOverview", () => {
     });
     const { unmount } = show(client({ ...PROGRESS, paid_cents: 0 }), "client");
     expect(rowOf("Clinic booking app")).toHaveTextContent("Waiting for your check.");
-    expect(rowOf("Clinic booking app")).toHaveTextContent("Deposit not paid yet");
+    expect(rowOf("Clinic booking app")).toHaveTextContent("Paid: CAD 0.00 of CAD 10,000.00 total");
     expect(screen.queryByRole("group", { name: "Show projects where I'm" })).not.toBeInTheDocument();
     unmount();
     show(client({ ...PROGRESS, milestones_done: 4, next_milestone: null }), "client");
     expect(rowOf("Clinic booking app")).toHaveTextContent("Every milestone is approved.");
+  });
+
+  it("gives a client one next step per project, linked when it's their turn", () => {
+    const review: OverviewData["attention"][number] = {
+      id: "milestone-2",
+      kind: "review_milestone",
+      project_id: 4,
+      project_title: "Clinic booking app",
+      role: "client",
+      text: "Milestone 2, Booking flow, is ready for your check.",
+      action_label: "Check the milestone",
+      link: "/projects/4/milestones",
+    };
+    const projects = [
+      project(4, "Clinic booking app", { role: "client", progress: PROGRESS }),
+      project(5, "Campus marketplace", { role: "client", progress: PROGRESS, project: { id: 5, kind: "client", status: "Closed", title: "Campus marketplace" } }),
+    ];
+    show({ ok: true, data: { ...DATA, projects, attention: [review] } }, "client");
+    const clinic = rowOf("Clinic booking app");
+    expect(clinic).toHaveTextContent("What to do nextCheck the finished milestone.");
+    expect(within(clinic).getByRole("link", { name: "Check the milestone: Clinic booking app" })).toHaveAttribute("href", "/projects/4/milestones");
+    const cancelled = rowOf("Campus marketplace");
+    expect(cancelled).toHaveTextContent("This project was cancelled, so nothing more is due.");
+    expect(cancelled).not.toHaveTextContent("Next: Booking flow");
+    expect(within(cancelled).getAllByRole("link")).toHaveLength(1); // only "Open project"
   });
 
   it("shows a project the viewer left, with no way in", () => {

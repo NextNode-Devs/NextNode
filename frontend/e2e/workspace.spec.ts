@@ -142,6 +142,9 @@ test.describe("Workspace tabs", () => {
 
     await tabs.getByRole("link", { name: "Updates" }).click();
     await expect(grace.page.getByRole("heading", { name: /^Milestone 2/ })).toBeVisible({ timeout: 20_000 });
+    // NN-50 client wording (glossary B7): the milestone the client has to check says so.
+    await expect(grace.page.getByText("Waiting for your check")).toBeVisible();
+    await expect(grace.page.getByText("Under review")).toHaveCount(0);
     await hydrated(grace.page);
     await grace.page.getByRole("button", { name: "Post" }).click();
     await expect(grace.page.getByText("Write something before posting.")).toBeVisible();

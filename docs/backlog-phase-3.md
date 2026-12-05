@@ -228,6 +228,12 @@ Not in Track A (owned elsewhere):
   by invite links and NN-47
 - the bell renders `interest_request`, `handover_offered`,
   `feature_change` notifications
+  - **Built:** the dashboard shows "paid of total" and one "What to do next"
+    line per client project (`widgets/dashboard-overview/model/next-step.ts`).
+    `GET /api/dashboard/` gained `needs_lead`, and `paid_cents` now counts the
+    deposit and the final payment, less a refund Stripe confirmed. **For
+    NN-47:** use `CopyLinkButton` from `shared/ui/molecules/copy-link-button`.
+    `feature_change` is ready in the bell; no backend code sends it yet.
 
 **NN-50 · First-time guide and client wording**. Isabella. Trace: Q3.
 - a short, dismissible "How NextNode works" guide for first-time clients, with
@@ -247,6 +253,12 @@ Not in Track A (owned elsewhere):
     developers see neither. No backend.
 - the client wording pass on her own screens (workspace tabs, confidential,
   search, locked tabs)
+  - **Built (wording part):** the B7 glossary terms found on Isabella's
+    screens, for clients only: "Tech stack" → "Tools and languages" (brief
+    form and its messages, project overview, project search filter and cards),
+    and "Under review" → "Waiting for your check" (Updates tab). Developers
+    keep the technical words. The other glossary terms don't appear on her
+    screens.
 
 **NN-52 · Jobs**. Kai. Trace: Q2 (in scope, Team Lead, 28 Nov).
 - a "Jobs" tab in the navigation. **Clients post** small tasks; developers

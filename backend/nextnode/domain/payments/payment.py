@@ -93,6 +93,11 @@ class Payment:
             raise InvalidStateTransitionError(f"A {self.status} payment cannot fail.")
         self.status = PaymentStatus.FAILED
 
+    @property
+    def counts_as_paid(self) -> bool:
+        """Confirmed by Stripe and not given back. A refund counts once Stripe confirms it."""
+        return self.status is PaymentStatus.COMPLETED and self.refund_status is not RefundStatus.REFUNDED
+
     # --- refunds (A11) ------------------------------------------------------------------------
 
     def refund_amount(self) -> int:

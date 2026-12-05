@@ -189,7 +189,7 @@ async function ProjectScreen({ projectId, notice }: Props) {
               <ProjectStartStatus project={project} />
             </Suspense>
           ) : null}
-          <ProjectBrief project={project} />
+          <ProjectBrief project={project} forClient={me.role === "client"} />
           {project.kind === "client" && project.viewer.can_read_documents ? (
             <RequirementDocuments projectId={project.id} canUpload={project.viewer.can_upload_documents} />
           ) : null}

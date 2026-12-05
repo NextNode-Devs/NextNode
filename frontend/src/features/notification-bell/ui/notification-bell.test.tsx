@@ -66,6 +66,25 @@ describe("NotificationBell", () => {
     expect(api.get).toHaveBeenCalledWith("/api/notifications/");
   });
 
+  it("lists an interest request, a handover and a feature change, each linked to its page", async () => {
+    api.get.mockResolvedValue(
+      page([
+        item(3, { kind: "feature_change", title: "A feature changed", link: "/projects/4" }),
+        item(2, { kind: "handover_offered", title: "Pet finder is ready to hand over to you", link: "/conversations/c1" }),
+        item(1, { kind: "interest_request", category: "hiring", title: "Grace is interested in Pet finder", link: "/projects/9" }),
+      ]),
+    );
+    render(<NotificationBell />);
+    const { dropdown } = await openBell("Notifications, 3 unread");
+    for (const [name, href] of [
+      [/A feature changed/, "/projects/4"],
+      [/Pet finder is ready to hand over to you/, "/conversations/c1"],
+      [/Grace is interested in Pet finder/, "/projects/9"],
+    ] as const) {
+      expect(within(dropdown).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
   it("opens with the keyboard, lists the newest first, and Esc returns focus to the bell", async () => {
     const user = userEvent.setup();
     api.get.mockResolvedValue(page([item(3), item(2, { read: true })]));

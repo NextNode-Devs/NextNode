@@ -63,8 +63,10 @@ export function validateDraft(kind: ProjectKind, draft: ProjectDraft, today: str
   if (description.length < L.descriptionMin || description.length > L.description) {
     errors.description = `Use ${L.descriptionMin} to ${String(L.description).replace(/\B(?=(\d{3})+$)/g, ",")} characters.`;
   }
-  if (draft.tech_stack.length === 0) errors.tech_stack = "Add at least one technology.";
-  else if (draft.tech_stack.length > L.techStack) errors.tech_stack = `Add at most ${L.techStack} technologies.`;
+  // A client's brief uses the client's words for the tech stack (NN-50, glossary B7).
+  const [one, many] = kind === "client" ? ["tool or language", "tools or languages"] : ["technology", "technologies"];
+  if (draft.tech_stack.length === 0) errors.tech_stack = `Add at least one ${one}.`;
+  else if (draft.tech_stack.length > L.techStack) errors.tech_stack = `Add at most ${L.techStack} ${many}.`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.target_delivery_date)) {
     errors.target_delivery_date = "Choose a target delivery date.";
   } else if (draft.target_delivery_date <= today) {

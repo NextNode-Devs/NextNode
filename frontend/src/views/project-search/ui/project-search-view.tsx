@@ -43,12 +43,18 @@ export function ProjectSearchView({ searchParams }: { searchParams: Promise<Sear
   );
 }
 
+/** Clients read the client wording (NN-50, glossary B7); everyone else the technical words. */
+async function viewerIsClient(): Promise<boolean> {
+  const route = routeFor(await getViewer());
+  return route.kind === "dashboard" && route.viewer.account.role === "client";
+}
+
 async function Search({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const filters = parseProjectParams(await searchParams);
   const query = projectQuery(filters);
   return (
     <>
-      <ProjectFilters initial={filters} />
+      <ProjectFilters initial={filters} forClient={await viewerIsClient()} />
       <Suspense key={query} fallback={<LoadingCards count={6} label="Loading projects" />}>
         <Results filters={filters} path={`/projects${query}`} />
       </Suspense>
@@ -64,5 +70,6 @@ async function Results({ filters, path }: { filters: Filters; path: string }) {
 
   const result = await searchProjects(authedServerApi, filters);
   if (!result.ok) return <LoadError title="We couldn't load projects" message={result.error.message} />;
-  return <ProjectResults filters={filters} page={result.data} />;
+  const forClient = route.viewer.account.role === "client";
+  return <ProjectResults filters={filters} page={result.data} forClient={forClient} />;
 }

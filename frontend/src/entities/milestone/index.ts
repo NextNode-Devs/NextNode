@@ -3,6 +3,7 @@ export {
   isDepositPercentOption,
   isDepositReleaseChoice,
   MILESTONE_RULES,
+  CLIENT_MILESTONE_STATUS_LABEL,
   MILESTONE_STATUS_LABEL,
   milestoneScheduleProblems,
   milestonesTotalCents,

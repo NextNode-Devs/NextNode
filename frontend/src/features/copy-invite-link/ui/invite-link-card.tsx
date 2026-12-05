@@ -1,18 +1,18 @@
 "use client";
 
-import { CopyIcon, EyeIcon, Link2OffIcon, TriangleAlertIcon } from "lucide-react";
+import { EyeIcon, Link2OffIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 
 import { describeInviteLink, InviteLinkStatusBadge, inviteLinkPath, type InviteLink } from "@/entities/invite-link";
-import { toast, underConstruction } from "@/shared/lib/toast";
+import { underConstruction } from "@/shared/lib/toast";
 import { useHydrated } from "@/shared/lib/use-hydrated";
+import { CopyLinkButton } from "@/shared/ui/molecules/copy-link-button";
 import { PrototypeBadge } from "@/shared/ui/molecules/prototype-badge";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 import { Input } from "@/shared/ui/shadcn/input";
 
-import { copyText } from "../model/copy-text";
 import { CreateLinkDialog } from "./create-link-dialog";
 
 type Props = {
@@ -38,15 +38,9 @@ export function InviteLinkCard({ links, now }: Props) {
   const urlOf = (link: InviteLink) =>
     hydrated ? `${window.location.origin}${inviteLinkPath(link.token)}` : inviteLinkPath(link.token);
 
-  const copy = async (link: InviteLink) => {
-    const ok = await copyText(urlOf(link));
-    setCopyFailed(!ok);
-    if (ok) {
-      toast({ title: "Invite link copied", description: `It works once. ${describeInviteLink(link, now)}.`, tone: "success" });
-    } else {
-      toast({ title: "Couldn't copy the link", description: "Select the link and copy it yourself.", tone: "error" });
-      input.current?.select();
-    }
+  const onCopyResult = (copied: boolean) => {
+    setCopyFailed(!copied);
+    if (!copied) input.current?.select();
   };
 
   return (
@@ -82,10 +76,13 @@ export function InviteLinkCard({ links, now }: Props) {
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => void copy(active)}>
-                <CopyIcon aria-hidden data-icon="inline-start" />
-                Copy invite link
-              </Button>
+              <CopyLinkButton
+                url={urlOf(active)}
+                label="Copy invite link"
+                copiedTitle="Invite link copied"
+                copiedDescription={`It works once. ${describeInviteLink(active, now)}.`}
+                onResult={onCopyResult}
+              />
               <CreateLinkDialog hasActive />
               <Button size="sm" variant="ghost" onClick={() => underConstruction("Revoke invite link")}>
                 <Link2OffIcon aria-hidden data-icon="inline-start" />
