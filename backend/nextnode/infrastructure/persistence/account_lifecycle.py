@@ -26,6 +26,7 @@ from nextnode.infrastructure.persistence.notification_models import (
     NotificationModel,
     NotificationSettingModel,
 )
+from nextnode.infrastructure.persistence.portfolio_share_models import PortfolioShareLinkModel
 
 M = TeamMembershipModel
 FINISHED = (ProjectModel.Status.COMPLETED, ProjectModel.Status.ARCHIVED, ProjectModel.Status.CLOSED)
@@ -54,6 +55,7 @@ class DjangoAccountLifecycleStore:
         ShippedProjectModel.objects.filter(account_id=account_id).delete()
         NotificationModel.objects.filter(recipient_id=account_id).delete()
         NotificationSettingModel.objects.filter(account_id=account_id).delete()
+        PortfolioShareLinkModel.objects.filter(account_id=account_id).delete()  # Q4
         AccountModel.objects.filter(pk=account_id).update(
             display_name=DELETED_ACCOUNT_NAME, status=AccountStatus.DELETED.value
         )
