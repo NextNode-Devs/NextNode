@@ -25,32 +25,33 @@ const NAV = [
 
 /**
  * Top bar for signed-in screens: home link, navigation and the account menu (sign out).
- * Phones: two rows (brand, status and account on top; the links full width below).
- * From `sm` up: one row.
+ * Phones and tablets: two rows (brand, status and account on top; the links full
+ * width below, scrolling sideways if they must). From `lg` (1024 px) up: one row.
+ * NN-52's Jobs tab made one row too wide for a 768 px tablet.
  */
 export function AppHeader({ current, status }: Props) {
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 px-4 sm:h-14 sm:flex-nowrap sm:px-6">
-        <Link href="/" className="flex h-14 items-center font-semibold tracking-tight sm:h-auto">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 px-4 sm:px-6 lg:h-14 lg:flex-nowrap">
+        <Link href="/" className="flex h-14 items-center font-semibold tracking-tight lg:h-auto">
           NextNode
         </Link>
         <nav
           aria-label="Main"
-          className="order-last -mx-2 flex w-[calc(100%+1rem)] gap-1 overflow-x-auto pb-2 sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:overflow-visible sm:pb-0"
+          className="order-last -mx-2 flex w-[calc(100%+1rem)] gap-1 overflow-x-auto pb-2 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible lg:pb-0"
         >
           {NAV.map((item) => (
             <Link
               key={item.id}
               href={item.href}
               aria-current={current === item.id ? "page" : undefined}
-              className="shrink-0 rounded-md px-2 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8 sm:py-1"
+              className="shrink-0 rounded-md px-2 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8 lg:py-1"
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 sm:ml-0">
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
           {status}
           {isAuthConfigured() ? (
             <Suspense fallback={<span className="size-9" aria-hidden />}>
