@@ -193,6 +193,10 @@ Not in Track A (owned elsewhere):
 - backend: FeatureChange (`kind` add/remove, text, `created_at`, `status`
   `Proposed → Accepted | Declined`, `seen_by`); the "New" badge stays until
   the viewer opens it
+- *Built 5 Dec 2026 (Aliya, #267):* all of the above, migration `0028`, with
+  notifications to the client and the Lead. **The revised offer is "Planned"**
+  (Team Lead, 5 Dec; see the decisions doc): accepting tells the client a
+  revised offer is planned; no new offer version is created yet.
 
 **NN-47 · Shareable view-only portfolio link**. Kai (portfolio owner since
 #2). Trace: Q4.

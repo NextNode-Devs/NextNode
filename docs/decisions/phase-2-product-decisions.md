@@ -286,6 +286,15 @@ Built for real (Phase 3). Account deactivate, activate and delete:
   sign-in for existing accounts. The API keeps answering `401`.
 - **Share link:** none exists yet, so there was nothing to remove.
 
+## Decisions of 5 Dec 2026 (NN-46 #189, Team Lead)
+
+- **The revised offer after an accepted feature change is "Planned" for
+  Phase 3.** Accepting a change records the decision and tells the client
+  "A revised offer is planned." It does not create a new offer version or
+  send the project back through the start gate (offer → client accepts →
+  deposit). The signed offer, its milestones and its payments stay as they
+  are. Building the revised offer is left for a later phase.
+
 ## Still open
 
 1. ~~How the deposit and milestone payments add up~~: resolved 17 Nov.
