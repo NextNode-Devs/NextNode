@@ -84,6 +84,7 @@ from nextnode.infrastructure.feature_change_wiring import FeatureChangeWiring
 from nextnode.infrastructure.hire_lead_wiring import HireLeadWiring
 from nextnode.infrastructure.interest_wiring import InterestWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
+from nextnode.infrastructure.job_wiring import JobWiring
 from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
 from nextnode.infrastructure.payments.fake_checkout import FakeCheckoutGateway
@@ -120,6 +121,7 @@ from nextnode.infrastructure.persistence.start_gate import (
     DjangoTimelineRepository,
 )
 from nextnode.infrastructure.persistence.teams import DjangoTeamCandidacies, DjangoTeamMembers
+from nextnode.infrastructure.portfolio_share_wiring import PortfolioShareWiring
 from nextnode.infrastructure.rating_wiring import RatingWiring
 from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
@@ -151,9 +153,11 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     RatingWiring,
     WorkspaceWiring,
     StarWiring,
+    JobWiring,
     PaymentsWiring,
     RepoWiring,
     InterestWiring,
+    PortfolioShareWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

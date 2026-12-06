@@ -7,10 +7,12 @@ from nextnode.presentation.api import (
     feature_changes,
     interest,
     invite_links,
+    jobs,
     matching,
     milestones,
     notifications,
     payment_lifecycle,
+    portfolio_shares,
     ratings,
     replacement,
     repos,
@@ -72,6 +74,11 @@ urlpatterns = [
     # Portfolios (#2). "me/" comes first so it isn't read as an id.
     path("developers/", DeveloperDirectoryView.as_view(), name="developers"),
     path("developers/me/portfolio/", MyPortfolioView.as_view(), name="my-portfolio"),
+    path(  # Q4: the developer's own share link
+        "developers/me/portfolio/share/",
+        portfolio_shares.MyPortfolioShareView.as_view(),
+        name="my-portfolio-share",
+    ),
     path("developers/me/certificates/", certificates.MyCertificatesView.as_view(), name="my-certificates"),
     path(
         "developers/me/certificates/<uuid:certificate_id>/",
@@ -325,6 +332,12 @@ urlpatterns = [
         invite_links.AcceptInviteLinkView.as_view(),
         name="invite-link-accept",
     ),
+    # Shared portfolios (Q4): the only public data endpoint, rate-limited
+    path(
+        "share/portfolios/<str:token>/",
+        portfolio_shares.SharedPortfolioView.as_view(),
+        name="shared-portfolio",
+    ),
     # Notifications (A3, #177)
     path("notifications/", notifications.NotificationsView.as_view(), name="notifications"),
     path("notifications/read-all/", notifications.MarkAllReadView.as_view(), name="notifications-read-all"),
@@ -416,4 +429,14 @@ urlpatterns = [
         name="activity-confirm",
     ),
     path("projects/<int:project_id>/close/", stewardship.CloseProjectView.as_view(), name="project-close"),
+    # Jobs (NN-52, #195). "taken/" comes first so it isn't read as an id.
+    path("jobs/", jobs.JobsView.as_view(), name="jobs"),
+    path("jobs/taken/", jobs.TakenJobsView.as_view(), name="jobs-taken"),
+    path("jobs/<int:job_id>/", jobs.JobDetailView.as_view(), name="job"),
+    path("jobs/<int:job_id>/take/", jobs.TakeJobView.as_view(), name="job-take"),
+    path("jobs/<int:job_id>/submission/", jobs.JobSubmissionView.as_view(), name="job-submission"),
+    path(
+        "jobs/<int:job_id>/submission/file/", jobs.JobSubmissionFileView.as_view(), name="job-submission-file"
+    ),
+    path("jobs/<int:job_id>/approve/", jobs.ApproveJobView.as_view(), name="job-approve"),
 ]

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getCertificates, getPortfolio, PortfolioProfile, portfolioHref, sampleShippedProjects } from "@/entities/developer";
 import { RatingCard, sampleRatingSummary, sampleReferences } from "@/entities/rating";
 import { getViewer, routeFor } from "@/entities/viewer";
+import { SharePortfolioCard } from "@/features/share-portfolio";
 import { CertificateList } from "@/features/view-certificate";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
@@ -157,6 +158,8 @@ async function PortfolioScreen({ developerId, saved }: Props) {
           )
         }
       />
+      {/* NN-47: the owner shares a read-only copy of this portfolio. */}
+      {portfolio.is_owner ? <SharePortfolioCard /> : null}
       {/* Phase 2 prototype sections (NN-17 #97, NN-35 #98): sample entries, clearly badged. */}
       <ShippedProjects projects={sampleShippedProjects(portfolio.account_id)} isOwner={portfolio.is_owner} />
       <TeamLeadReferences references={sampleReferences(portfolio.account_id)} isOwner={portfolio.is_owner} />
