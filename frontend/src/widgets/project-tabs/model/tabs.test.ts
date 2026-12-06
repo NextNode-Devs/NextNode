@@ -24,12 +24,12 @@ describe("projectTabs", () => {
 
   it("gives the client everything except the team's chat", () => {
     const client = project({ viewer: viewer({ is_owner: true, can_read_documents: true }) });
-    expect(labels(client)).toEqual(["Overview", "Documents", "Meetings", "Updates", "Team", "Milestones", "Payments"]);
+    expect(labels(client)).toEqual(["Overview", "Documents", "Meetings", "Updates", "Team", "Milestones", "Features", "Payments"]);
   });
 
   it("gives the Team Lead and members every tab, linked under the project", () => {
     const member = project({ viewer: viewer({ is_member: true, can_read_documents: true }) });
-    expect(labels(member)).toEqual(["Overview", "Chat", "Documents", "Meetings", "Updates", "Team", "Milestones", "Payments"]);
+    expect(labels(member)).toEqual(["Overview", "Chat", "Documents", "Meetings", "Updates", "Team", "Milestones", "Features", "Payments"]);
     expect(projectTabs(member).map((t) => t.href)).toEqual([
       "/projects/4",
       "/projects/4/chat",
@@ -38,6 +38,7 @@ describe("projectTabs", () => {
       "/projects/4/updates",
       "/projects/4/team",
       "/projects/4/milestones",
+      "/projects/4/features",
       "/projects/4/payments",
     ]);
   });

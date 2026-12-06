@@ -20,6 +20,17 @@ class ProjectRecord:
     team: Team
     owner_name: str
     lead_name: str | None
+    # NN-45 (#188): a developer project a client accepted through a handover (NN-43).
+    handed_over: bool = False
+
+    @property
+    def brief_locked_by_lead(self) -> bool:
+        """A client brief locks once a Lead is hired for it (#3), because the Lead
+        applied to that brief. A handed-over project came with its Lead, so its
+        new client can still edit the brief until the Lead sends the offer."""
+        return (
+            self.project.is_client_project and self.team.lead_account_id is not None and not self.handed_over
+        )
 
 
 @dataclass(frozen=True)

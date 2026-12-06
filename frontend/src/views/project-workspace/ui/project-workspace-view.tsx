@@ -15,6 +15,7 @@ import { AppHeader } from "@/widgets/app-header";
 import { isInWorkspace, ProjectTabs, type WorkspaceTab } from "@/widgets/project-tabs";
 import { WorkspaceHelpCard } from "@/widgets/workspace-help";
 
+import { FeaturesTab } from "./features-tab";
 import { MilestonesTab } from "./milestones-tab";
 import { ChatTab, DocumentsTab, MembersOnly, UpdatesTab, MeetingsTab } from "./tab-content";
 import { TeamTab } from "./team-tab";
@@ -28,6 +29,7 @@ const TITLE: Record<WorkspaceTab, string> = {
   updates: "Updates",
   team: "Team",
   milestones: "Milestones",
+  features: "Features",
 };
 
 /** `/projects/[id]/{chat,documents,meetings,updates,team,milestones}`: the project's workspace tabs (#92, NN-38, NN-16b). */
@@ -126,6 +128,8 @@ async function WorkspaceScreen({ projectId, tab }: Props) {
         <MeetingsTab {...props} now={now} />
       ) : tab === "team" ? (
         <TeamTab project={project} />
+      ) : tab === "features" ? (
+        <FeaturesTab project={project} />
       ) : tab === "milestones" ? (
         <MilestonesTab project={project} viewerName={route.viewer.account.display_name} />
       ) : (

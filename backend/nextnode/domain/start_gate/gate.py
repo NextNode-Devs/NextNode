@@ -82,6 +82,26 @@ def _team_locked(team: Team) -> Condition:
     )
 
 
+def roster_closed(project: Project, team: Team) -> bool:
+    """The roster is frozen, so the client project can move on to the offer.
+
+    Normally that is ``Locked``. A developer project that had already started
+    and was then handed over to a client (NN-43, NN-45) keeps its ``Active``
+    team: the team stays, and the client project starts over at the offer."""
+    if team.status is TeamStatus.LOCKED:
+        return True
+    return (
+        team.status is TeamStatus.ACTIVE
+        and project.is_client_project
+        and project.status in (ProjectStatus.POSTED, ProjectStatus.OFFER_SENT, ProjectStatus.ASSIGNED)
+    )
+
+
+def ensure_roster_closed(project: Project, team: Team) -> None:
+    if not roster_closed(project, team):
+        team.ensure_locked()  # raises the reason the team is not ready
+
+
 def evaluate_client(project: Project, team: Team, latest: Offer | None, deposit: str) -> GateStatus:
     """``deposit`` is #7's ``deposit_status(project).status``: none, pending, completed or failed."""
     started = project.status in (ProjectStatus.IN_PROGRESS, ProjectStatus.COMPLETED, ProjectStatus.ARCHIVED)
