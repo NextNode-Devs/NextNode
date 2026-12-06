@@ -120,6 +120,7 @@ from nextnode.infrastructure.persistence.start_gate import (
     DjangoTimelineRepository,
 )
 from nextnode.infrastructure.persistence.teams import DjangoTeamCandidacies, DjangoTeamMembers
+from nextnode.infrastructure.portfolio_share_wiring import PortfolioShareWiring
 from nextnode.infrastructure.rating_wiring import RatingWiring
 from nextnode.infrastructure.read_model_wiring import ReadModelWiring
 from nextnode.infrastructure.realtime.conversation_events import OnCommitConversationEvents
@@ -154,6 +155,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     PaymentsWiring,
     RepoWiring,
     InterestWiring,
+    PortfolioShareWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

@@ -11,6 +11,7 @@ from nextnode.presentation.api import (
     milestones,
     notifications,
     payment_lifecycle,
+    portfolio_shares,
     ratings,
     replacement,
     repos,
@@ -72,6 +73,11 @@ urlpatterns = [
     # Portfolios (#2). "me/" comes first so it isn't read as an id.
     path("developers/", DeveloperDirectoryView.as_view(), name="developers"),
     path("developers/me/portfolio/", MyPortfolioView.as_view(), name="my-portfolio"),
+    path(  # Q4: the developer's own share link
+        "developers/me/portfolio/share/",
+        portfolio_shares.MyPortfolioShareView.as_view(),
+        name="my-portfolio-share",
+    ),
     path("developers/me/certificates/", certificates.MyCertificatesView.as_view(), name="my-certificates"),
     path(
         "developers/me/certificates/<uuid:certificate_id>/",
@@ -324,6 +330,12 @@ urlpatterns = [
         "invite-links/<str:token>/accept/",
         invite_links.AcceptInviteLinkView.as_view(),
         name="invite-link-accept",
+    ),
+    # Shared portfolios (Q4): the only public data endpoint, rate-limited
+    path(
+        "share/portfolios/<str:token>/",
+        portfolio_shares.SharedPortfolioView.as_view(),
+        name="shared-portfolio",
     ),
     # Notifications (A3, #177)
     path("notifications/", notifications.NotificationsView.as_view(), name="notifications"),

@@ -3,21 +3,24 @@ import type { ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/shadcn/card";
 
-import type { Portfolio } from "../model/developer";
+import type { PublicPortfolio } from "../model/developer";
 import { AvailabilityBadge, SkillList } from "./developer-bits";
 
 type Props = {
-  portfolio: Portfolio;
+  /** A full `Portfolio`, or the public part a share link returns (NN-47): only these fields are read. */
+  portfolio: PublicPortfolio;
   /** Beside the name: the owner's edit button, or #4/#5's invite actions. */
   actions?: ReactNode;
   /** The uploaded certificates with their preview (NN-34), in place of the old resume link. */
   certificates?: ReactNode;
   /** Under the headline: the prototype rating (NN-35). Phase 1 pages leave it out. */
   rating?: ReactNode;
+  /** The repository link's words. Pages anyone may open say "Code link" (B7 client wording). */
+  codeLinkLabel?: string;
 };
 
 /** A developer's portfolio as everyone sees it. Links open as entered; none is "verified". */
-export function PortfolioProfile({ portfolio, actions, certificates, rating }: Props) {
+export function PortfolioProfile({ portfolio, actions, certificates, rating, codeLinkLabel = "Repository" }: Props) {
   const { projects } = portfolio;
   return (
     <div className="space-y-6">
@@ -62,7 +65,7 @@ export function PortfolioProfile({ portfolio, actions, certificates, rating }: P
                       <h3 className="font-medium break-words">{project.title}</h3>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                         <OutLink href={project.repository_url} icon={<FolderGit2Icon aria-hidden />}>
-                          Repository
+                          {codeLinkLabel}
                         </OutLink>
                         {project.demo_url ? (
                           <OutLink href={project.demo_url} icon={<ExternalLinkIcon aria-hidden />}>
