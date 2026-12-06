@@ -80,6 +80,7 @@ from nextnode.infrastructure.account_lifecycle_wiring import AccountLifecycleWir
 from nextnode.infrastructure.auth.clerk import ClerkTokenVerifier, UnconfiguredTokenVerifier
 from nextnode.infrastructure.certificate_wiring import CertificateWiring
 from nextnode.infrastructure.closing_wiring import ClosingWiring
+from nextnode.infrastructure.feature_change_wiring import FeatureChangeWiring
 from nextnode.infrastructure.hire_lead_wiring import HireLeadWiring
 from nextnode.infrastructure.interest_wiring import InterestWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
@@ -136,6 +137,7 @@ from nextnode.infrastructure.workspace_wiring import WorkspaceWiring
 @dataclass(frozen=True)
 class Container(  # wiring for later slices lives in their own *_wiring.py modules
     AccountLifecycleWiring,
+    FeatureChangeWiring,
     StewardshipWiring,
     CertificateWiring,
     NotificationWiring,
