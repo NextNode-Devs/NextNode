@@ -4,6 +4,7 @@ from nextnode.presentation.api import (
     certificates,
     closing,
     dashboard,
+    feature_changes,
     interest,
     invite_links,
     matching,
@@ -266,6 +267,27 @@ urlpatterns = [
     ),
     # Client stars (NN-44, #187)
     path("projects/<int:project_id>/star/", stars.ProjectStarView.as_view(), name="project-star"),
+    # Feature changes after signing (NN-46, #189)
+    path(
+        "projects/<int:project_id>/feature-changes/",
+        feature_changes.FeatureChangesView.as_view(),
+        name="feature-changes",
+    ),
+    path(
+        "feature-changes/<int:change_id>/open/",
+        feature_changes.OpenFeatureChangeView.as_view(),
+        name="feature-change-open",
+    ),
+    path(
+        "feature-changes/<int:change_id>/accept/",
+        feature_changes.AcceptFeatureChangeView.as_view(),
+        name="feature-change-accept",
+    ),
+    path(
+        "feature-changes/<int:change_id>/decline/",
+        feature_changes.DeclineFeatureChangeView.as_view(),
+        name="feature-change-decline",
+    ),
     # Finishing a client project (A7, #181)
     path("projects/<int:project_id>/closing/", closing.ClosingView.as_view(), name="project-closing"),
     path(

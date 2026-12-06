@@ -7,8 +7,10 @@ from nextnode.domain.start_gate.gate import (
     GateStatus,
     NextActor,
     StartConditionMissingError,
+    ensure_roster_closed,
     evaluate_client,
     evaluate_developer,
+    roster_closed,
 )
 from nextnode.domain.start_gate.milestones import (
     DEFAULT_DEPOSIT_PERCENT,
@@ -60,7 +62,9 @@ __all__ = [
     "StartConditionMissingError",
     "Timeline",
     "accepted_offer",
+    "ensure_roster_closed",
     "evaluate_client",
     "evaluate_developer",
     "latest_offer",
+    "roster_closed",
 ]
