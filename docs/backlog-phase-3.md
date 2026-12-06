@@ -176,6 +176,13 @@ Not in Track A (owned elsewhere):
   accepts and pays the deposit as in Phase 1 (the existing team stays)
 - builds against the NN-43 contract with a sample handover until Hardik
   merges
+- *Built 5 Dec 2026 (Aliya), on the real NN-43 handover:* a handed-over brief
+  stays editable by the client until the Lead sends the offer (a brief whose
+  Lead was hired through Hire Lead still locks). A project that had already
+  started keeps its `Active` team: it counts as a closed roster, so the Lead
+  sends the offer straight away and the deposit webhook starts it with the
+  same workspace chat. A team still recruiting fills up and closes the
+  proposal first, as in Phase 1
 
 **NN-46 · Feature changes after signing ("Features" tab)**. Aliya. Trace: Q5.
 - the client adds or removes requirements after the offer is signed

@@ -29,6 +29,7 @@ from nextnode.domain.start_gate import (
     OfferTerms,
     Timeline,
     accepted_offer,
+    ensure_roster_closed,
 )
 
 OFFER_NOT_FOUND = "We couldn't find that offer."
@@ -99,7 +100,7 @@ class SendOffer:
             previous = self._d.offers.for_project(record.project.id)
             # Refuses developer ideas and later states; a revision keeps the project OfferSent.
             project = record.project.revise_offer() if previous else record.project.send_offer()
-            record.team.ensure_locked()
+            ensure_roster_closed(record.project, record.team)  # NN-45: a handed-over team may be Active
             terms = OfferTerms.create(
                 summary=command.summary,
                 total_cents=command.total_cents,

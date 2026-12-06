@@ -39,6 +39,7 @@ import { PaymentsLink } from "./payments-link";
 import { PrimaryAction } from "./primary-action";
 import { ProjectChats } from "./project-chats";
 import { ProjectBrief } from "./project-sections";
+import { briefLockedNote } from "../model/brief-locked-note";
 
 export type Notice = "created" | "saved" | null;
 
@@ -158,9 +159,7 @@ async function ProjectScreen({ projectId, notice }: Props) {
         {project.viewer.is_owner && !project.viewer.can_edit ? (
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <LockIcon className="size-4" aria-hidden />
-            {project.lead && project.kind === "client"
-              ? "Your brief is locked now that you've hired a Team Lead."
-              : `This project is ${project.status} and can no longer be edited.`}
+            {briefLockedNote(project)}
           </p>
         ) : null}
       </header>
