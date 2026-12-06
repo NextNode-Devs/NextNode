@@ -4,7 +4,7 @@
 
 A collaborative freelance marketplace where developers form project-based
 squads to build software for clients or for their own portfolios.
-CPAN 314 · Group 1 · **Phase 1: Initial Prototype Development**.
+CPAN 314 · Group 1 · **Phase 3: Final Prototype** (6 December 2026).
 
 ## Stack
 
@@ -15,7 +15,8 @@ CPAN 314 · Group 1 · **Phase 1: Initial Prototype Development**.
 | Backend | Django 6 · Django REST Framework · Clean Architecture |
 | Database | PostgreSQL (Docker locally; AWS-hosted per the proposal) |
 | Auth | Clerk (registration, Google sign-in, session tokens) |
-| Payments | Stripe Checkout, **test mode only** (not yet integrated) |
+| Payments | Stripe Checkout, **test mode only** (deposit, final payment, refunds; no funds held or paid out) |
+| Code repositories | The NextNode GitHub App (client-owned repositories; optional locally) |
 | Tooling | npm · uv · ESLint · Vitest · Playwright · Ruff · import-linter · pytest · Docker |
 
 ## Repository layout
@@ -25,20 +26,19 @@ NextNode/
 ├── frontend/            Next.js app (FSD layers under src/: app, views, widgets, shared …)
 ├── backend/             Django project: config/ + nextnode/{domain,application,infrastructure,presentation}
 ├── docs/
-│   ├── backlog.md       Prioritised Phase 1 backlog
+│   ├── backlog*.md      Backlogs for Phase 1, 2 and 3
 │   ├── decisions/       Approved product and security decisions
 │   ├── proposals/ci.md  How the GitHub Actions workflows work
 │   └── spec/README.md   Source documents and the UML title correction
-├── .github/workflows/    CI (ci.yml), branch-flow guard, staging gate (staging.yml)
-├── docker-compose.yml   Local PostgreSQL
-├── AGENTS.md / CLAUDE.md
-└── .claude/skills/      Project rules for Claude Code
+├── .github/workflows/   CI (ci.yml), branch-flow guard, staging gate (staging.yml)
+├── docker-compose.yml   Local PostgreSQL and Redis
+└── README-NN-*.md       Notes on individual features (NN-39, NN-47, NN-48, NN-52)
 ```
 
 **How the two apps talk:** the browser loads pages from Next.js. Next.js server
 components call the Django API at `API_BASE_URL` (`/api/...`), which answers
 `{ "data": … }` or `{ "error": { "code", "message", "fields"? } }`.
-Authenticated calls will carry the Clerk session token as
+Authenticated calls carry the Clerk session token as
 `Authorization: Bearer <token>`; Django verifies it against Clerk's JWKS. CORS
 allows only `FRONTEND_ORIGIN`.
 
@@ -256,12 +256,17 @@ accepts `staging` commits that passed `Staging gate`. Details:
 (testing) → `main` (production). Never push directly to `develop`, `staging` or `main`; a workflow
 rejects PRs that skip a step. Each PR must pass CI and get a review.
 
-## Current status (setup stage)
+## What is built
 
-Built and verified locally: both app skeletons, configuration validation,
-`GET /api/health/`, Clerk token verification on protected endpoints
-(`GET /api/me/`, tested with locally signed tokens), JSON error envelope, CORS,
-the frontend health card with loading/ready/error states, and all checks above.
+Phase 1 built the core workflow up to a started project (#1–#7). Phase 2 added
+the features from Stakeholder Meeting 1, mostly as screens with sample data
+marked "Prototype". Phase 3 gave those screens real backends and built the
+features from Stakeholder Meeting 2 end to end. The final status, including
+what still runs on sample data, is under [Final status](#final-status-phase-3).
+
+Foundation: both apps with configuration validation, `GET /api/health/`,
+Clerk token verification on protected endpoints (`GET /api/me/`), the JSON
+error envelope, CORS, and the home page's Backend connection card.
 
 Built by #1: Clerk sign-in/sign-up, accounts with a role chosen once,
 onboarding, `GET /api/me/`, `GET /api/skills/`, the dashboard shell, the shared
@@ -360,9 +365,42 @@ Signed-out visitors go to sign-up, the role choice, then back to the page.
 The backend needs `CLERK_SECRET_KEY` (the same key as `frontend/.env.local`)
 to delete Clerk users. Details: `README-NN-48.md`.
 
-Not built yet:
-workspace extras, milestones and the final payment (see `docs/backlog.md`). CI is active; there is no deployment target yet
-(`staging.yml` gates `staging` on CI; its deploy job is off and deploys nothing).
+### Final status (Phase 3)
+
+Real end to end (screen, API and database):
+
+- everything above, plus the dashboard with role badges, needs attention,
+  unread tabs and the client's progress and "What to do next" (A5, NN-49), and
+  notifications pushed live with settings per category (A3)
+- **"Interested" and handover** (NN-43): a client messages the developers of a
+  developer project; only its Team Lead hands it over, and it then goes
+  through the offer and deposit with its team (NN-45)
+- **client stars** on developer projects (NN-44); the **Features tab** for
+  changes after signing, with a "New" badge (NN-46; any extra charge is
+  Planned)
+- **share portfolio** (NN-47): a revocable view-only link, one public,
+  rate-limited endpoint (`README-NN-47.md`)
+- **Jobs** (NN-52): clients post tasks of at most one month; a developer takes
+  one, submits a ZIP and the client approves (paying for jobs is Planned;
+  `README-NN-52.md`)
+- the **"How NextNode works" guide** for first-time clients and plain client
+  wording (NN-50)
+- **code repositories** through the NextNode GitHub App (#199): client-owned
+  repositories, team access in step with the team, an NDA first, CI and
+  activity on the project page
+
+Backend built and tested, but the screen still shows sample data (marked
+"Prototype" or "Planned"; its buttons say the function is under
+construction): offer milestones (A1), milestone review (A2), invitation links
+(A4), match score and suggested developers (A6), final approval, archive and
+shipped projects (A7), ratings and references (A8), junior spots (A9),
+replacement and re-signing (A10), receipts and refunds (A11), meeting links
+and the updates feed (NN-53), the confidential switch, and the time zone and
+New talent filters. Connecting each screen to its API is the next step.
+
+Not built: email alerts, presence (online/away), document previews, an admin
+role, verified GitHub links, and hosting. CI is active; there is no deployment
+target yet (`staging.yml` gates `staging` on CI; its deploy job is off).
 
 ## Product rules every contributor must know
 
@@ -379,11 +417,12 @@ workspace extras, milestones and the final payment (see `docs/backlog.md`). CI i
   account type. Account roles are Developer and Client.
 - **Developer-created projects** make their creator the Team Lead and have no
   payments.
-- **Payments:** Stripe test mode for demonstration only. Phase 1 tracks payment
+- **Payments:** Stripe test mode for demonstration only. NextNode tracks payment
   status from verified webhooks; it does **not** hold funds in escrow, transfer
-  money or pay developers.
+  money or pay developers. Screens that show holding or payouts say "Planned".
 
-Details and remaining conflicts: `docs/decisions/phase-1-product-decisions.md`.
+Details: `docs/decisions/phase-1-product-decisions.md` and
+`docs/decisions/phase-2-product-decisions.md` (which also covers Phase 3).
 
 ## Known limitations
 
@@ -391,9 +430,10 @@ Details and remaining conflicts: `docs/decisions/phase-1-product-decisions.md`.
   `docs/spec/` — see `docs/spec/README.md`.
 - `manage.py check --deploy` warns that HSTS preload is off; that is a
   deliberate opt-in once a production domain exists.
-- Hiring conversations need Redis for live delivery (Docker Compose starts
-  it). Design: `docs/proposals/realtime-messaging.md`.
-- Phase 1 ends at project initiation (direction approved) and is due
-  **1 November 2026**: `docs/phase-1-scope-review.md`.
-- Clerk and Stripe accounts do not exist yet; `.env.example` files hold
-  placeholders only. Setup steps: `docs/external-accounts.md`.
+- Live chat and notifications need Redis (Docker Compose starts it). Design:
+  `docs/proposals/realtime-messaging.md`.
+- Several Phase 2 screens still show sample data although their backends are
+  built; see [Final status](#final-status-phase-3).
+- The app runs locally only: no hosting, HTTPS, email or daily backups yet.
+- `.env.example` files hold placeholders only; the Clerk and Stripe test keys
+  are never committed. Setting up the accounts: `docs/external-accounts.md`.
