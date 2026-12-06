@@ -319,9 +319,12 @@ Replaces the original plan (a revised offer through the start gate).
   change, depending on its size and what it involves.
 - **Payments rule still applies:** Stripe test mode. Until the payment side is
   built, an extra charge is labelled "Planned".
-- **Still to decide:** whether the client confirms the amount before the team
-  starts the change, and when it is paid (on its own, or with the final
-  payment).
+- **The client agrees to the cost first.** A change with an extra charge is
+  not built until the client has seen the amount and what it covers, and
+  agreed to it. Without that agreement, the change is not built.
+- **Paid with the final payment.** Agreed extra charges are added to the one
+  final payment made when the client approves the finished project. There is
+  no separate payment for a change.
 
 ## Still open
 
