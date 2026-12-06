@@ -7,6 +7,7 @@ from nextnode.presentation.api import (
     feature_changes,
     interest,
     invite_links,
+    jobs,
     matching,
     milestones,
     notifications,
@@ -428,4 +429,14 @@ urlpatterns = [
         name="activity-confirm",
     ),
     path("projects/<int:project_id>/close/", stewardship.CloseProjectView.as_view(), name="project-close"),
+    # Jobs (NN-52, #195). "taken/" comes first so it isn't read as an id.
+    path("jobs/", jobs.JobsView.as_view(), name="jobs"),
+    path("jobs/taken/", jobs.TakenJobsView.as_view(), name="jobs-taken"),
+    path("jobs/<int:job_id>/", jobs.JobDetailView.as_view(), name="job"),
+    path("jobs/<int:job_id>/take/", jobs.TakeJobView.as_view(), name="job-take"),
+    path("jobs/<int:job_id>/submission/", jobs.JobSubmissionView.as_view(), name="job-submission"),
+    path(
+        "jobs/<int:job_id>/submission/file/", jobs.JobSubmissionFileView.as_view(), name="job-submission-file"
+    ),
+    path("jobs/<int:job_id>/approve/", jobs.ApproveJobView.as_view(), name="job-approve"),
 ]
