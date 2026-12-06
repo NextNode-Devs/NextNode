@@ -36,6 +36,7 @@ from nextnode.domain.start_gate import (
     evaluate_client,
     evaluate_developer,
     latest_offer,
+    roster_closed,
 )
 
 PROJECT_NOT_FOUND = "We couldn't find that project."
@@ -127,7 +128,8 @@ class StartGateDeps:
         state.gate.ensure_met()
         record = state.record
         project = record.project.start()
-        team = record.team.activate()
+        # NN-45: a handed-over project's team may already be Active; it just keeps working.
+        team = record.team if record.team.status is TeamStatus.ACTIVE else record.team.activate()
         assert project.id is not None
         self.projects.save(project)
         self.projects.save_team(team)
@@ -176,7 +178,7 @@ class StartGateDeps:
         """What the viewer may do now. Every action re-checks on the server."""
         project, team = state.record.project, state.record.team
         latest = latest_offer(state.offers)
-        locked = team.status is TeamStatus.LOCKED
+        locked = roster_closed(project, team)
         if role == "lead" and team.status is TeamStatus.OPEN and team.is_full:
             return [CLOSE_PROPOSAL]
         if role == "lead" and locked and not project.is_client_project:

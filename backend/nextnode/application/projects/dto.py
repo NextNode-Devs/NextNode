@@ -116,9 +116,7 @@ class ProjectView:
         project, team = record.project, record.team
         details = project.details
         is_owner = actor.account_id == project.owner_account_id
-        editable = project.status is ProjectStatus.POSTED and not (
-            project.is_client_project and team.lead_account_id is not None
-        )
+        editable = project.status is ProjectStatus.POSTED and not record.brief_locked_by_lead
         return cls(
             id=_id(project.id),
             kind=project.kind.value,
