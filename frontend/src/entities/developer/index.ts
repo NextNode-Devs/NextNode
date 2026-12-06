@@ -6,6 +6,8 @@ export {
   type ApiGetter,
 } from "./api/developer-api";
 export { deleteCertificate, getCertificateFile, getCertificates, uploadCertificate } from "./api/certificate-api";
+// NN-47: the public, read-only portfolio behind a share link.
+export { getSharedPortfolio, sharedPortfolioPath } from "./api/share-api";
 export { CERTIFICATE_LIMITS, type PortfolioCertificate } from "./model/certificate";
 export {
   apiDirectoryQuery,
@@ -24,6 +26,7 @@ export {
   type DirectoryPage,
   type Portfolio,
   type ProjectLink,
+  type PublicPortfolio,
   type Skill,
 } from "./model/developer";
 // Phase 2 prototype (#102): planned profile fields, not in the API yet.

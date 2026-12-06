@@ -425,6 +425,7 @@ class RequirementDocumentModel(models.Model):
 from nextnode.infrastructure.persistence import phase3_models  # noqa: E402, F401  (Phase 3 tables)
 from nextnode.infrastructure.persistence.certificate_models import CertificateModel  # noqa: E402
 from nextnode.infrastructure.persistence.payment_models import PaymentModel, ReceiptModel, StripeEventModel  # noqa: E402
+from nextnode.infrastructure.persistence.portfolio_share_models import PortfolioShareLinkModel  # noqa: E402
 from nextnode.infrastructure.persistence.start_gate_models import OfferModel, ProjectTimelineModel  # noqa: E402
 from nextnode.infrastructure.persistence.stewardship_models import ActivityCheckModel  # noqa: E402
 
@@ -433,6 +434,7 @@ __all__ = [
     "CertificateModel",
     "OfferModel",
     "PaymentModel",
+    "PortfolioShareLinkModel",
     "ProjectTimelineModel",
     "ReceiptModel",
     "StripeEventModel",

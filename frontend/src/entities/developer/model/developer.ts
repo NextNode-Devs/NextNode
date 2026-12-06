@@ -21,6 +21,16 @@ export type Portfolio = {
   is_owner: boolean;
 };
 
+/**
+ * `GET /api/share/portfolios/{token}/` (NN-47): what anyone with a share link
+ * sees, signed in or not. The API sends an allow-list: no account id, resume
+ * link, certificates, ratings, references or email.
+ */
+export type PublicPortfolio = Pick<
+  Portfolio,
+  "display_name" | "headline" | "bio" | "github_username" | "github_url" | "skills" | "projects" | "is_available"
+>;
+
 /** One result in `GET /api/developers/`. */
 export type DeveloperCard = {
   account_id: number;
