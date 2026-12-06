@@ -288,12 +288,40 @@ Built for real (Phase 3). Account deactivate, activate and delete:
 
 ## Decisions of 5 Dec 2026 (NN-46 #189, Team Lead)
 
-- **The revised offer after an accepted feature change is "Planned" for
-  Phase 3.** Accepting a change records the decision and tells the client
-  "A revised offer is planned." It does not create a new offer version or
-  send the project back through the start gate (offer → client accepts →
-  deposit). The signed offer, its milestones and its payments stay as they
-  are. Building the revised offer is left for a later phase.
+- **Phase 3, as built (#267):** the Team Lead accepts a feature change, or
+  declines it with a reason. Accepting records the decision and tells the
+  client "A revised offer is planned." Nothing else happens: no new offer
+  version, no return to the start gate (offer → client accepts → deposit),
+  and the signed offer, its milestones and its payments stay as they are.
+  Any charge for a change is **Planned**.
+
+### Next phase: feature changes without starting over
+
+Replaces the original plan (a revised offer through the start gate).
+
+- **Nothing starts over.** A new feature never sends the project back through
+  the start gate. The signed offer, milestones, deposit and team stay. Most
+  changes are enhancements and simply join the work.
+- **Agreement happens in conversation.** The client raises a change; the team
+  and the client discuss it in the project chat, as in a sprint, and any
+  questions are settled there. The Features tab is the record: the card is
+  marked **Agreed** or **Dropped**. The Lead's separate Accept / Decline step
+  (with a required decline reason) goes.
+- **The Team Lead may add an extra charge to a recorded change**, sized by
+  what it takes. For example: a feature well outside the agreed scope; one
+  that needs different screens and components from those proposed; or one
+  that forces the team to undo or rebuild finished work. Building a house is
+  the comparison: putting up a firewall and later deciding to knock it down
+  costs extra. The amount and the reason are shown on the change's card. Only
+  recorded changes can carry a charge.
+- **Both parties know in advance.** The offer's terms tell the client, before
+  they sign, that the Team Lead reserves the right to charge extra for a
+  change, depending on its size and what it involves.
+- **Payments rule still applies:** Stripe test mode. Until the payment side is
+  built, an extra charge is labelled "Planned".
+- **Still to decide:** whether the client confirms the amount before the team
+  starts the change, and when it is paid (on its own, or with the final
+  payment).
 
 ## Still open
 

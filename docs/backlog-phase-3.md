@@ -194,9 +194,11 @@ Not in Track A (owned elsewhere):
   `Proposed → Accepted | Declined`, `seen_by`); the "New" badge stays until
   the viewer opens it
 - *Built 5 Dec 2026 (Aliya, #267):* all of the above, migration `0028`, with
-  notifications to the client and the Lead. **The revised offer is "Planned"**
-  (Team Lead, 5 Dec; see the decisions doc): accepting tells the client a
-  revised offer is planned; no new offer version is created yet.
+  notifications to the client and the Lead. **Any charge for a change is
+  "Planned"** (Team Lead, 5 Dec): accepting tells the client a revised offer
+  is planned, and nothing else changes. The next phase drops the revised
+  offer: changes are agreed in chat with no restart, and the Lead may add an
+  extra charge to a recorded change (see the decisions doc, 5 Dec 2026).
 
 **NN-47 · Shareable view-only portfolio link**. Kai (portfolio owner since
 #2). Trace: Q4.
