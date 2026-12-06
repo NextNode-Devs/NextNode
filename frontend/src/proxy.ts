@@ -20,6 +20,7 @@ const PROTECTED = [
   "/projects(.*)",
   "/conversations(.*)",
   "/developers(.*)",
+  "/jobs(.*)", // NN-52
   "/settings(.*)", // NN-48
   "/github(.*)", // #199: GitHub sends the client back here after installing the app
 ];

@@ -10,7 +10,7 @@ import { HeaderBell } from "./header-bell";
 
 type Props = {
   /** The current top-level page, marked with `aria-current`. */
-  current?: "dashboard" | "projects" | "developers" | "conversations";
+  current?: "dashboard" | "projects" | "jobs" | "developers" | "conversations";
   /** Extra status shown before the account menu (e.g. the connection badge). */
   status?: ReactNode;
 };
@@ -18,6 +18,7 @@ type Props = {
 const NAV = [
   { id: "dashboard", href: "/dashboard", label: "Dashboard" },
   { id: "projects", href: "/projects", label: "Projects" },
+  { id: "jobs", href: "/jobs", label: "Jobs" }, // NN-52
   { id: "developers", href: "/developers", label: "Developers" },
   { id: "conversations", href: "/conversations", label: "Conversations" },
 ] as const;
