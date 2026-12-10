@@ -7,20 +7,24 @@ import { awayNotice, otherParticipant, statusLabelOf, SUBJECT_LABEL } from "@/en
 import { TeamDecisions } from "@/features/accept-invitation";
 import { InterestDeal } from "@/features/hand-over-project";
 import { LeadDecisions } from "@/features/hire-team-lead";
+import { cn } from "@/shared/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/shadcn/alert";
 import { Badge } from "@/shared/ui/shadcn/badge";
 import { Card } from "@/shared/ui/shadcn/card";
 import { Skeleton } from "@/shared/ui/shadcn/skeleton";
 
+import { useChatPresence } from "../model/use-chat-presence";
 import { useConversationChat } from "../model/use-conversation-chat";
 import { Composer } from "./composer";
-import { MessageList } from "./message-list";
+import { MessageList, type ChatSize } from "./message-list";
 
 type Props = {
   conversationId: string;
   myAccountId: number;
   /** Shown inside another page (a project's): no "All conversations" link. */
   embedded?: boolean;
+  /** How tall the messages are: the page's default, the chat bubble's compact, or filling its parent. */
+  size?: ChatSize;
 };
 
 const BACK = (
@@ -33,9 +37,10 @@ const BACK = (
 );
 
 /** One hiring conversation: live messages, history and the message box. */
-export function ConversationChat({ conversationId, myAccountId, embedded = false }: Props) {
+export function ConversationChat({ conversationId, myAccountId, embedded = false, size = "default" }: Props) {
   const chat = useConversationChat(conversationId, myAccountId);
   const { state } = chat;
+  const presence = useChatPresence(state.conversation, myAccountId);
 
   if (state.status === "loading") {
     return (
@@ -78,15 +83,22 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
   const otherStatus = conversation.subject_kind === "project_workspace" ? null : statusLabelOf(other);
 
   return (
-    <div className="space-y-3">
+    <div className={cn("space-y-3", size !== "default" && "flex h-full min-h-0 flex-col")}>
       {embedded ? null : BACK}
-      <Card className="gap-0 overflow-hidden p-0">
+      <Card className={cn("gap-0 overflow-hidden p-0", size !== "default" && "min-h-0 flex-1")}>
         <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
           <div className="min-w-0">
             <h2 className="truncate font-semibold">{other.display_name}</h2>
             <p className="text-sm text-muted-foreground">{SUBJECT_LABEL[conversation.subject_kind]}</p>
           </div>
-          <span className="flex flex-wrap gap-1.5">
+          <span className="flex flex-wrap items-center gap-1.5">
+            {closed || otherStatus ? null : (
+              <OnlineBadge
+                online={presence.online}
+                group={conversation.subject_kind === "project_workspace"}
+                otherId={other.account_id}
+              />
+            )}
             {otherStatus ? (
               <Badge variant="outline">
                 <UserXIcon aria-hidden /> {otherStatus}
@@ -119,6 +131,7 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
         ) : null}
 
         <MessageList
+          size={size}
           conversation={conversation}
           messages={state.messages}
           pending={state.pending}
@@ -136,8 +149,8 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
             <LockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <p>
               <span className="font-medium">This conversation is closed</span>
-              {conversation.close_reason ? `: ${conversation.close_reason}` : "."} You can still read it, but no
-              new messages can be sent.
+              {conversation.close_reason ? `: ${conversation.close_reason}` : "."} You can still read it, but no new
+              messages can be sent.
             </p>
           </div>
         ) : away ? (
@@ -146,12 +159,33 @@ export function ConversationChat({ conversationId, myAccountId, embedded = false
             <p>{away}</p>
           </div>
         ) : (
-          <Composer
-            unavailable={chat.connected ? null : "Connecting to live chat… you can send once it says “Live”."}
-            onSend={chat.send}
-          />
+          <>
+            <p aria-live="polite" className="h-5 px-4 text-xs text-muted-foreground italic">
+              {presence.typingLine}
+            </p>
+            <Composer
+              unavailable={chat.connected ? null : "Connecting to live chat… you can send once it says “Live”."}
+              onSend={chat.send}
+              onType={presence.onType}
+            />
+          </>
         )}
       </Card>
     </div>
+  );
+}
+
+/** "Online" / "Offline" for one person; "2 online" for a team chat. Nothing until it's known. */
+function OnlineBadge({ online, group, otherId }: { online: number[] | null; group: boolean; otherId: number }) {
+  if (online === null) return null;
+  const here = group ? online.length > 0 : online.includes(otherId);
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+      <span
+        aria-hidden
+        className={here ? "size-2 rounded-full bg-success" : "size-2 rounded-full bg-muted-foreground/40"}
+      />
+      {group ? `${online.length} online` : here ? "Online" : "Offline"}
+    </span>
   );
 }

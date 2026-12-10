@@ -21,6 +21,7 @@ from collections import deque
 from datetime import UTC, datetime
 from urllib.parse import parse_qs
 
+from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 
@@ -68,6 +69,8 @@ class RealtimeConsumer(AsyncWebsocketConsumer):
     async def disconnect(self, code: int) -> None:
         if self._timer:
             self._timer.cancel()
+        if self.actor is not None and self.actor.account_id is not None:
+            await self._presence("disconnected", self.actor.account_id)
         if self._group:
             await self.channel_layer.group_discard(self._group, self.channel_name)
 
@@ -130,10 +133,19 @@ class RealtimeConsumer(AsyncWebsocketConsumer):
         if self._group is None:
             self._group = account_group(actor.account_id)
             await self.channel_layer.group_add(self._group, self.channel_name)
+        await self._presence("connected", actor.account_id)  # each renewal keeps them online
         self._arm(max(0.0, session.expires_at.timestamp() - time.time()) + self.REAUTH_LEEWAY)
         await self.send_json(
             {"type": "auth.ok", "expires_at": session.expires_at.astimezone(UTC).isoformat()}
         )
+
+    async def _presence(self, change: str, account_id: int) -> None:
+        """Best effort: "online" is a hint, so a presence store outage never drops the socket."""
+        try:
+            track = getattr(get_container().track_presence, change)
+            await sync_to_async(track)(account_id, self.channel_name)
+        except Exception:
+            logger.warning("Presence update failed", exc_info=True)
 
     def _arm(self, seconds: float) -> None:
         """(Re)starts the deadline by which a valid token must arrive."""

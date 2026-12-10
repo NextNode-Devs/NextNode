@@ -45,6 +45,10 @@ export const SUBJECT_LABEL: Record<SubjectKind, string> = {
   dev_test: "Test conversation (development)",
 };
 
+/** A team's chat (everyone on the project); every other conversation is between two people. */
+export const isGroupChat = (conversation: Pick<Conversation, "subject_kind">) =>
+  conversation.subject_kind === "project_workspace";
+
 /** The person on the other side, as the viewer sees the conversation. */
 export function otherParticipant(conversation: Conversation, myAccountId: number): Participant {
   return (

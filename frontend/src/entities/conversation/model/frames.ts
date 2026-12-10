@@ -12,6 +12,9 @@ export const FRAME = {
   newMessage: "message.new",
   opened: "conversation.opened",
   closed: "conversation.closed",
+  typing: "conversation.typing",
+  presenceQuery: "presence.query",
+  presence: "presence",
   error: "error",
 } as const;
 
@@ -62,3 +65,26 @@ export function parseSendError(frame: Frame): SendError | null {
 export function sendFrame(conversationId: string, clientId: string, body: string): Frame {
   return { type: FRAME.send, conversation_id: conversationId, client_id: clientId, body };
 }
+
+/** Someone else in the conversation is typing (relayed, never stored). */
+export type Typing = { conversationId: string; accountId: number };
+/** Which of the conversation's other people have NextNode open right now. */
+export type Presence = { conversationId: string; online: number[] };
+
+export function parseTyping(frame: Frame): Typing | null {
+  return str(frame.conversation_id) && typeof frame.account_id === "number"
+    ? { conversationId: frame.conversation_id, accountId: frame.account_id }
+    : null;
+}
+
+export function parsePresence(frame: Frame): Presence | null {
+  if (!str(frame.conversation_id) || !Array.isArray(frame.online)) return null;
+  return { conversationId: frame.conversation_id, online: frame.online.filter((id) => typeof id === "number") };
+}
+
+export const typingFrame = (conversationId: string): Frame => ({ type: FRAME.typing, conversation_id: conversationId });
+
+export const presenceQueryFrame = (conversationId: string): Frame => ({
+  type: FRAME.presenceQuery,
+  conversation_id: conversationId,
+});

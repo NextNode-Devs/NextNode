@@ -17,7 +17,17 @@ import { Button } from "@/shared/ui/shadcn/button";
 
 import type { Pending } from "../model/chat-state";
 
+/** `compact` for the chat bubble's panel; `fill` takes the height its parent gives. */
+export type ChatSize = "default" | "compact" | "fill";
+
+const HEIGHT: Record<ChatSize, string> = {
+  default: "h-[min(60vh,32rem)] min-h-64",
+  compact: "min-h-40 flex-1",
+  fill: "min-h-64 flex-1",
+};
+
 type Props = {
+  size?: ChatSize;
   conversation: Conversation;
   messages: Message[];
   pending: Pending[];
@@ -68,7 +78,7 @@ export function MessageList(props: Props) {
     <div
       ref={scroller}
       onScroll={onScroll}
-      className="h-[min(60vh,32rem)] min-h-64 overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
+      className={cn(HEIGHT[props.size ?? "default"], "overflow-y-auto overscroll-contain px-3 py-4 sm:px-4")}
     >
       {props.hasOlder ? (
         <div className="mb-4 flex flex-col items-center gap-1">

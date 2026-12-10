@@ -28,6 +28,7 @@ const item = (overrides: Partial<MyTeamCandidacy>): MyTeamCandidacy => ({
   candidacy_id: "t1",
   project_id: 4,
   project_title: "Booking app",
+  project_kind: "client",
   kind: "application",
   status: "pending",
   closed_reason: "",

@@ -1,4 +1,5 @@
-"""The container's account deactivate / activate / delete wiring (NN-48, #191).
+"""The container's account deactivate / activate / delete wiring (NN-48, #191),
+and the profile picture sync.
 Kept out of ``container.py`` for its 500-line limit; ``Container`` inherits
 it, so tests swap these adapters with ``override_container()``."""
 
@@ -9,6 +10,7 @@ from typing import Any
 
 from django.conf import settings
 
+from nextnode.application.accounts.avatar import AvatarStore, ProfileImages, SyncAvatar
 from nextnode.application.accounts.lifecycle import AccountLifecycle, AccountLifecycleDeps
 from nextnode.application.accounts.lifecycle_ports import (
     AccountLifecycleStore,
@@ -24,9 +26,10 @@ from nextnode.infrastructure.persistence.account_lifecycle import (
     DjangoAccountTies,
     DjangoPendingItems,
 )
+from nextnode.infrastructure.persistence.avatars import DjangoAvatarStore
 
 
-def _identity() -> IdentityProvider:
+def _identity() -> ClerkUserAdmin | UnconfiguredUserAdmin:
     clerk = settings.ENV.clerk
     return ClerkUserAdmin(clerk.secret_key) if clerk and clerk.secret_key else UnconfiguredUserAdmin()
 
@@ -38,6 +41,12 @@ class AccountLifecycleWiring:
     account_ties: AccountTies = field(default_factory=DjangoAccountTies)
     pending_items: PendingItems = field(default_factory=DjangoPendingItems)
     identity_provider: IdentityProvider = field(default_factory=_identity)
+    profile_images: ProfileImages = field(default_factory=_identity)  # Clerk does both
+    avatar_store: AvatarStore = field(default_factory=DjangoAvatarStore)
+
+    @property
+    def sync_avatar(self) -> SyncAvatar:
+        return SyncAvatar(self.profile_images, self.avatar_store)
 
     @property
     def account_lifecycle(self) -> AccountLifecycle:

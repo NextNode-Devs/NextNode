@@ -1,3 +1,4 @@
+export { getRatingSummary, getReferences } from "./api/rating-api";
 export {
   formatStars,
   isNewRatee,

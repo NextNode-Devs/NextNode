@@ -163,7 +163,7 @@ test.describe("Notifications", () => {
 
     // Settings are kept, and the server applies the in-app choice.
     await page.getByRole("link", { name: "Notification settings" }).click();
-    await expect(page).toHaveURL(/\/settings\/notifications$/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/settings#notifications$/, { timeout: 20_000 });
     await expect(page.getByText("NextNode doesn't send emails yet.")).toBeVisible();
     await noSidewaysScroll(page);
     const team = page.getByRole("switch", { name: "Team: In the app" });

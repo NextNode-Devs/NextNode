@@ -24,6 +24,7 @@ const LABELS: Record<string, string> = {
   jobs: "Jobs",
   developers: "Developers",
   conversations: "Conversations",
+  teams: "Teams",
   settings: "Settings",
   notifications: "Notifications",
   guide: "How NextNode works",
@@ -58,13 +59,13 @@ function label(segment: string, previous: string | undefined): string {
 
 /**
  * Where you are, from the address: each level links back up. A level with no
- * page of its own (`/settings`) is shown as text.
+ * page of its own (`/github`, `/invite`) is shown as text.
  */
 export function Breadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 0) return null;
-  const linkless = new Set(["/settings", "/github", "/invite"]);
+  const linkless = new Set(["/github", "/invite"]);
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">

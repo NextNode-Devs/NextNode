@@ -16,7 +16,7 @@ import { Button } from "@/shared/ui/shadcn/button";
 export function EditPortfolioView() {
   return (
     <>
-      <PageCard width="narrow">
+      <PageCard fit>
         <Link
           href="/developers/me"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

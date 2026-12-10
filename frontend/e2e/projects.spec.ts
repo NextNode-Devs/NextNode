@@ -169,7 +169,7 @@ test.describe("projects", () => {
     // NN-50: a developer keeps the technical word on the client's project.
     await expect(ada.page.getByRole("term").filter({ hasText: /^Tech stack$/ })).toBeVisible();
     await expect(ada.page.getByText("Requirement documents", { exact: true })).toHaveCount(0); // private
-    await expect(ada.page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+    await expect(ada.page.getByRole("main").getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
 
     // --- The developer publishes an idea and is its Team Lead at once ---
     await ada.page.goto("/projects/new");

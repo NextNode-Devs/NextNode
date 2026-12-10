@@ -5,7 +5,7 @@ it returns, says or implies that a link is "verified"."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from nextnode.application.access import AccessPolicy, ResourceRef
 from nextnode.application.accounts.dto import SkillView
@@ -18,7 +18,7 @@ from nextnode.application.accounts.ports import (
 )
 from nextnode.application.accounts.reachability import ensure_profile_open
 from nextnode.application.ports import Actor
-from nextnode.domain.accounts import Portfolio
+from nextnode.domain.accounts import ExperienceEntry, Portfolio, PortfolioProject
 from nextnode.domain.errors import ForbiddenError, NotFoundError
 
 NO_PORTFOLIO = "Only developer accounts have a portfolio."
@@ -30,12 +30,32 @@ class ProjectLinkView:
     title: str
     repository_url: str
     demo_url: str | None
+    role: str
+    description: str
+
+    @classmethod
+    def of(cls, project: PortfolioProject) -> ProjectLinkView:
+        return cls(project.title, project.repository_url, project.demo_url, project.role, project.description)
+
+
+@dataclass(frozen=True)
+class ExperienceView:
+    kind: str  # work | education | certification | achievement
+    title: str
+    organization: str
+    period: str
+    description: str
+
+    @classmethod
+    def of(cls, entry: ExperienceEntry) -> ExperienceView:
+        return cls(entry.kind.value, entry.title, entry.organization, entry.period, entry.description)
 
 
 @dataclass(frozen=True)
 class PortfolioView:
     account_id: int
     display_name: str
+    avatar_url: str | None
     headline: str
     bio: str
     github_username: str | None
@@ -44,6 +64,10 @@ class PortfolioView:
     projects: list[ProjectLinkView]
     resume_url: str | None
     is_available: bool
+    location: str
+    linkedin_url: str | None
+    website_url: str | None
+    experience: list[ExperienceView]
     is_owner: bool  # drives the edit controls; the API enforces ownership on its own
 
     @classmethod
@@ -54,14 +78,19 @@ class PortfolioView:
         return cls(
             account_id=found.account_id,
             display_name=found.display_name,
+            avatar_url=found.avatar_url or None,
             headline=profile.headline,
             bio=profile.bio,
             github_username=username,
             github_url=f"https://github.com/{username}" if username else None,
             skills=[SkillView.of(skill) for skill in profile.skills],
-            projects=[ProjectLinkView(p.title, p.repository_url, p.demo_url) for p in portfolio.projects],
+            projects=[ProjectLinkView.of(p) for p in portfolio.projects],
             resume_url=portfolio.resume_url,
             is_available=portfolio.is_available,
+            location=portfolio.location,
+            linkedin_url=portfolio.linkedin_url,
+            website_url=portfolio.website_url,
+            experience=[ExperienceView.of(e) for e in portfolio.experience],
             is_owner=found.account_id == actor.account_id,
         )
 
@@ -71,6 +100,17 @@ class ProjectLinkInput:
     title: str
     repository_url: str
     demo_url: str | None = None
+    role: str = ""
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class ExperienceInput:
+    kind: str
+    title: str
+    organization: str = ""
+    period: str = ""
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -84,6 +124,10 @@ class PortfolioCommand:
     projects: list[ProjectLinkInput]
     resume_url: str | None
     is_available: bool
+    location: str = ""
+    linkedin_url: str | None = None
+    website_url: str | None = None
+    experience: list[ExperienceInput] = field(default_factory=list)
 
 
 class GetPortfolio:
@@ -133,9 +177,17 @@ class UpdatePortfolio:
                 bio=command.bio,
                 github_username=command.github_username,
                 skills=command.skills,
-                projects=[(p.title, p.repository_url, p.demo_url) for p in command.projects],
+                projects=[
+                    (p.title, p.repository_url, p.demo_url, p.role, p.description) for p in command.projects
+                ],
                 resume_url=command.resume_url,
                 is_available=command.is_available,
+                location=command.location,
+                linkedin_url=command.linkedin_url,
+                website_url=command.website_url,
+                experience=[
+                    (e.kind, e.title, e.organization, e.period, e.description) for e in command.experience
+                ],
             )
             stored_skills = tuple(self._skills.upsert_many(list(portfolio.profile.skills)))
             portfolio = replace(portfolio, profile=replace(portfolio.profile, skills=stored_skills))

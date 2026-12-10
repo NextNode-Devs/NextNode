@@ -12,3 +12,8 @@ export async function mainNav(page: Page): Promise<Locator> {
   }
   return page.locator("aside").getByRole("navigation", { name: "Main" });
 }
+
+/** The sidebar's "Contact support" button, opening the phone menu first when that's where it is. */
+export async function supportButton(page: Page): Promise<Locator> {
+  return (await mainNav(page)).getByRole("button", { name: "Contact support" });
+}

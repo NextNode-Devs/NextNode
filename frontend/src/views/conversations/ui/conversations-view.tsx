@@ -1,4 +1,3 @@
-import { MessagesSquareIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -9,19 +8,20 @@ import { isAuthConfigured } from "@/shared/config/env.public";
 import { cn } from "@/shared/lib/utils";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
 import { PageCard } from "@/shared/ui/molecules/page-card";
-import { ConversationChat } from "@/widgets/conversation-chat";
-import { ConversationList } from "@/widgets/conversation-list";
+
+import { ConversationsScreen } from "./conversations-screen";
 
 type Props = { conversationId?: Promise<string> };
 
 /**
- * Hiring conversations: the list beside the open conversation. On a phone it
- * shows one at a time — the list, or the conversation with a way back.
+ * The full-screen chat (`ConversationsScreen`): a wide bar of chats, the open
+ * chat's files, people and project beside it, typing and online in it. On a
+ * phone it shows one at a time — the list, or the conversation with a way back.
  */
 export function ConversationsView({ conversationId }: Props) {
   const page = (
     <>
-      <PageCard>
+      <PageCard fit>
         <Suspense fallback={<LoadingCards count={2} label="Loading your conversations" />}>
           <Conversations conversationId={conversationId} />
         </Suspense>
@@ -53,29 +53,16 @@ async function Conversations(props: Props) {
       <header className={cn("space-y-1", open && "hidden md:block")}>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Conversations</h1>
         <p className="text-muted-foreground">
-          Hiring conversations with clients and developers. Decisions happen here.
+          Your chats with clients, developers and your teams. Decisions happen here.
         </p>
       </header>
       {open ? <h1 className="sr-only md:hidden">Conversation</h1> : null}
 
-      <div className="grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
-        <section aria-label="Your conversations" className={cn("space-y-4", open && "hidden md:block")}>
-          <ConversationList myAccountId={me} activeId={open} />
-        </section>
-
-        <section aria-label="Open conversation" className={cn("min-w-0", !open && "hidden md:block")}>
-          {open && isConversationId(open) ? (
-            <ConversationChat key={open} conversationId={open} myAccountId={me} />
-          ) : open ? (
-            <LoadError title="Conversation not found" message="That link isn't a valid conversation." />
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-              <MessagesSquareIcon className="size-6" aria-hidden />
-              <p>Select a conversation to read and reply.</p>
-            </div>
-          )}
-        </section>
-      </div>
+      {open && !isConversationId(open) ? (
+        <LoadError title="Conversation not found" message="That link isn't a valid conversation." />
+      ) : (
+        <ConversationsScreen myAccountId={me} open={open} />
+      )}
     </>
   );
 }

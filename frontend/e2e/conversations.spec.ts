@@ -5,7 +5,7 @@ import { clerk } from "@clerk/testing/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
-import { mainNav } from "./nav";
+import { guideAlreadySeen } from "./guide";
 
 /**
  * #4 conversations screen: layout and keyboard. The live chat itself, from a
@@ -91,21 +91,32 @@ test.describe("hiring conversations", () => {
     people = [grace];
     const { page } = grace;
 
-    await page.goto("/conversations");
+    // The chat bubble, on every page but Conversations, opens the chats with their two tabs.
+    await guideAlreadySeen(page);
+    await page.goto("/dashboard");
+    const bubble = page.getByRole("button", { name: /^Chats/ });
+    await bubble.click();
+    const chats = page.getByRole("region", { name: "Chats" });
+    await expect(chats.getByRole("tab", { name: "Direct" })).toHaveAttribute("aria-selected", "true");
+    await expect(chats.getByText(/No one-to-one chats yet/)).toBeVisible();
+    await chats.getByRole("tab", { name: "Groups" }).click();
+    await expect(chats.getByText(/No team chats yet/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(chats).toHaveCount(0);
+    await expect(bubble).toBeFocused();
+
+    // Its full-page link is the Conversations screen, where the bubble steps aside.
+    await page.getByRole("button", { name: /^Chats/ }).click();
+    await chats.getByRole("link", { name: "Open the Conversations page" }).click();
+    await expect(page).toHaveURL(/\/conversations$/);
     await expect(page.getByRole("heading", { level: 1, name: "Conversations" })).toBeVisible();
-    await expect(page.getByText(/No conversations yet/)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your conversations" })).toContainText(/No conversations yet/);
+    await expect(page.getByRole("button", { name: /^Chats/ })).toHaveCount(0);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-
-    // The sidebar's Conversations link (behind the menu on a phone) marks the page, and is reachable with Tab alone.
-    const link = (await mainNav(page)).getByRole("link", { name: "Conversations", exact: true });
-    await expect(link).toHaveAttribute("aria-current", "page");
-    const focused = () => link.evaluate((el) => el === document.activeElement);
-    for (let presses = 0; presses < 15 && !(await focused()); presses++) await page.keyboard.press("Tab");
-    await expect(link).toBeFocused();
 
     expect(grace.problems).toEqual([]);
   });

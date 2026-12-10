@@ -39,7 +39,7 @@ async function Overview() {
       description={
         <span className="mt-1 flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{ROLE_LABEL[account.role]}</Badge>
-          Your projects and messages at a glance. Each list is in full in the sidebar.
+          Your projects and messages at a glance: every team is under Teams, every chat in the chat bubble.
         </span>
       }
       action={

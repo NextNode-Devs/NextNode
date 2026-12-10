@@ -7,6 +7,11 @@ from nextnode.domain.accounts.portfolio import (
     Portfolio,
     PortfolioProject,
 )
+from nextnode.domain.accounts.portfolio_details import (
+    MAX_EXPERIENCE,
+    ExperienceEntry,
+    ExperienceKind,
+)
 from nextnode.domain.accounts.profiles import (
     BIO_MAX,
     COMPANY_NAME_MAX,
@@ -27,6 +32,7 @@ __all__ = [
     "DISPLAY_NAME_MAX",
     "HEADLINE_MAX",
     "INDUSTRY_MAX",
+    "MAX_EXPERIENCE",
     "MAX_PROJECTS",
     "MAX_SKILLS",
     "NEW_TALENT_DAYS",
@@ -38,6 +44,8 @@ __all__ = [
     "AlreadyOnboardedError",
     "ClientProfile",
     "DeveloperProfile",
+    "ExperienceEntry",
+    "ExperienceKind",
     "Portfolio",
     "PortfolioProject",
     "Role",

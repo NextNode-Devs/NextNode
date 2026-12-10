@@ -18,6 +18,7 @@ class AccountModel(models.Model):
     role = models.CharField(max_length=16, choices=Role.choices)
     display_name = models.CharField(max_length=80)
     status = models.CharField(max_length=16, default="active", db_default="active", db_index=True)  # A0
+    avatar_url = models.CharField(max_length=500, blank=True)  # read from Clerk; "" = no picture
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -75,6 +76,9 @@ class DeveloperProfileModel(models.Model):
     skills = models.ManyToManyField(SkillModel, related_name="developers", db_table="developer_profile_skill")
     resume_url = models.CharField(max_length=200, blank=True)
     is_available = models.BooleanField(default=False, db_index=True)
+    location = models.CharField(max_length=80, blank=True)
+    linkedin_url = models.CharField(max_length=200, blank=True)
+    website_url = models.CharField(max_length=200, blank=True)
 
     class Meta:
         db_table = "developer_profile"
@@ -91,6 +95,8 @@ class PortfolioProjectModel(models.Model):
     title = models.CharField(max_length=80)
     repository_url = models.CharField(max_length=200)
     demo_url = models.CharField(max_length=200, blank=True)
+    role = models.CharField(max_length=60, blank=True)
+    description = models.TextField(max_length=300, blank=True)
 
     class Meta:
         db_table = "portfolio_project"
@@ -425,6 +431,7 @@ class RequirementDocumentModel(models.Model):
 from nextnode.infrastructure.persistence import job_models, phase3_models  # noqa: E402, F401  (Phase 3 tables)
 from nextnode.infrastructure.persistence.certificate_models import CertificateModel  # noqa: E402
 from nextnode.infrastructure.persistence.payment_models import PaymentModel, ReceiptModel, StripeEventModel  # noqa: E402
+from nextnode.infrastructure.persistence.portfolio_experience_models import PortfolioExperienceModel  # noqa: E402
 from nextnode.infrastructure.persistence.portfolio_share_models import PortfolioShareLinkModel  # noqa: E402
 from nextnode.infrastructure.persistence.start_gate_models import OfferModel, ProjectTimelineModel  # noqa: E402
 from nextnode.infrastructure.persistence.stewardship_models import ActivityCheckModel  # noqa: E402
@@ -434,6 +441,7 @@ __all__ = [
     "CertificateModel",
     "OfferModel",
     "PaymentModel",
+    "PortfolioExperienceModel",
     "PortfolioShareLinkModel",
     "ProjectTimelineModel",
     "ReceiptModel",

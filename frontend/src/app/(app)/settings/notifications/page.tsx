@@ -1,7 +1,6 @@
-import { NotificationSettingsView } from "@/views/notification-settings";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Notification settings" };
-
+/** The notification options moved onto the one Settings page; old links still land there. */
 export default function Page() {
-  return <NotificationSettingsView />;
+  redirect("/settings#notifications");
 }

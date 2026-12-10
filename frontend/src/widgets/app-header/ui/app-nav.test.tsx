@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NavViewer } from "../model/nav";
@@ -16,7 +16,11 @@ const SECTIONS: Record<NavViewer["role"], NavViewer["sections"]> = {
     { id: "applications", title: "Applications" },
   ],
 };
-const viewer = (role: NavViewer["role"]): NavViewer => ({ role, sections: SECTIONS[role] });
+const TEAMS = [
+  { projectId: 12, title: "Clinic booking app" },
+  { projectId: 30, title: "Habit tracker" },
+];
+const viewer = (role: NavViewer["role"]): NavViewer => ({ role, accountId: 7, sections: SECTIONS[role], teams: TEAMS });
 
 const nav = vi.hoisted(() => ({ pathname: "/dashboard" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
@@ -28,24 +32,42 @@ describe("AppNav", () => {
     nav.pathname = "/dashboard";
   });
 
-  it("nests a developer's dashboard sections, conversations included, under Dashboard", () => {
-    render(<AppNav viewer={viewer("developer")} />);
-    const dashboard = screen.getByRole("link", { name: "Dashboard" }).closest("li")!;
-    expect(
-      within(dashboard)
+  it("puts a developer's places in labelled groups, account pinned at the bottom", () => {
+    render(<AppNav viewer={viewer("developer")} support={<button type="button">Contact support</button>} />);
+    const group = (name: string) =>
+      within(screen.getByRole("list", { name }))
         .getAllByRole("link")
-        .map((link) => link.textContent),
-    ).toEqual(["Dashboard", "Invitations", "Applications", "My projects", "Conversations", "Your portfolio"]);
-    expect(screen.getByRole("link", { name: "Conversations" })).toHaveAttribute("href", "/conversations");
-    expect(links()).toContain("Propose an idea");
+        .map((link) => link.textContent);
+    expect(links().slice(0, 4)).toEqual(["Dashboard", "Teams", "Clinic booking app", "Habit tracker"]);
+    expect(screen.getByRole("link", { name: "Clinic booking app" })).toHaveAttribute("href", "/projects/12");
+    expect(group("Explore")).toEqual(["Projects", "Propose an idea", "Jobs", "Developers"]);
+    expect(group("Account")).toEqual(["Your portfolio", "Edit portfolio", "Settings"]);
+    expect(links()).not.toContain("Conversations"); // the chat bubble has them
+    expect(screen.getByRole("button", { name: "Contact support" })).toBeInTheDocument();
     expect(links()).not.toContain("Post a job");
+  });
+
+  it("no longer lists the dashboard's projects, applications and invitations: they are Teams' tabs", () => {
+    render(<AppNav viewer={viewer("developer")} />);
+    expect(links()).not.toEqual(expect.arrayContaining(["My projects"]));
+    expect(links()).not.toContain("Applications");
+    expect(links()).not.toContain("Invitations");
+  });
+
+  it("names at most six teams, and still links Teams when there are none", () => {
+    const many = Array.from({ length: 9 }, (_, i) => ({ projectId: i + 1, title: `Team ${i + 1}` }));
+    const { unmount } = render(<AppNav viewer={{ ...viewer("developer"), teams: many }} />);
+    expect(links().filter((name) => name?.startsWith("Team "))).toHaveLength(6);
+    unmount();
+    render(<AppNav viewer={{ ...viewer("developer"), teams: [] }} />);
+    expect(screen.getByRole("link", { name: "Teams" })).toHaveAttribute("href", "/teams");
   });
 
   it("gives a client no invitations or portfolio, and a way to post briefs and jobs", () => {
     render(<AppNav viewer={viewer("client")} />);
     expect(links()).not.toContain("Invitations");
     expect(links()).not.toContain("Your portfolio");
-    expect(links()).toEqual(expect.arrayContaining(["Post a brief", "Post a job", "Notifications"]));
+    expect(links()).toEqual(expect.arrayContaining(["Post a brief", "Post a job", "Settings"]));
   });
 
   it("lists every place once", () => {
@@ -56,16 +78,35 @@ describe("AppNav", () => {
 
   it.each([
     ["/dashboard", "Dashboard"],
-    ["/dashboard/applications", "Applications"],
-    ["/conversations/12", "Conversations"],
-    ["/projects/12/team", "Projects"],
+    ["/teams", "Teams"],
+    ["/dashboard/applications", "Teams"],
+    ["/projects/12/team", "Clinic booking app"],
+    ["/projects/99", "Projects"],
     ["/projects/new", "Propose an idea"],
-    ["/developers/me/edit", "Developers"],
+    ["/developers/me/edit", "Edit portfolio"],
+    ["/developers/12", "Developers"],
+    ["/developers/7", "Your portfolio"],
+    ["/settings", "Settings"],
   ])("marks only the link %s belongs to", (pathname, name) => {
     nav.pathname = pathname;
     render(<AppNav viewer={viewer("developer")} />);
     const current = screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
     expect(current.map((link) => link.textContent)).toEqual([name]);
+  });
+
+  it("folds a group away, but never the one holding the page you're on", async () => {
+    const { unmount } = render(<AppNav viewer={viewer("developer")} />);
+    const explore = screen.getByRole("button", { name: "Explore" });
+    fireEvent.click(explore);
+    expect(explore).toHaveAttribute("aria-expanded", "false");
+    // Folded with a class (CSS isn't applied in tests), so check the list's wrapper.
+    expect(screen.getByRole("link", { name: "Jobs" }).closest("[id]")).toHaveClass("hidden");
+    unmount();
+    nav.pathname = "/jobs";
+    render(<AppNav viewer={viewer("developer")} />);
+    const holding = screen.getByRole("button", { name: "Explore" });
+    expect(holding).toBeDisabled();
+    expect(holding).toHaveAttribute("aria-expanded", "true");
   });
 
   it("has no links for someone without an account yet", () => {
