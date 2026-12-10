@@ -5,6 +5,7 @@ import { clerk } from "@clerk/testing/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
+import { mainNav } from "./nav";
 
 /**
  * #4 conversations screen: layout and keyboard. The live chat itself, from a
@@ -93,20 +94,17 @@ test.describe("hiring conversations", () => {
     await page.goto("/conversations");
     await expect(page.getByRole("heading", { level: 1, name: "Conversations" })).toBeVisible();
     await expect(page.getByText(/No conversations yet/)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Conversations", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    // The header's Conversations link is reachable with Tab alone.
-    const link = page.getByRole("link", { name: "Conversations", exact: true });
+    // The sidebar's Conversations link (behind the menu on a phone) marks the page, and is reachable with Tab alone.
+    const link = (await mainNav(page)).getByRole("link", { name: "Conversations", exact: true });
+    await expect(link).toHaveAttribute("aria-current", "page");
     const focused = () => link.evaluate((el) => el === document.activeElement);
-    for (let presses = 0; presses < 8 && !(await focused()); presses++) await page.keyboard.press("Tab");
+    for (let presses = 0; presses < 15 && !(await focused()); presses++) await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
 
     expect(grace.problems).toEqual([]);

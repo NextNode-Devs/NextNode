@@ -123,7 +123,7 @@ test.describe("projects", () => {
     people = [grace, ada];
 
     // --- The client publishes a brief from the dashboard ---
-    await openReady(grace.page, "/dashboard");
+    await openReady(grace.page, "/dashboard/my-projects");
     await grace.page.getByRole("region", { name: "My projects" }).getByRole("link", { name: /Post a project brief/ }).click();
     await expect(grace.page.getByRole("heading", { level: 1, name: "Post a project brief" })).toBeVisible();
     await fillProject(grace.page, "Studio booking app", tech);
@@ -152,7 +152,7 @@ test.describe("projects", () => {
     // Saved for real: a reload and the dashboard show it.
     await grace.page.goto(briefUrl);
     await expect(grace.page.getByText("requirements.pdf", { exact: true })).toBeVisible();
-    await openReady(grace.page, "/dashboard");
+    await openReady(grace.page, "/dashboard/my-projects");
     await expect(grace.page.getByRole("region", { name: "My projects" }).getByRole("link", { name: "Studio booking app" })).toBeVisible();
 
     // --- The developer finds it with the filters ---

@@ -11,7 +11,7 @@ import { useRealtime } from "@/shared/api/realtime";
 /** Several frames often arrive for one event (a message and its notification): refresh once. */
 const SETTLE_MS = 400;
 
-/** What changes the overview. `team.updated` is left to `TeamLiveRefresh`, already on the page. */
+/** What changes the overview. `team.updated` is left to `TeamLiveRefresh`, beside it in the dashboard frame. */
 const FRAMES = [FRAME.newMessage, FRAME.opened, FRAME.closed, LEAD_UPDATED, NOTIFICATION_CREATED];
 
 /**

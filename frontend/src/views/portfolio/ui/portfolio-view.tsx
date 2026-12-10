@@ -10,11 +10,11 @@ import { SharePortfolioCard } from "@/features/share-portfolio";
 import { CertificateList } from "@/features/view-certificate";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeBadge } from "@/shared/ui/molecules/prototype-badge";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/shadcn/alert";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 import { ShippedProjects } from "@/widgets/shipped-projects";
 import { TeamLeadReferences } from "@/widgets/team-lead-references";
 
@@ -31,8 +31,7 @@ type Props = {
 export function PortfolioView(props: Props) {
   return (
     <>
-      <AppHeader current="developers" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Link
           href="/developers"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -42,7 +41,7 @@ export function PortfolioView(props: Props) {
         <Suspense fallback={<LoadingCards count={2} label="Loading the portfolio" />}>
           <PortfolioScreen {...props} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

@@ -9,12 +9,12 @@ import { getViewer, routeFor } from "@/entities/viewer";
 import { DeveloperFilters } from "@/features/filter-developers";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeBadge } from "@/shared/ui/molecules/prototype-badge";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Skeleton } from "@/shared/ui/shadcn/skeleton";
-import { AppHeader } from "@/widgets/app-header";
 import { SuggestedDevelopers } from "@/widgets/suggested-developers";
 
 import { hireDevsAccess, hireDevsPath, rankDevelopers } from "../model/hire-devs";
@@ -33,8 +33,7 @@ type Props = { projectId: Promise<string>; searchParams: Promise<SearchParams> }
 export function HireDevsView(props: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense
           fallback={
             <>
@@ -45,7 +44,7 @@ export function HireDevsView(props: Props) {
         >
           <HireDevsScreen {...props} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

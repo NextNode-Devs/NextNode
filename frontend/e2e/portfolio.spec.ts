@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
 import { guideAlreadySeen } from "./guide";
+import { mainNav } from "./nav";
 
 /**
  * #2 portfolios and the developer directory, as two people in two browsers:
@@ -114,7 +115,7 @@ test.describe("portfolios and the developer directory", () => {
     people = [ada, grace];
 
     // --- The developer edits their portfolio, starting from the dashboard ---
-    await openReady(ada.page, "/dashboard");
+    await openReady(ada.page, "/dashboard/portfolio");
     await ada.page.getByRole("region", { name: "Your portfolio" }).getByRole("link", { name: "Edit portfolio" }).click();
     await expect(ada.page.getByRole("heading", { level: 1, name: "Edit your portfolio" })).toBeVisible();
     await fitsWidth(ada.page);
@@ -173,7 +174,7 @@ test.describe("portfolios and the developer directory", () => {
 
     // --- The client finds the developer with the skill filter ---
     await openReady(grace.page, "/dashboard");
-    await grace.page.getByRole("region", { name: "Find developers" }).getByRole("link", { name: "Browse developers" }).click();
+    await (await mainNav(grace.page)).getByRole("link", { name: "Developers", exact: true }).click();
     await expect(grace.page.getByRole("heading", { level: 1, name: "Developers" })).toBeVisible();
     await grace.page.getByLabel(/^Skills/).fill(skill);
     await grace.page.getByLabel(/^Skills/).press("Enter");

@@ -8,9 +8,9 @@ import { getViewer, routeFor } from "@/entities/viewer";
 import { NotificationSettingsForm } from "@/features/notification-settings";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 /**
  * `/settings/notifications` (NN-19, A3 #177): which notifications arrive.
@@ -19,8 +19,7 @@ import { AppHeader } from "@/widgets/app-header";
 export function NotificationSettingsView() {
   return (
     <>
-      <AppHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Notification settings</h1>
           <p className="text-muted-foreground">Choose what NextNode tells you about, and where.</p>
@@ -28,7 +27,7 @@ export function NotificationSettingsView() {
         <Suspense fallback={<LoadingCards count={2} label="Loading your notification settings" />}>
           <Settings />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

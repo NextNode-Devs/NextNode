@@ -7,9 +7,9 @@ import { getJob } from "@/entities/job";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 import { JobDetail } from "./job-detail";
 
@@ -19,8 +19,7 @@ type Props = { jobId: Promise<string> };
 export function JobDetailView({ jobId }: Props) {
   return (
     <>
-      <AppHeader current="jobs" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Link
           href="/jobs"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -30,7 +29,7 @@ export function JobDetailView({ jobId }: Props) {
         <Suspense fallback={<LoadingCards count={2} label="Loading the job" />}>
           <JobScreen jobId={jobId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

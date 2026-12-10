@@ -3,6 +3,7 @@ import { createClerkClient } from "@clerk/nextjs/server";
 import { expect, test, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
+import { mainNav } from "./nav";
 
 /**
  * #1 journeys. The signed-out redirect runs everywhere. Onboarding needs the
@@ -79,6 +80,8 @@ test.describe("onboarding", () => {
 
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome, Ada");
+    await (await mainNav(page)).getByRole("link", { name: "Invitations" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/invitations/);
     await expect(page.getByRole("region", { name: "Invitations" })).toContainText("will appear here");
     await expect(page.getByRole("status").filter({ hasText: /Live|Connecting|Reconnecting/ })).toBeVisible();
 
@@ -108,7 +111,13 @@ test.describe("onboarding", () => {
     await expect(guide).toBeVisible({ timeout: 20_000 });
     await guide.getByRole("button", { name: "Skip guide" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    const sidebar = await mainNav(page);
+    await expect(sidebar.getByRole("link", { name: "My projects" })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: "Invitations" })).toHaveCount(0);
+    await sidebar.getByRole("link", { name: "My projects" }).click();
     await expect(page.getByRole("region", { name: "My projects" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Invitations" })).toHaveCount(0);
+    // A client has no invitations page: the address leads back to the overview.
+    await page.goto("/dashboard/invitations");
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 });

@@ -8,8 +8,7 @@ import { RealtimeProvider } from "@/shared/api/realtime";
 import { isAuthConfigured } from "@/shared/config/env.public";
 import { cn } from "@/shared/lib/utils";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
-import { AppHeader } from "@/widgets/app-header";
-import { ConnectionStatus } from "@/widgets/connection-status";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { ConversationChat } from "@/widgets/conversation-chat";
 import { ConversationList } from "@/widgets/conversation-list";
 
@@ -22,12 +21,11 @@ type Props = { conversationId?: Promise<string> };
 export function ConversationsView({ conversationId }: Props) {
   const page = (
     <>
-      <AppHeader current="conversations" status={isAuthConfigured() ? <ConnectionStatus /> : null} />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense fallback={<LoadingCards count={2} label="Loading your conversations" />}>
           <Conversations conversationId={conversationId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
   return isAuthConfigured() ? <RealtimeProvider>{page}</RealtimeProvider> : page;
