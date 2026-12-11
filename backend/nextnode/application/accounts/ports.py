@@ -14,6 +14,7 @@ class DeveloperPortfolio:
     display_name: str
     portfolio: Portfolio
     joined_at: datetime | None = None  # when the account was created (the New talent tag)
+    avatar_url: str = ""  # the account's profile picture; "" = none
 
 
 class AccountRepository(Protocol):

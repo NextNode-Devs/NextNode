@@ -7,9 +7,9 @@ import { getProject } from "@/entities/project";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 import { ProjectRepository } from "@/widgets/project-repository";
 
 type Props = { projectId: Promise<string> };
@@ -22,12 +22,11 @@ type Props = { projectId: Promise<string> };
 export function ProjectRepositoryView({ projectId }: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <Suspense fallback={<LoadingCards count={2} label="Loading the repository" />}>
           <RepositoryScreen projectId={projectId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

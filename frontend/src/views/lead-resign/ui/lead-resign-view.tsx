@@ -8,10 +8,10 @@ import { resignViewer } from "@/entities/team";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 import { LeadResignPanel } from "@/widgets/lead-resign";
 
 type Props = { projectId: Promise<string> };
@@ -20,12 +20,11 @@ type Props = { projectId: Promise<string> };
 export function LeadResignView({ projectId }: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense fallback={<LoadingCards count={2} label="Loading the offer" />}>
           <ResignScreen projectId={projectId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

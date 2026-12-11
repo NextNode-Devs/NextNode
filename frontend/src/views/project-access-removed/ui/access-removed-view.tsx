@@ -6,9 +6,9 @@ import { Suspense } from "react";
 import { isAccessRemovalReason } from "@/entities/team";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { AccessRemovedPanel } from "@/widgets/access-removed";
-import { AppHeader } from "@/widgets/app-header";
 
 type Props = {
   projectId: Promise<string>;
@@ -24,8 +24,7 @@ type Props = {
 export function AccessRemovedView(props: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <Link
           href="/dashboard"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -35,7 +34,7 @@ export function AccessRemovedView(props: Props) {
         <Suspense fallback={<LoadingCards count={1} label="Loading" />}>
           <AccessRemovedScreen {...props} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

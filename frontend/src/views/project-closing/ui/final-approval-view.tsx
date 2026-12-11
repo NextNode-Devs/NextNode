@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
-import { AppHeader } from "@/widgets/app-header";
 import { FinalApprovalPanel } from "@/widgets/project-closing";
 
 import { loadClosingProject } from "./load-closing-project";
@@ -19,12 +19,11 @@ type Props = { projectId: Promise<string> };
 export function FinalApprovalView({ projectId }: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense fallback={<LoadingCards count={2} label="Loading final approval" />}>
           <Screen projectId={projectId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

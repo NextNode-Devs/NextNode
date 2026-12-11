@@ -2,16 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getViewer, routeFor } from "@/entities/viewer";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 import { CORE_STEPS, GuideNote, GuideTerm, GuideTitle, OPTIONAL_STEPS, StepMarker, type GuideStep } from "@/widgets/client-guide";
 
 /** `/guide`: "How NextNode works" as one page (NN-50), the same steps as the dashboard's slideshow. */
 export function ClientGuideView() {
   return (
     <>
-      <AppHeader />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
+      <PageCard width="narrow">
         <header className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">How NextNode works</h1>
           <p className="leading-relaxed text-muted-foreground">
@@ -35,7 +34,7 @@ export function ClientGuideView() {
             <Link href="/dashboard">Back to the dashboard</Link>
           </Button>
         </div>
-      </main>
+      </PageCard>
     </>
   );
 }

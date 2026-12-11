@@ -6,6 +6,7 @@ import { PORTFOLIO_LIMITS } from "@/entities/developer";
 import { FormField } from "@/shared/ui/molecules/form-field";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Input } from "@/shared/ui/shadcn/input";
+import { Textarea } from "@/shared/ui/shadcn/textarea";
 
 import type { FieldErrors, ProjectDraft } from "../model/draft";
 
@@ -17,7 +18,7 @@ type Props = {
   onRemove: (index: number) => void;
 };
 
-/** Up to six projects, each a title, a repository link and an optional live demo. */
+/** Up to six projects, each a title, a repository link, and optionally a live demo, your role and a description. */
 export function ProjectFields({ projects, errors, onChange, onAdd, onRemove }: Props) {
   const full = projects.length >= PORTFOLIO_LIMITS.projects;
   return (
@@ -33,8 +34,8 @@ export function ProjectFields({ projects, errors, onChange, onAdd, onRemove }: P
             const path = `projects.${index}`;
             const name = project.title.trim() || `Project ${index + 1}`;
             return (
-              <li key={project.key} className="space-y-4 rounded-lg border p-4">
-                <div className="flex items-center justify-between gap-2">
+              <li key={project.key} className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-2 sm:col-span-2">
                   <h3 className="text-sm font-medium">Project {index + 1}</h3>
                   <Button type="button" variant="ghost" size="sm" onClick={() => onRemove(index)}>
                     <Trash2Icon aria-hidden /> Remove <span className="sr-only">{name}</span>
@@ -70,6 +71,39 @@ export function ProjectFields({ projects, errors, onChange, onAdd, onRemove }: P
                     />
                   )}
                 </FormField>
+                <FormField
+                  id={`${base}-role`}
+                  label="Your role"
+                  hint="What you did on it, e.g. “Frontend lead” or “Solo developer”."
+                  error={errors[`${path}.role`]}
+                >
+                  {(aria) => (
+                    <Input
+                      {...aria}
+                      value={project.role}
+                      maxLength={PORTFOLIO_LIMITS.projectRole}
+                      onChange={(event) => onChange(index, "role", event.target.value)}
+                    />
+                  )}
+                </FormField>
+                <div className="sm:col-span-2">
+                  <FormField
+                    id={`${base}-description`}
+                    label="Description"
+                    hint={`What it does and what you're proud of. Up to ${PORTFOLIO_LIMITS.projectDescription} characters.`}
+                    error={errors[`${path}.description`]}
+                  >
+                    {(aria) => (
+                      <Textarea
+                        {...aria}
+                        rows={3}
+                        value={project.description}
+                        maxLength={PORTFOLIO_LIMITS.projectDescription}
+                        onChange={(event) => onChange(index, "description", event.target.value)}
+                      />
+                    )}
+                  </FormField>
+                </div>
                 <FormField id={`${base}-demo`} label="Live demo link" error={errors[`${path}.demo_url`]}>
                   {(aria) => (
                     <Input

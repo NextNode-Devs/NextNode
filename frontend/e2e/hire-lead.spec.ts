@@ -145,7 +145,7 @@ test.describe("Hire Lead", () => {
     }
 
     // --- The client sees both on the dashboard and opens Ada's ---
-    await grace.page.goto("/dashboard");
+    await grace.page.goto("/dashboard/applications");
     const applications = grace.page.getByRole("region", { name: "Applications" });
     await expect(applications.getByRole("link", { name: /Linus E2E/ })).toBeVisible();
     await applications.getByRole("link", { name: /Ada E2E/ }).click();
@@ -202,7 +202,7 @@ test.describe("Hire Lead", () => {
     await expect(linus.page.getByRole("textbox", { name: "Message" })).toHaveCount(0);
 
     // --- It persists: Ada leads the project; the client's list shows the outcome ---
-    await ada.page.goto("/dashboard");
+    await ada.page.goto("/dashboard/my-projects");
     await expect(ada.page.getByRole("region", { name: "My projects" }).getByText("Team Lead", { exact: true })).toBeVisible();
     await grace.page.goto(projectPath);
     await expect(grace.page.getByRole("button", { name: /Ada E2E.*Hired/ })).toBeVisible();
@@ -256,7 +256,7 @@ test.describe("Hire Lead", () => {
     await expect(grace.page.getByRole("button", { name: /Mary E2E/ })).toHaveAttribute("aria-pressed", "true");
 
     // --- The developer finds it on their dashboard and can answer it ---
-    await mary.page.goto("/dashboard");
+    await mary.page.goto("/dashboard/invitations");
     await mary.page.getByRole("region", { name: "Invitations" }).getByRole("link", { name: /Pottery class sign-ups/ }).click();
     await expect(mary.page).toHaveURL(new RegExp(`/projects/${projectId}`));
     await expect(mary.page.getByRole("button", { name: "Accept invitation" })).toBeVisible({ timeout: 20_000 });

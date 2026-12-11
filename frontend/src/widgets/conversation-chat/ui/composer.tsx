@@ -11,6 +11,8 @@ type Props = {
   /** Why sending is unavailable right now, shown under the box; null when it is available. */
   unavailable: string | null;
   onSend: (body: string) => void;
+  /** Called as they type, so the others can see it (throttled by the caller). */
+  onType?: () => void;
 };
 
 const COUNTER_FROM = MESSAGE_MAX - 500;
@@ -18,7 +20,7 @@ const COUNTER_FROM = MESSAGE_MAX - 500;
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 /** Enter sends, Shift+Enter adds a line. Blank messages and over-long ones never leave the browser. */
-export function Composer({ unavailable, onSend }: Props) {
+export function Composer({ unavailable, onSend, onType }: Props) {
   const [body, setBody] = useState("");
   const hintId = useId();
   const text = body.trim();
@@ -47,7 +49,10 @@ export function Composer({ unavailable, onSend }: Props) {
         <Textarea
           id={`${hintId}-input`}
           value={body}
-          onChange={(event) => setBody(event.target.value)}
+          onChange={(event) => {
+            setBody(event.target.value);
+            if (event.target.value.trim()) onType?.();
+          }}
           onKeyDown={onKeyDown}
           maxLength={MESSAGE_MAX}
           rows={2}

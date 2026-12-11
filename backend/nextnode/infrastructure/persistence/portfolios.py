@@ -7,18 +7,27 @@ from django.db.models.functions import Lower
 
 from nextnode.application.accounts.directory import DirectoryPage, DirectoryQuery
 from nextnode.application.accounts.ports import DeveloperPortfolio
-from nextnode.domain.accounts import AccountStatus, DeveloperProfile, Portfolio, PortfolioProject, SkillName
+from nextnode.domain.accounts import (
+    AccountStatus,
+    DeveloperProfile,
+    ExperienceEntry,
+    ExperienceKind,
+    Portfolio,
+    PortfolioProject,
+    SkillName,
+)
 from nextnode.infrastructure.persistence.models import (
     AccountModel,
     DeveloperProfileModel,
     PortfolioProjectModel,
     SkillModel,
 )
+from nextnode.infrastructure.persistence.portfolio_experience_models import PortfolioExperienceModel
 
 
 def portfolio_from_row(row: DeveloperProfileModel) -> Portfolio:
-    """Maps a profile row to the entity. Prefetch ``skills`` and ``projects``
-    when mapping many rows."""
+    """Maps a profile row to the entity. Prefetch ``skills``, ``projects`` and
+    ``experience`` when mapping many rows."""
     return Portfolio(
         profile=DeveloperProfile(
             headline=row.headline,
@@ -27,18 +36,35 @@ def portfolio_from_row(row: DeveloperProfileModel) -> Portfolio:
             skills=tuple(SkillName(s.key, s.label) for s in sorted(row.skills.all(), key=lambda s: s.key)),
         ),
         projects=tuple(
-            PortfolioProject(title=p.title, repository_url=p.repository_url, demo_url=p.demo_url or None)
+            PortfolioProject(
+                title=p.title,
+                repository_url=p.repository_url,
+                demo_url=p.demo_url or None,
+                role=p.role,
+                description=p.description,
+            )
             for p in sorted(row.projects.all(), key=lambda p: p.position)
         ),
         resume_url=row.resume_url or None,
         is_available=row.is_available,
+        location=row.location,
+        linkedin_url=row.linkedin_url or None,
+        website_url=row.website_url or None,
+        experience=tuple(
+            ExperienceEntry(ExperienceKind(e.kind), e.title, e.organization, e.period, e.description)
+            for e in sorted(row.experience.all(), key=lambda e: e.position)
+        ),
     )
 
 
 def developer_portfolio_from_row(row: DeveloperProfileModel) -> DeveloperPortfolio:
     """Needs ``account`` selected alongside the row."""
     return DeveloperPortfolio(
-        row.account_id, row.account.display_name, portfolio_from_row(row), row.account.created_at
+        row.account_id,
+        row.account.display_name,
+        portfolio_from_row(row),
+        row.account.created_at,
+        row.account.avatar_url,
     )
 
 
@@ -46,7 +72,7 @@ class DjangoPortfolioRepository:
     def get(self, account_id: int) -> DeveloperPortfolio | None:
         row = (
             DeveloperProfileModel.objects.select_related("account")
-            .prefetch_related("skills", "projects")
+            .prefetch_related("skills", "projects", "experience")
             .filter(account_id=account_id)
             .first()
         )
@@ -61,6 +87,9 @@ class DjangoPortfolioRepository:
             row.github_username = profile.github_username or ""
             row.resume_url = portfolio.resume_url or ""
             row.is_available = portfolio.is_available
+            row.location = portfolio.location
+            row.linkedin_url = portfolio.linkedin_url or ""
+            row.website_url = portfolio.website_url or ""
             row.save()
             row.skills.set(SkillModel.objects.filter(key__in=[s.key for s in profile.skills]))
             row.projects.all().delete()
@@ -71,8 +100,23 @@ class DjangoPortfolioRepository:
                     title=p.title,
                     repository_url=p.repository_url,
                     demo_url=p.demo_url or "",
+                    role=p.role,
+                    description=p.description,
                 )
                 for i, p in enumerate(portfolio.projects)
+            )
+            row.experience.all().delete()
+            PortfolioExperienceModel.objects.bulk_create(
+                PortfolioExperienceModel(
+                    developer=row,
+                    position=i,
+                    kind=e.kind.value,
+                    title=e.title,
+                    organization=e.organization,
+                    period=e.period,
+                    description=e.description,
+                )
+                for i, e in enumerate(portfolio.experience)
             )
         stored = self.get(account_id)
         assert stored is not None  # the row was locked and updated above
@@ -100,7 +144,7 @@ class DjangoDeveloperSearch:
         total = rows.count()
         page = (
             rows.select_related("account")
-            .prefetch_related("skills", "projects")
+            .prefetch_related("skills", "projects", "experience")
             .order_by(Lower("account__display_name"), "account_id")[offset : offset + limit]
         )
         return DirectoryPage([developer_portfolio_from_row(row) for row in page], total)

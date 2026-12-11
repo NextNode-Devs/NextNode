@@ -4,11 +4,12 @@ import { EyeIcon, LinkIcon, RotateCwIcon, TriangleAlertIcon } from "lucide-react
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { getSharedPortfolio, PortfolioProfile, type PublicPortfolio } from "@/entities/developer";
+import { getSharedPortfolio, type PublicPortfolio } from "@/entities/developer";
 import { createBrowserApi } from "@/shared/api/browser-client";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/shadcn/alert";
 import { Button } from "@/shared/ui/shadcn/button";
+import { DeveloperPortfolio } from "@/widgets/developer-portfolio";
 
 import { LoadingPortfolio } from "./loading-portfolio";
 
@@ -93,7 +94,21 @@ export function SharedPortfolioScreen({ token }: { token: string }) {
               {load.portfolio.display_name} shared this link with you. It shows their public profile only.
             </AlertDescription>
           </Alert>
-          <PortfolioProfile portfolio={load.portfolio} codeLinkLabel="Code link" />
+          <DeveloperPortfolio
+            portfolio={load.portfolio}
+            codeLinkLabel="Code link"
+            contact={
+              <>
+                <p>
+                  {load.portfolio.display_name} is contacted through NextNode, which never shows email addresses. Sign
+                  up as a client to invite them to lead your project.
+                </p>
+                <Button asChild variant="outline">
+                  <Link href="/sign-up">Sign up for NextNode</Link>
+                </Button>
+              </>
+            }
+          />
         </>
       );
   }

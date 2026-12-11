@@ -123,7 +123,7 @@ test.describe("projects", () => {
     people = [grace, ada];
 
     // --- The client publishes a brief from the dashboard ---
-    await openReady(grace.page, "/dashboard");
+    await openReady(grace.page, "/dashboard/my-projects");
     await grace.page.getByRole("region", { name: "My projects" }).getByRole("link", { name: /Post a project brief/ }).click();
     await expect(grace.page.getByRole("heading", { level: 1, name: "Post a project brief" })).toBeVisible();
     await fillProject(grace.page, "Studio booking app", tech);
@@ -152,7 +152,7 @@ test.describe("projects", () => {
     // Saved for real: a reload and the dashboard show it.
     await grace.page.goto(briefUrl);
     await expect(grace.page.getByText("requirements.pdf", { exact: true })).toBeVisible();
-    await openReady(grace.page, "/dashboard");
+    await openReady(grace.page, "/dashboard/my-projects");
     await expect(grace.page.getByRole("region", { name: "My projects" }).getByRole("link", { name: "Studio booking app" })).toBeVisible();
 
     // --- The developer finds it with the filters ---
@@ -169,7 +169,7 @@ test.describe("projects", () => {
     // NN-50: a developer keeps the technical word on the client's project.
     await expect(ada.page.getByRole("term").filter({ hasText: /^Tech stack$/ })).toBeVisible();
     await expect(ada.page.getByText("Requirement documents", { exact: true })).toHaveCount(0); // private
-    await expect(ada.page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+    await expect(ada.page.getByRole("main").getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
 
     // --- The developer publishes an idea and is its Team Lead at once ---
     await ada.page.goto("/projects/new");

@@ -19,14 +19,14 @@ export type RatingStat = {
   count: number;
 };
 
-/** Planned `GET /api/developers/{id}/ratings/`. */
+/** `GET /api/developers/{id}/ratings/`. */
 export type RatingSummary = {
   account_id: number;
   from_clients: RatingStat;
   from_leads: RatingStat;
 };
 
-/** Planned `GET /api/developers/{id}/references/`: what Team Leads wrote about a member. */
+/** `GET /api/developers/{id}/references/`: what Team Leads wrote about a member. */
 export type TeamLeadReference = {
   id: number;
   member_account_id: number;

@@ -73,6 +73,7 @@ def test_my_lists_show_each_person_their_part(w, project):
     assert lead_rows[1].actions.accept is True
     assert lead_rows[1].developer_name == f"Person {DEV_IDS[0]}"
     assert lead_rows[1].project_title == "Booking app"
+    assert lead_rows[1].project_kind == "client"
 
     [dev_row] = w.uc.list_my_candidacies.execute(dev(0))
     assert (dev_row.candidacy_id, dev_row.my_part) == (application.id, "developer")

@@ -26,6 +26,7 @@ from nextnode.infrastructure.persistence.notification_models import (
     NotificationModel,
     NotificationSettingModel,
 )
+from nextnode.infrastructure.persistence.portfolio_experience_models import PortfolioExperienceModel
 from nextnode.infrastructure.persistence.portfolio_share_models import PortfolioShareLinkModel
 
 M = TeamMembershipModel
@@ -46,8 +47,10 @@ class DjangoAccountLifecycleStore:
         developer = DeveloperProfileModel.objects.filter(account_id=account_id).first()
         if developer is not None:
             PortfolioProjectModel.objects.filter(developer=developer).delete()
+            PortfolioExperienceModel.objects.filter(developer=developer).delete()
             developer.skills.clear()
             developer.headline = developer.bio = developer.github_username = developer.resume_url = ""
+            developer.location = developer.linkedin_url = developer.website_url = ""
             developer.is_available = False
             developer.save()
         ClientProfileModel.objects.filter(account_id=account_id).update(company_name="", industry="")
@@ -57,7 +60,7 @@ class DjangoAccountLifecycleStore:
         NotificationSettingModel.objects.filter(account_id=account_id).delete()
         PortfolioShareLinkModel.objects.filter(account_id=account_id).delete()  # Q4
         AccountModel.objects.filter(pk=account_id).update(
-            display_name=DELETED_ACCOUNT_NAME, status=AccountStatus.DELETED.value
+            display_name=DELETED_ACCOUNT_NAME, avatar_url="", status=AccountStatus.DELETED.value
         )
 
 

@@ -38,3 +38,11 @@ class ActivateAccountView(APIView):
     def post(self, request: Request) -> Response:
         view = get_container().account_lifecycle.activate(request.user.actor)
         return Response({"data": asdict(view)})
+
+
+class AvatarSyncView(APIView):
+    """POST after uploading or removing a picture with Clerk: NextNode copies its address."""
+
+    def post(self, request: Request) -> Response:
+        view = get_container().sync_avatar.execute(request.user.actor)
+        return Response({"data": asdict(view)})
