@@ -7,9 +7,9 @@ import { parseProjectParams, projectQuery, searchProjects, type ProjectFilters a
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Skeleton } from "@/shared/ui/shadcn/skeleton";
-import { AppHeader } from "@/widgets/app-header";
 
 import { ProjectFilters } from "./project-filters";
 import { ProjectResults } from "./project-results";
@@ -20,8 +20,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 export function ProjectSearchView({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Projects</h1>
@@ -38,7 +37,7 @@ export function ProjectSearchView({ searchParams }: { searchParams: Promise<Sear
         <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
           <Search searchParams={searchParams} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

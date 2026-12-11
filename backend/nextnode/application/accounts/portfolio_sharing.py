@@ -17,7 +17,7 @@ from typing import Protocol
 from nextnode.application.access import AccessPolicy, ResourceRef
 from nextnode.application.accounts.dto import SkillView
 from nextnode.application.accounts.lifecycle_ports import AccountStatuses
-from nextnode.application.accounts.portfolio import NO_PORTFOLIO, ProjectLinkView
+from nextnode.application.accounts.portfolio import NO_PORTFOLIO, ExperienceView, ProjectLinkView
 from nextnode.application.accounts.ports import PortfolioRepository, UnitOfWork
 from nextnode.application.accounts.reachability import ensure_profile_open
 from nextnode.application.conversations.ports import Clock
@@ -59,6 +59,7 @@ class PublicPortfolioView:
     Never: email, account id, resume link, certificates, ratings, comments."""
 
     display_name: str
+    avatar_url: str | None
     headline: str
     bio: str
     github_username: str | None
@@ -66,6 +67,10 @@ class PublicPortfolioView:
     skills: list[SkillView]
     projects: list[ProjectLinkView]
     is_available: bool
+    location: str
+    linkedin_url: str | None
+    website_url: str | None
+    experience: list[ExperienceView]
 
 
 def new_token() -> str:
@@ -136,15 +141,18 @@ class PortfolioSharing:
         username = profile.github_username
         return PublicPortfolioView(
             display_name=found.display_name,
+            avatar_url=found.avatar_url or None,
             headline=profile.headline,
             bio=profile.bio,
             github_username=username,
             github_url=f"https://github.com/{username}" if username else None,
             skills=[SkillView.of(skill) for skill in profile.skills],
-            projects=[
-                ProjectLinkView(p.title, p.repository_url, p.demo_url) for p in found.portfolio.projects
-            ],
+            projects=[ProjectLinkView.of(p) for p in found.portfolio.projects],
             is_available=found.portfolio.is_available,
+            location=found.portfolio.location,
+            linkedin_url=found.portfolio.linkedin_url,
+            website_url=found.portfolio.website_url,
+            experience=[ExperienceView.of(e) for e in found.portfolio.experience],
         )
 
     # --- helpers --------------------------------------------------------------------------

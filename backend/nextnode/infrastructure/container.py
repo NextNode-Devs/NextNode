@@ -85,6 +85,7 @@ from nextnode.infrastructure.hire_lead_wiring import HireLeadWiring
 from nextnode.infrastructure.interest_wiring import InterestWiring
 from nextnode.infrastructure.invite_link_wiring import InviteLinkWiring
 from nextnode.infrastructure.job_wiring import JobWiring
+from nextnode.infrastructure.live_chat_wiring import LiveChatWiring
 from nextnode.infrastructure.milestone_wiring import MilestoneWiring
 from nextnode.infrastructure.notification_wiring import NotificationWiring
 from nextnode.infrastructure.payments.fake_checkout import FakeCheckoutGateway
@@ -158,6 +159,7 @@ class Container(  # wiring for later slices lives in their own *_wiring.py modul
     RepoWiring,
     InterestWiring,
     PortfolioShareWiring,
+    LiveChatWiring,
 ):
     token_verifier: TokenVerifier
     database: DatabaseProbe

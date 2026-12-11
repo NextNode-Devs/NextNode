@@ -19,13 +19,20 @@ vi.mock("@/shared/api/browser-client", () => ({
 const TOKEN = "t".repeat(43);
 const PORTFOLIO: PublicPortfolio = {
   display_name: "Ada Lovelace",
+  avatar_url: null,
   headline: "Full-stack developer",
   bio: "I build things.",
   github_username: "ada",
   github_url: "https://github.com/ada",
   skills: [{ key: "react", label: "React" }],
-  projects: [{ title: "Engine", repository_url: "https://github.com/ada/engine", demo_url: null }],
+  projects: [
+    { title: "Engine", repository_url: "https://github.com/ada/engine", demo_url: null, role: "", description: "" },
+  ],
   is_available: true,
+  location: "Toronto, Canada",
+  linkedin_url: null,
+  website_url: null,
+  experience: [],
 };
 const fail = (code: string, message: string) => ({ ok: false as const, error: { code, message } });
 
@@ -48,6 +55,10 @@ describe("SharedPortfolioScreen", () => {
     expect(screen.queryByRole("link", { name: /Repository/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Edit portfolio/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    // Never on the public page: the résumé, references or NextNode project history.
+    expect(screen.queryByRole("link", { name: /Résumé/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "References" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign up for NextNode" })).toHaveAttribute("href", "/sign-up");
   });
 
   it("says a revoked or unknown link doesn't work, with a way forward", async () => {

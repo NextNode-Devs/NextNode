@@ -9,6 +9,7 @@ export {
   isConversationId,
   MESSAGE_MAX,
   awayNotice,
+  isGroupChat,
   nameOf,
   otherParticipant,
   statusLabelOf,
@@ -23,11 +24,17 @@ export {
   parseClosed,
   parseMessageNew,
   parseOpened,
+  parsePresence,
   parseSendError,
+  parseTyping,
+  presenceQueryFrame,
   sendFrame,
+  typingFrame,
   type ConversationClosed,
   type MessageNew,
+  type Presence,
   type SendError,
+  type Typing,
 } from "./model/frames";
 // NN-32 (#88, A5 #179): the dashboard inbox tabs.
 export {

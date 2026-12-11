@@ -1,6 +1,7 @@
 export {
   getMyPortfolio,
   getPortfolio,
+  getShippedProjects,
   portfolioHref,
   searchDevelopers,
   type ApiGetter,
@@ -21,9 +22,12 @@ export {
   type DirectoryFilters,
 } from "./lib/directory-params";
 export {
+  EXPERIENCE_KIND_LABEL,
   PORTFOLIO_LIMITS,
   type DeveloperCard as DeveloperCardData,
   type DirectoryPage,
+  type ExperienceEntry,
+  type ExperienceKind,
   type Portfolio,
   type ProjectLink,
   type PublicPortfolio,
@@ -48,16 +52,10 @@ export {
   type MatchScore,
 } from "./model/match";
 // Prototype sample data: import only from Phase 2 prototype screens.
-export { SAMPLE_HIRE_DEVS_POOL, sampleProfileGrowth, sampleShippedProjects } from "./model/sample";
-// Phase 2 prototype (NN-17 #97): "Shipped projects" on the portfolio.
-export {
-  hiddenConfidentialCount,
-  listedShippedProjects,
-  SHIPPED_ROLE_LABEL,
-  type ShippedProject,
-} from "./model/shipped-project";
+export { SAMPLE_HIRE_DEVS_POOL, sampleProfileGrowth } from "./model/sample";
+// NN-17: "Shipped projects" on the portfolio, from the API.
+export { SHIPPED_ROLE_LABEL, type ShippedProject, type ShippedProjects } from "./model/shipped-project";
 export { NewTalentBadge } from "./ui/new-talent-badge";
 export { DeveloperCard } from "./ui/developer-card";
 export { DeveloperMatchCard } from "./ui/developer-match-card";
 export { AvailabilityBadge, SkillList } from "./ui/developer-bits";
-export { PortfolioProfile } from "./ui/portfolio-profile";

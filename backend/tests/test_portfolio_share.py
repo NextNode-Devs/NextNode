@@ -24,6 +24,7 @@ TOKEN = "t" * 43
 MINE = "/api/developers/me/portfolio/share/"
 PUBLIC_FIELDS = {
     "display_name",
+    "avatar_url",
     "headline",
     "bio",
     "github_username",
@@ -31,6 +32,11 @@ PUBLIC_FIELDS = {
     "skills",
     "projects",
     "is_available",
+    # The profile details the developer wrote for their portfolio (all optional).
+    "location",
+    "linkedin_url",
+    "website_url",
+    "experience",
 }
 
 # --- the link (no database) ---------------------------------------------------------------------

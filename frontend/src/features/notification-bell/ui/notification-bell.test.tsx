@@ -101,7 +101,7 @@ describe("NotificationBell", () => {
     expect(items[0]).toHaveTextContent("Unread: Milestone 3 is ready");
     expect(items[1]).not.toHaveTextContent("Unread");
     expect(within(dropdown).queryByText("Prototype")).not.toBeInTheDocument();
-    expect(within(dropdown).getByRole("link", { name: "Notification settings" })).toHaveAttribute("href", "/settings/notifications");
+    expect(within(dropdown).getByRole("link", { name: "Notification settings" })).toHaveAttribute("href", "/settings#notifications");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(bell()).toHaveFocus());

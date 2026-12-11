@@ -9,11 +9,11 @@ import { getViewer, routeFor } from "@/entities/viewer";
 import { AcceptMilestones, MilestonePlanForm } from "@/features/offer-milestones";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeBadge } from "@/shared/ui/molecules/prototype-badge";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 type Props = { projectId: Promise<string> };
 
@@ -30,12 +30,11 @@ const SAMPLE_TOTAL_CENTS = 600_000;
 export function OfferMilestonesView({ projectId }: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <Suspense fallback={<LoadingCards count={2} label="Loading the offer milestones" />}>
           <OfferMilestonesScreen projectId={projectId} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

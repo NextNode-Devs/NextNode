@@ -183,7 +183,7 @@ test.describe("Hire Devs", () => {
     await expect(mary.page.getByRole("list", { name: "Team members" }).getByRole("link", { name: "Mary E2E" })).toHaveCount(0);
     await expect(mary.page.getByText("requirements.pdf", { exact: true })).toHaveCount(0);
     await expect(mary.page.getByRole("status").filter({ hasText: "invited you" })).toBeVisible();
-    await mary.page.goto("/dashboard");
+    await mary.page.goto("/dashboard/invitations");
     await mary.page.getByRole("region", { name: "Invitations" }).getByRole("link", { name: /Yoga studio bookings/ }).click();
     await mary.page.getByRole("button", { name: "Accept invitation" }).click();
     await expect(mary.page.getByRole("status").filter({ hasText: "You're on this team." })).toBeVisible();
@@ -213,7 +213,7 @@ test.describe("Hire Devs", () => {
 
     // --- The Lead accepts three applications from the dashboard's Applications ---
     for (const person of applicants) {
-      await ada.page.goto("/dashboard");
+      await ada.page.goto("/dashboard/applications");
       await ada.page.getByRole("region", { name: "Applications" }).getByRole("link", { name: new RegExp(person.name) }).click();
       await expect(ada.page).toHaveURL(/\/conversations\//);
       await ada.page.getByRole("button", { name: "Accept application" }).click();
@@ -226,7 +226,7 @@ test.describe("Hire Devs", () => {
     await expect(late.page.getByRole("textbox", { name: "Message" })).toHaveCount(0);
 
     // A new member's conversation stays open.
-    await applicants[0].page.goto("/dashboard");
+    await applicants[0].page.goto("/dashboard/applications");
     await applicants[0].page.getByRole("region", { name: "Applications" }).getByRole("link", { name: /Yoga studio bookings/ }).click();
     await expect(applicants[0].page.getByText("You're on this team.")).toBeVisible();
     await expect(applicants[0].page.getByRole("textbox", { name: "Message" })).toBeVisible();
@@ -298,7 +298,7 @@ test.describe("Hire Devs", () => {
     await expect(ada.page.getByText("1 of 6 people · 5 open spots").filter({ visible: true })).toBeVisible({ timeout: 20_000 });
 
     // --- A developer applies; the Lead sees it live on the dashboard and accepts ---
-    await ada.page.goto("/dashboard");
+    await ada.page.goto("/dashboard/applications");
     const applications = ada.page.getByRole("region", { name: "Applications" });
     await expect(applications.getByText(/No applications to join a team yet/)).toBeVisible();
     await linus.page.goto(projectPath);

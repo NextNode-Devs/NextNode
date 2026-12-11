@@ -9,9 +9,9 @@ import { RealtimeProvider } from "@/shared/api/realtime";
 import { authedServerApi } from "@/shared/api/server-client";
 import { isAuthConfigured } from "@/shared/config/env.public";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 import { isInWorkspace, ProjectTabs, type WorkspaceTab } from "@/widgets/project-tabs";
 import { WorkspaceHelpCard } from "@/widgets/workspace-help";
 
@@ -36,8 +36,7 @@ const TITLE: Record<WorkspaceTab, string> = {
 export function ProjectWorkspaceView(props: Props) {
   const page = (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Link
           href="/projects"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -47,7 +46,7 @@ export function ProjectWorkspaceView(props: Props) {
         <Suspense fallback={<LoadingCards count={2} label={`Loading ${TITLE[props.tab].toLowerCase()}`} />}>
           <WorkspaceScreen {...props} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
   // One socket for the header's bell and the team chat.

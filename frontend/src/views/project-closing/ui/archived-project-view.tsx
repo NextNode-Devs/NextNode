@@ -4,9 +4,9 @@ import { Suspense } from "react";
 
 import { SAMPLE_ARCHIVED_CONVERSATIONS, sampleClosing } from "@/entities/project";
 import { LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { Badge } from "@/shared/ui/shadcn/badge";
-import { AppHeader } from "@/widgets/app-header";
 import { ArchivedProject } from "@/widgets/project-closing";
 
 import { loadClosingProject, type ClosingViewer } from "./load-closing-project";
@@ -28,12 +28,11 @@ const SEES: Record<ClosingViewer, string[]> = {
 export function ArchivedProjectView(props: Props) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense fallback={<LoadingCards count={2} label="Loading the archived project" />}>
           <Screen {...props} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

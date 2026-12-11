@@ -22,6 +22,16 @@ export function linkProblem(value: string, label: string, required: boolean): st
   return null;
 }
 
+/** A LinkedIn link must be on linkedin.com, so the "LinkedIn" label beside it is honest. */
+function linkedinProblem(value: string): string | null {
+  const problem = linkProblem(value, "LinkedIn link", false);
+  if (problem || !value.trim()) return problem;
+  const host = new URL(value.trim()).hostname.toLowerCase();
+  return host === "linkedin.com" || host.endsWith(".linkedin.com")
+    ? null
+    : "Enter your LinkedIn profile link, e.g. https://www.linkedin.com/in/your-name.";
+}
+
 function textProblem(value: string, label: string, max: number, required: boolean): string | null {
   const text = value.trim();
   if (required && !text) return `Enter ${label}.`;
@@ -59,7 +69,19 @@ export function validateDraft(draft: PortfolioDraft): FieldErrors {
     set(`projects.${i}.title`, textProblem(project.title, "the project title", L.projectTitle, true));
     set(`projects.${i}.repository_url`, linkProblem(project.repository_url, "repository link", true));
     set(`projects.${i}.demo_url`, linkProblem(project.demo_url, "live demo link", false));
+    set(`projects.${i}.role`, textProblem(project.role, "your role", L.projectRole, false));
+    set(`projects.${i}.description`, textProblem(project.description, "a description", L.projectDescription, false));
   });
-  // The resume link is no longer on the form (NN-34); the backend still checks a stored one.
+  set("location", textProblem(draft.location, "your location", L.location, false));
+  set("linkedin_url", linkedinProblem(draft.linkedin_url));
+  set("website_url", linkProblem(draft.website_url, "website link", false));
+  set("resume_url", linkProblem(draft.resume_url, "résumé link", false));
+  if (draft.experience.length > L.experience) errors.experience = `Add at most ${L.experience} entries.`;
+  draft.experience.forEach((entry, i) => {
+    set(`experience.${i}.title`, textProblem(entry.title, "a title", L.experienceTitle, true));
+    set(`experience.${i}.organization`, textProblem(entry.organization, "", L.experienceOrganization, false));
+    set(`experience.${i}.period`, textProblem(entry.period, "", L.experiencePeriod, false));
+    set(`experience.${i}.description`, textProblem(entry.description, "", L.experienceDescription, false));
+  });
   return errors;
 }

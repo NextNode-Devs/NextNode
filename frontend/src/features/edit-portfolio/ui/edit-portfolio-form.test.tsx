@@ -17,14 +17,21 @@ vi.mock("@/shared/api/browser-client", () => ({
 const PORTFOLIO: Portfolio = {
   account_id: 7,
   display_name: "Ada",
+  avatar_url: null,
   headline: "Backend developer",
   bio: "",
   github_username: "ada",
   github_url: "https://github.com/ada",
   skills: [{ key: "python", label: "Python" }],
-  projects: [{ title: "Engine", repository_url: "https://github.com/ada/engine", demo_url: null }],
+  projects: [
+    { title: "Engine", repository_url: "https://github.com/ada/engine", demo_url: null, role: "", description: "" },
+  ],
   resume_url: null,
   is_available: false,
+  location: "",
+  linkedin_url: null,
+  website_url: null,
+  experience: [],
   is_owner: true,
 };
 
@@ -38,7 +45,8 @@ function errorOn(field: HTMLElement): string {
   return error?.textContent ?? "";
 }
 
-describe("EditPortfolioForm", () => {
+// A long form typed into key by key: slow under a full parallel run, so a longer limit than the default 5 s.
+describe("EditPortfolioForm", { timeout: 15_000 }, () => {
   it("starts from the saved portfolio", () => {
     render(<EditPortfolioForm portfolio={PORTFOLIO} save={vi.fn()} />);
     expect(screen.getByLabelText(/Headline/)).toHaveValue("Backend developer");

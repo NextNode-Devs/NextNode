@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
 import { guideAlreadySeen } from "./guide";
+import { mainNav } from "./nav";
 
 /**
  * #2 portfolios and the developer directory, as two people in two browsers:
@@ -114,18 +115,23 @@ test.describe("portfolios and the developer directory", () => {
     people = [ada, grace];
 
     // --- The developer edits their portfolio, starting from the dashboard ---
-    await openReady(ada.page, "/dashboard");
+    await openReady(ada.page, "/dashboard/portfolio");
     await ada.page.getByRole("region", { name: "Your portfolio" }).getByRole("link", { name: "Edit portfolio" }).click();
     await expect(ada.page.getByRole("heading", { level: 1, name: "Edit your portfolio" })).toBeVisible();
     await fitsWidth(ada.page);
 
+    // The form is in tabs: each part is filled on its own tab.
+    const tab = (name: string) => ada.page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+
     // NN-34 (#102): "Import from GitHub" is a prototype entry point; it says so and imports nothing.
+    await tab("Projects");
     await ada.page.getByRole("button", { name: "Import from GitHub" }).click();
     await expect(
       ada.page.getByRole("status").filter({ hasText: "Import from GitHub: this function is under construction." }),
     ).toBeVisible();
 
     // Certificate upload works at every width; the file saves straight away and is listed.
+    await tab("Certificates");
     await ada.page.getByLabel("Choose a PDF certificate").setInputFiles({
       name: "e2e-certificate.pdf",
       mimeType: "application/pdf",
@@ -135,18 +141,21 @@ test.describe("portfolios and the developer directory", () => {
     await expect(ada.page.getByRole("list", { name: "Your certificates" })).toContainText("e2e-certificate.pdf");
     await fitsWidth(ada.page);
 
+    await tab("About you");
     const headline = ada.page.getByLabel("Headline");
     await headline.fill("Full-stack developer");
     await ada.page.getByLabel(/^Skills/).fill(skill);
     await ada.page.getByLabel(/^Skills/).press("Enter");
+    await tab("Projects");
     await ada.page.getByRole("button", { name: "Add a project" }).click();
     await ada.page.getByLabel("Title").fill("Analytical Engine");
     await ada.page.getByLabel("Repository link").fill("github.com/ada/engine"); // no https://
     await ada.page.getByLabel(/Live demo link/).fill("https://engine.example.com");
+    await tab("Availability");
     await ada.page.getByLabel("Available for work").check();
     await ada.page.getByRole("button", { name: "Save portfolio" }).click();
 
-    // A mistake is refused with the message on the field, and nothing is saved.
+    // A mistake (the form opens the Projects tab, where it is) is refused with the message on the field, and nothing is saved.
     const repository = ada.page.getByLabel("Repository link");
     await expect(repository).toHaveAttribute("aria-invalid", "true");
     await expect(ada.page.getByText("Enter a full link starting with https://").filter({ visible: true })).toBeVisible();
@@ -169,11 +178,11 @@ test.describe("portfolios and the developer directory", () => {
     // Saved for real: a reload shows the same portfolio.
     await ada.page.goto(adaUrl);
     await expect(ada.page.getByText("Analytical Engine", { exact: true }).filter({ visible: true })).toBeVisible();
-    await expect(ada.page.getByRole("link", { name: "Edit portfolio" })).toBeVisible();
+    await expect(ada.page.getByRole("main").getByRole("link", { name: "Edit portfolio" })).toBeVisible();
 
     // --- The client finds the developer with the skill filter ---
     await openReady(grace.page, "/dashboard");
-    await grace.page.getByRole("region", { name: "Find developers" }).getByRole("link", { name: "Browse developers" }).click();
+    await (await mainNav(grace.page)).getByRole("link", { name: "Developers", exact: true }).click();
     await expect(grace.page.getByRole("heading", { level: 1, name: "Developers" })).toBeVisible();
     await grace.page.getByLabel(/^Skills/).fill(skill);
     await grace.page.getByLabel(/^Skills/).press("Enter");
@@ -211,7 +220,8 @@ test.describe("portfolios and the developer directory", () => {
     expect(refused.status()).toBe(403);
 
     // Turning availability off takes her out of the "available" filter.
-    await ada.page.getByRole("link", { name: "Edit portfolio" }).click();
+    await ada.page.getByRole("main").getByRole("link", { name: "Edit portfolio" }).click();
+    await tab("Availability");
     await ada.page.getByLabel("Available for work").uncheck();
     await ada.page.getByRole("button", { name: "Save portfolio" }).click();
     await expect(ada.page.getByRole("status").filter({ hasText: "Portfolio saved" })).toBeVisible();

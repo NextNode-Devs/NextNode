@@ -9,12 +9,27 @@ const draft = (changes: Partial<PortfolioDraft> = {}): PortfolioDraft => ({
   bio: "",
   github_username: "ada",
   skills: ["React"],
-  projects: [{ key: "a", title: "Engine", repository_url: REPO, demo_url: "" }],
+  projects: [{ key: "a", title: "Engine", repository_url: REPO, demo_url: "", role: "", description: "" }],
   resume_url: "",
   is_available: false,
+  location: "",
+  linkedin_url: "",
+  website_url: "",
+  experience: [],
   ...changes,
 });
-const project = (changes: object) => [{ key: "a", title: "Engine", repository_url: REPO, demo_url: "", ...changes }];
+const project = (changes: object) => [
+  { key: "a", title: "Engine", repository_url: REPO, demo_url: "", role: "", description: "", ...changes },
+];
+const entry = (changes: object = {}) => ({
+  key: "e",
+  kind: "work" as const,
+  title: "Developer",
+  organization: "",
+  period: "",
+  description: "",
+  ...changes,
+});
 
 describe("validateDraft (mirrors the backend's portfolio rules)", () => {
   it("accepts a valid portfolio with optional links left blank", () => {
@@ -42,9 +57,9 @@ describe("validateDraft (mirrors the backend's portfolio rules)", () => {
         "projects.0.demo_url"
       ],
     ).toBe("Use at most 200 characters.");
-    // The hidden resume link is never checked here (NN-34): nothing on the form could fix it.
-    expect(validateDraft(draft({ resume_url: "not a link" }))).toEqual({});
-    const seven = Array.from({ length: 7 }, (_, i) => ({ key: `${i}`, title: "P", repository_url: REPO, demo_url: "" }));
+    // The résumé link is back on the form (9 Dec 2026), so it is checked like any other link.
+    expect(validateDraft(draft({ resume_url: "not a link" }))).toEqual({ resume_url: LINK_HINT });
+    const seven = project({}).flatMap((p) => Array.from({ length: 7 }, (_, i) => ({ ...p, key: `${i}` })));
     expect(validateDraft(draft({ projects: seven })).projects).toBe("Add at most 6 projects.");
   });
 
@@ -54,6 +69,36 @@ describe("validateDraft (mirrors the backend's portfolio rules)", () => {
       skills: "Add at least one skill.",
     });
     expect(validateDraft(draft({ skills: ["React", "react"] })).skills).toBe("A skill is listed twice.");
+  });
+
+  it("checks the profile details: location, LinkedIn, website, project role and description", () => {
+    expect(validateDraft(draft({ location: "x".repeat(81) })).location).toBe("Use at most 80 characters.");
+    expect(validateDraft(draft({ linkedin_url: "https://example.com/ada" })).linkedin_url).toMatch(/LinkedIn profile link/);
+    expect(validateDraft(draft({ linkedin_url: "https://www.linkedin.com/in/ada" }))).toEqual({});
+    expect(validateDraft(draft({ website_url: "javascript:alert(1)" })).website_url).toBe(LINK_HINT);
+    expect(validateDraft(draft({ projects: project({ role: "r".repeat(61), description: "d".repeat(301) }) }))).toEqual({
+      "projects.0.role": "Use at most 60 characters.",
+      "projects.0.description": "Use at most 300 characters.",
+    });
+  });
+
+  it("needs a title on every experience entry and refuses more than 12", () => {
+    expect(validateDraft(draft({ experience: [entry({ title: " " })] }))).toEqual({
+      "experience.0.title": "Enter a title.",
+    });
+    expect(validateDraft(draft({ experience: [entry({ period: "p".repeat(41) })] }))["experience.0.period"]).toBe(
+      "Use at most 40 characters.",
+    );
+    const thirteen = Array.from({ length: 13 }, (_, i) => entry({ key: `${i}` }));
+    expect(validateDraft(draft({ experience: thirteen })).experience).toBe("Add at most 12 entries.");
+  });
+
+  it("sends the details without the row keys", () => {
+    const body = toRequestBody(draft({ location: "Toronto", experience: [entry({ organization: "Acme" })] }));
+    expect(body).toMatchObject({ location: "Toronto", linkedin_url: null, website_url: null });
+    expect(body.experience).toEqual([
+      { kind: "work", title: "Developer", organization: "Acme", period: "", description: "" },
+    ]);
   });
 
   it("sends blank optional links as null and nothing that says verified", () => {

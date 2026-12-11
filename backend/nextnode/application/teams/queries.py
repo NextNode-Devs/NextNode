@@ -12,6 +12,7 @@ from nextnode.application.teams.deps import PROJECT_NOT_FOUND, TeamDeps
 from nextnode.application.teams.dto import CandidacyActions, CandidacyView, actions_for
 from nextnode.application.teams.ports import TeamMemberRecord, TeamMembers
 from nextnode.domain.errors import NotFoundError
+from nextnode.domain.projects import Project
 from nextnode.domain.teams import Candidacy
 
 LEAD = "lead"
@@ -91,6 +92,7 @@ class MyCandidacyView:
     candidacy_id: str
     project_id: int
     project_title: str
+    project_kind: str  # "client" or "developer": where the dashboard files it
     kind: str
     status: str
     closed_reason: str
@@ -119,14 +121,15 @@ class ListMyTeamCandidacies:
         for candidacy in candidacies:
             record = records[candidacy.project_id]
             if record is not None:
-                views.append(self._row(candidacy, record.project.details.title, actor.account_id, names))
+                views.append(self._row(candidacy, record.project, actor.account_id, names))
         return views
 
-    def _row(self, c: Candidacy, title: str, me: int, names: dict[int, str]) -> MyCandidacyView:
+    def _row(self, c: Candidacy, project: Project, me: int, names: dict[int, str]) -> MyCandidacyView:
         return MyCandidacyView(
             candidacy_id=str(c.id),
             project_id=c.project_id,
-            project_title=title,
+            project_title=project.details.title,
+            project_kind=project.kind.value,
             kind=c.kind.value,
             status=c.status.value,
             closed_reason=c.closed_reason,

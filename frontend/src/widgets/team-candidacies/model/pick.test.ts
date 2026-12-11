@@ -8,6 +8,7 @@ const item = (id: string, overrides: Partial<MyTeamCandidacy>): MyTeamCandidacy 
   candidacy_id: id,
   project_id: 1,
   project_title: "Booking app",
+  project_kind: "client",
   kind: "application",
   status: "pending",
   closed_reason: "",

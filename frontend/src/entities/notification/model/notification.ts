@@ -5,7 +5,8 @@
  */
 
 /** The settings page (shared with Jay, #102; further settings join `/settings/*`). */
-export const NOTIFICATION_SETTINGS_PATH = "/settings/notifications";
+/** Notification options are a section of the one Settings page. */
+export const NOTIFICATION_SETTINGS_PATH = "/settings#notifications";
 
 /** The API returns at most this many, newest first; the list never grows past it. */
 export const MAX_NOTIFICATIONS = 50;

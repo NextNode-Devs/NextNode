@@ -10,15 +10,14 @@ import { getProject, projectHref } from "@/entities/project";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 function Page({ back, children }: { back: { href: string; label: string }; children: ReactNode }) {
   return (
     <>
-      <AppHeader current="projects" />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <Link
           href={back.href}
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -26,7 +25,7 @@ function Page({ back, children }: { back: { href: string; label: string }; child
           <ArrowLeftIcon className="size-4" aria-hidden /> {back.label}
         </Link>
         <Suspense fallback={<LoadingCards count={1} label="Loading the form" />}>{children}</Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

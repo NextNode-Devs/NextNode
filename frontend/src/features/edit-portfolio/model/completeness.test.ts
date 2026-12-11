@@ -11,9 +11,20 @@ const EMPTY: PortfolioDraft = {
   projects: [],
   resume_url: "",
   is_available: false,
+  location: "",
+  linkedin_url: "",
+  website_url: "",
+  experience: [],
 };
 
-const project = (title: string, repository_url: string) => ({ key: "p", title, repository_url, demo_url: "" });
+const project = (title: string, repository_url: string) => ({
+  key: "p",
+  title,
+  repository_url,
+  demo_url: "",
+  role: "",
+  description: "",
+});
 
 describe("completenessOf", () => {
   it("counts six fields and rounds down to a multiple of 10", () => {

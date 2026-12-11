@@ -6,16 +6,15 @@ import { Suspense } from "react";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { PostJobForm } from "@/features/post-job";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 /** `/jobs/new` (NN-52): a client posts a job. */
 export function NewJobView() {
   return (
     <>
-      <AppHeader current="jobs" />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <Link
           href="/jobs"
           className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -25,7 +24,7 @@ export function NewJobView() {
         <Suspense fallback={<LoadingCards count={2} label="Loading the form" />}>
           <NewJobScreen />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }
