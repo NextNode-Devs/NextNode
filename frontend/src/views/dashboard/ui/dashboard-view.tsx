@@ -37,17 +37,18 @@ async function Overview() {
       banner
       title={`Welcome, ${account.display_name}`}
       description={
-        <span className="mt-1 flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{ROLE_LABEL[account.role]}</Badge>
-          Your projects and messages at a glance: every team is under Teams, every chat in the chat bubble.
-        </span>
-      }
-      action={
-        account.role === "client" ? (
-          <Suspense fallback={<ClientGuideButton accountId={account.id} autoOpen={false} />}>
-            <ClientGuide accountId={account.id} />
-          </Suspense>
-        ) : null
+        <div className="mt-1 space-y-2">
+          {/* The guide's button shares the role tag's line, so it takes no extra room on a phone. */}
+          <div className="flex items-center justify-between gap-3">
+            <Badge variant="secondary">{ROLE_LABEL[account.role]}</Badge>
+            {account.role === "client" ? (
+              <Suspense fallback={<ClientGuideButton accountId={account.id} autoOpen={false} />}>
+                <ClientGuide accountId={account.id} />
+              </Suspense>
+            ) : null}
+          </div>
+          <p>Your projects and messages at a glance.</p>
+        </div>
       }
     >
       <Suspense fallback={<LoadingCards count={2} label="Loading your overview" />}>

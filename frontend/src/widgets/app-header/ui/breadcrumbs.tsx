@@ -58,14 +58,18 @@ function label(segment: string, previous: string | undefined): string {
 }
 
 /**
- * Where you are, from the address: each level links back up. A level with no
- * page of its own (`/github`, `/invite`) is shown as text.
+ * Levels with no page of their own, shown as text: a link there would 404 (and
+ * Next.js prefetches every link it shows). Keep in step with `src/app`.
  */
+const NO_PAGE = [/^\/github$/, /^\/invite$/, /^\/projects\/[^/]+\/deposit$/];
+
+const hasPage = (href: string) => !NO_PAGE.some((pattern) => pattern.test(href));
+
+/** Where you are, from the address: each level with a page links back up. */
 export function Breadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 0) return null;
-  const linkless = new Set(["/github", "/invite"]);
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">
@@ -79,7 +83,7 @@ export function Breadcrumbs() {
               <BreadcrumbItem className={last ? "min-w-0" : "hidden shrink-0 sm:inline-flex"}>
                 {last ? (
                   <BreadcrumbPage className="truncate font-medium">{text}</BreadcrumbPage>
-                ) : linkless.has(href) ? (
+                ) : !hasPage(href) ? (
                   <span>{text}</span>
                 ) : (
                   <BreadcrumbLink asChild>

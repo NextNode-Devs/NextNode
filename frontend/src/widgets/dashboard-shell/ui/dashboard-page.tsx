@@ -29,13 +29,13 @@ export function DashboardPage({ title, description, icon: Icon, action, banner =
           banner && "bg-linear-to-br from-highlight/10 via-card to-card py-7 lg:px-8 lg:py-9",
         )}
       >
-        <div className="flex items-start gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-4">
           {Icon ? (
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-highlight/10 text-highlight ring-1 ring-highlight/20">
               <Icon className="size-5" aria-hidden />
             </span>
           ) : null}
-          <div className="space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <h1
               id={headingId}
               className={cn("font-semibold tracking-tight", banner ? "text-2xl lg:text-3xl" : "text-xl sm:text-2xl")}
