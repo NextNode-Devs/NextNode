@@ -1,2 +1,2 @@
-export { SECTIONS, type SectionId } from "./model/sections";
-export { DashboardShell } from "./ui/dashboard-shell";
+export { DashboardPage } from "./ui/dashboard-page";
+export { SECTION_ICONS } from "./ui/section-icons";

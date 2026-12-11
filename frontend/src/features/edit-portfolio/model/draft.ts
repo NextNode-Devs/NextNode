@@ -1,7 +1,24 @@
-import type { Portfolio } from "@/entities/developer";
+import type { ExperienceKind, Portfolio } from "@/entities/developer";
 
 /** One project row being edited. `key` keeps React rows stable as rows are added and removed. */
-export type ProjectDraft = { key: string; title: string; repository_url: string; demo_url: string };
+export type ProjectDraft = {
+  key: string;
+  title: string;
+  repository_url: string;
+  demo_url: string;
+  role: string;
+  description: string;
+};
+
+/** One experience row being edited; `key` as for projects. */
+export type ExperienceDraft = {
+  key: string;
+  kind: ExperienceKind;
+  title: string;
+  organization: string;
+  period: string;
+  description: string;
+};
 
 /** The whole form; a save replaces the whole portfolio (`PUT /api/developers/me/portfolio/`). */
 export type PortfolioDraft = {
@@ -10,9 +27,13 @@ export type PortfolioDraft = {
   github_username: string;
   skills: string[];
   projects: ProjectDraft[];
-  /** No longer on the form (NN-34: certificates replace it). Kept and sent back unchanged, so a stored link isn't lost. */
+  /** Back on the form for the portfolio's "Résumé" link (decision of 9 Dec 2026); never on the public share page. */
   resume_url: string;
   is_available: boolean;
+  location: string;
+  linkedin_url: string;
+  website_url: string;
+  experience: ExperienceDraft[];
 };
 
 /** Field paths are the API's own (`headline`, `projects.0.title`), so its errors land on the right field. */
@@ -29,9 +50,15 @@ export function draftFrom(portfolio: Portfolio): PortfolioDraft {
       title: project.title,
       repository_url: project.repository_url,
       demo_url: project.demo_url ?? "",
+      role: project.role ?? "",
+      description: project.description ?? "",
     })),
     resume_url: portfolio.resume_url ?? "",
     is_available: portfolio.is_available,
+    location: portfolio.location ?? "",
+    linkedin_url: portfolio.linkedin_url ?? "",
+    website_url: portfolio.website_url ?? "",
+    experience: (portfolio.experience ?? []).map((entry, index) => ({ key: `saved-${index}`, ...entry })),
   };
 }
 
@@ -48,9 +75,21 @@ export function toRequestBody(draft: PortfolioDraft) {
       title: project.title,
       repository_url: project.repository_url,
       demo_url: orNull(project.demo_url),
+      role: project.role,
+      description: project.description,
     })),
     resume_url: orNull(draft.resume_url),
     is_available: draft.is_available,
+    location: draft.location,
+    linkedin_url: orNull(draft.linkedin_url),
+    website_url: orNull(draft.website_url),
+    experience: draft.experience.map(({ kind, title, organization, period, description }) => ({
+      kind,
+      title,
+      organization,
+      period,
+      description,
+    })),
   };
 }
 

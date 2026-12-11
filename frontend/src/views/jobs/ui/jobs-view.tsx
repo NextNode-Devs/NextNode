@@ -7,20 +7,19 @@ import { JobCard, listJobs, listTakenJobs, type Job } from "@/entities/job";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError, LoadingCards } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
-import { AppHeader } from "@/widgets/app-header";
 
 /** `/jobs` (NN-52): clients see the jobs they posted; developers see open jobs and the ones they took. */
 export function JobsView() {
   return (
     <>
-      <AppHeader current="jobs" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard>
         <Suspense fallback={<LoadingCards count={4} label="Loading jobs" />}>
           <JobsScreen />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

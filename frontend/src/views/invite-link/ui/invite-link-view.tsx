@@ -8,11 +8,11 @@ import { getProject } from "@/entities/project";
 import { getViewer, routeFor } from "@/entities/viewer";
 import { authedServerApi } from "@/shared/api/server-client";
 import { LoadError } from "@/shared/ui/load-states";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { PrototypeNotice } from "@/shared/ui/molecules/prototype-notice";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Skeleton } from "@/shared/ui/shadcn/skeleton";
-import { AppHeader } from "@/widgets/app-header";
 
 import { inviteScreenState } from "../model/screen-state";
 import { InviteScreen } from "./invite-screen";
@@ -27,8 +27,7 @@ type Props = { token: Promise<string> };
 export function InviteLinkView({ token }: Props) {
   return (
     <>
-      <AppHeader />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <PageCard width="narrow">
         <PrototypeNotice title="Prototype: invite links">
           Invite links use sample data, worked out from the link. Joining with a link is under construction.
         </PrototypeNotice>
@@ -41,7 +40,7 @@ export function InviteLinkView({ token }: Props) {
         >
           <InviteLinkScreen token={token} />
         </Suspense>
-      </main>
+      </PageCard>
     </>
   );
 }

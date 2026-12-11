@@ -22,6 +22,7 @@ from nextnode.infrastructure.persistence.models import (
     TeamMembershipModel,
 )
 from nextnode.infrastructure.persistence.notification_models import NotificationModel
+from nextnode.infrastructure.persistence.portfolio_experience_models import PortfolioExperienceModel
 from nextnode.infrastructure.persistence.stewardship_models import ActivityCheckModel
 from tests.test_stewardship_api import make_project
 
@@ -201,6 +202,10 @@ def test_deleting_removes_the_profile_keeps_records_and_deletes_the_clerk_user(a
     PortfolioProjectModel.objects.create(
         developer=dev, position=0, title="Engine", repository_url="https://x.io"
     )
+    PortfolioExperienceModel.objects.create(developer=dev, position=0, kind="work", title="Developer")
+    AccountModel.objects.filter(pk=people["dev0"]).update(avatar_url="https://img.clerk.com/x")
+    dev.location, dev.linkedin_url, dev.website_url = "Toronto", "https://linkedin.com/in/x", "https://x.io"
+    dev.save()
     chat = one_to_one(people["stranger"], people["dev0"])
     write("user_dev0", people["dev0"], chat, "My last words")
     other = make_project({**people, "lead": people["stranger"]}, start=False)
@@ -216,9 +221,11 @@ def test_deleting_removes_the_profile_keeps_records_and_deletes_the_clerk_user(a
     assert clerk.deleted == ["user_dev0"]
 
     account = AccountModel.objects.get(pk=people["dev0"])
-    assert (account.status, account.display_name) == ("deleted", "NextNode User")
+    assert (account.status, account.display_name, account.avatar_url) == ("deleted", "NextNode User", "")
     dev.refresh_from_db()
     assert dev.headline == "" and not PortfolioProjectModel.objects.filter(developer=dev).exists()
+    assert (dev.location, dev.linkedin_url, dev.website_url) == ("", "", "")
+    assert not PortfolioExperienceModel.objects.filter(developer=dev).exists()
     assert MessageModel.objects.filter(author_id=people["dev0"]).count() == 1  # kept
     seat = TeamMembershipModel.objects.get(team__project_id=pid, account_id=people["dev0"])
     assert seat.status == "left"  # a spot opens

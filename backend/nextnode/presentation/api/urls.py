@@ -25,6 +25,7 @@ from nextnode.presentation.api import (
 from nextnode.presentation.api.account_lifecycle import (
     AccountLifecycleView,
     ActivateAccountView,
+    AvatarSyncView,
     DeactivateAccountView,
 )
 from nextnode.presentation.api.accounts import AccountView, MeView, OnboardingView, SkillsView
@@ -68,6 +69,7 @@ urlpatterns = [
     path("me/account/", AccountLifecycleView.as_view(), name="me-account"),  # NN-48
     path("me/account/deactivate/", DeactivateAccountView.as_view(), name="me-account-deactivate"),
     path("me/account/activate/", ActivateAccountView.as_view(), name="me-account-activate"),
+    path("me/avatar/", AvatarSyncView.as_view(), name="me-avatar"),
     path("accounts/<int:account_id>/", AccountView.as_view(), name="account"),
     path("onboarding/", OnboardingView.as_view(), name="onboarding"),
     path("skills/", SkillsView.as_view(), name="skills"),

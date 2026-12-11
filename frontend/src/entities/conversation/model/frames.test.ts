@@ -51,3 +51,20 @@ describe("conversation frames", () => {
     });
   });
 });
+
+describe("presence frames", () => {
+  it("reads typing and presence, and ignores malformed ones", async () => {
+    const { parsePresence, parseTyping, typingFrame } = await import("./frames");
+    expect(parseTyping({ type: "conversation.typing", conversation_id: "c1", account_id: 4 })).toEqual({
+      conversationId: "c1",
+      accountId: 4,
+    });
+    expect(parseTyping({ type: "conversation.typing", conversation_id: "c1" })).toBeNull();
+    expect(parsePresence({ type: "presence", conversation_id: "c1", online: [4, "x"] })).toEqual({
+      conversationId: "c1",
+      online: [4],
+    });
+    expect(parsePresence({ type: "presence", conversation_id: "c1" })).toBeNull();
+    expect(typingFrame("c1")).toEqual({ type: "conversation.typing", conversation_id: "c1" });
+  });
+});

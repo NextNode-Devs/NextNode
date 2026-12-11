@@ -5,6 +5,7 @@ import { clerk } from "@clerk/testing/playwright";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 import { isConsoleProblem } from "./console";
+import { supportButton } from "./nav";
 
 /**
  * NN-50 (#193) "How NextNode works", through the UI at every width: a new
@@ -241,10 +242,10 @@ test.describe("Client guide", () => {
     await guide.getByRole("link", { name: "Prefer to read? See the full guide" }).click();
     await expect(page).toHaveURL(/\/guide$/);
     await expect(page.getByRole("heading", { level: 1, name: "How NextNode works" })).toBeVisible();
-    await expect(page.getByRole("listitem")).toHaveCount(5);
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(5);
     await expect(page.getByText("Deposit:")).toBeVisible();
     await expect(page.getByText("Terminology")).toHaveCount(0); // the page shows just the bubbles
-    await expect(page.getByRole("link", { name: "Post a brief" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Post a brief" })).toBeVisible();
     await noSidewaysScroll(page);
     await shot(page, "guide-page");
 
@@ -253,7 +254,7 @@ test.describe("Client guide", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     for (const back of ["link", "history"] as const) {
-      await page.getByRole("button", { name: "Contact support" }).click();
+      await (await supportButton(page)).click();
       const support = page.getByRole("dialog", { name: "Contact support" });
       await support.getByRole("link", { name: "How NextNode works" }).click();
       await expect(page).toHaveURL(/\/guide$/);
@@ -280,7 +281,7 @@ test.describe("Client guide", () => {
     await expect(page.getByRole("heading", { level: 1, name: /Welcome/ })).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /How (NextNode|it) works/ })).toHaveCount(0);
-    await page.getByRole("button", { name: "Contact support" }).click();
+    await (await supportButton(page)).click();
     const support = page.getByRole("dialog", { name: "Contact support" });
     await expect(support).toBeVisible();
     await expect(support.getByRole("link", { name: "How NextNode works" })).toHaveCount(0);

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { completeInstall, forgetInstallState, recallInstallState } from "@/entities/repository";
 import { useApiClient } from "@/shared/api/browser-client";
+import { PageCard } from "@/shared/ui/molecules/page-card";
 import { StateCard } from "@/shared/ui/molecules/state-card";
 import { Button } from "@/shared/ui/shadcn/button";
 
@@ -48,7 +49,7 @@ export function GitHubSetupView({ installationId, state }: Props) {
   const error = valid ? failure : INCOMPLETE;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
+    <PageCard width="narrow">
       {error ? (
         <StateCard
           as="h1"
@@ -66,6 +67,6 @@ export function GitHubSetupView({ installationId, state }: Props) {
           <LoaderCircleIcon className="size-4 animate-spin" aria-hidden /> Connecting your GitHub account…
         </p>
       )}
-    </main>
+    </PageCard>
   );
 }

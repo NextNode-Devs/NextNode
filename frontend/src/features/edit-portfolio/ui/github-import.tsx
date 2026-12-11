@@ -14,7 +14,7 @@ import { Button } from "@/shared/ui/shadcn/button";
  */
 export function GithubImport() {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-4">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">Import from GitHub</p>
@@ -25,12 +25,7 @@ export function GithubImport() {
           hand below.
         </p>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full shrink-0 sm:w-auto"
-        onClick={() => underConstruction("Import from GitHub")}
-      >
+      <Button type="button" variant="outline" onClick={() => underConstruction("Import from GitHub")}>
         <FolderGit2Icon aria-hidden data-icon="inline-start" />
         Import from GitHub
       </Button>

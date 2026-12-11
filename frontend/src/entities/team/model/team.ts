@@ -51,6 +51,8 @@ export type MyTeamCandidacy = {
   candidacy_id: string;
   project_id: number;
   project_title: string;
+  /** Which kind of project the team is for, so the Teams page can file it. */
+  project_kind: "client" | "developer";
   kind: CandidacyKind;
   status: CandidacyStatus;
   closed_reason: string;

@@ -7,4 +7,11 @@ export {
   skillKey,
   type SkillOption,
 } from "./model/skill";
+export {
+  groupSkills,
+  SKILL_GROUP_LABEL,
+  skillGroupOf,
+  type SkillGroup,
+  type SkillGroupId,
+} from "./model/skill-groups";
 export { SkillsInput } from "./ui/skills-input";
